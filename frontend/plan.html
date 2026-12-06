@@ -3,216 +3,1338 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1조 같이 갈래? · 5주차 아이디어·UI 프로토타입 공유</title>
-<link rel="icon" href="mascot.svg">
-<link rel="stylesheet" href="styles.css">
+<title>같이 갈래? · 5주차 아이디어·UI 공유 (1조)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Nunito:wght@800;900&display=swap">
 <style>
-  /* 5주차 아이디어·UI 공유 페이지. 한 섹션 = 발표 1분 안팎, 맨 위에 시간과 핵심 한 줄 */
-  .wrap { max-width: 1080px; }
-  .head { padding: 28px 0 12px; }
-  .eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 800; color: var(--kaist); background: rgba(255,255,255,0.85); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; letter-spacing: 0.02em; }
-  .head h1 { font-family: var(--display); font-weight: 400; font-size: clamp(1.95rem, 5vw, 2.85rem); line-height: 1.22; margin: 10px 0; }
-  .head h1 span { color: var(--kaist); }
-  .head p { color: var(--muted); max-width: 820px; margin: 0; line-height: 1.65; }
-  .team { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-  .team span { font-size: 0.82rem; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; color: var(--muted); box-shadow: 0 2px 6px rgba(26,39,68,0.04); }
-  .team span.role-lead { background: var(--sky-2); border-color: var(--kaist); color: var(--kaist-deep); font-weight: 800; }
-  .team b { color: var(--ink); margin-right: 3px; }
-  .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 18px 0 10px; }
-  .links a { display: grid; gap: 3px; background: rgba(255,255,255,0.92); border: 1.5px solid var(--line); border-radius: 16px; padding: 13px 15px; color: var(--ink); transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s; }
-  .links a:hover { border-color: var(--kaist); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(31,95,214,0.1); text-decoration: none; }
-  .links a.main { background: linear-gradient(135deg, var(--kaist), var(--kaist-deep)); border-color: var(--kaist); color: #fff; box-shadow: 0 10px 24px rgba(31,95,214,0.22); }
-  .links a.accent-proto { border-color: var(--kaist); background: linear-gradient(180deg, #fff, var(--sky-2)); }
-  .links small { font-size: 0.72rem; font-weight: 800; opacity: 0.78; }
-  .links code { font-size: 0.75rem; word-break: break-all; background: none; padding: 0; color: inherit; opacity: 0.85; }
-  .toc { position: sticky; top: 0; z-index: 20; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.92); backdrop-filter: blur(10px); border: 1.5px solid var(--line); border-radius: 14px; padding: 8px 12px; margin: 14px 0 8px; box-shadow: 0 6px 18px rgba(26,39,68,0.06); }
-  .toc-links { display: flex; gap: 6px; flex-wrap: wrap; }
-  .toc a { font-size: 0.8rem; font-weight: 800; color: var(--muted); border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 11px; transition: all 0.12s; }
-  .toc a:hover { color: var(--kaist); border-color: var(--kaist); text-decoration: none; }
-  .toc a.cta-proto { background: var(--kaist); border-color: var(--kaist); color: #fff; }
-  section.sec { background: rgba(255,255,255,0.88); backdrop-filter: blur(8px); border: 1.5px solid var(--line); border-radius: 20px; padding: 22px 24px; margin: 16px 0; scroll-margin-top: 74px; box-shadow: 0 8px 24px rgba(26,39,68,0.04); }
-  .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .sec-head h2 { margin: 0; font-size: 1.32rem; display: flex; gap: 10px; align-items: center; }
-  .num { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--kaist); color: #fff; font-size: 0.85rem; }
-  .time { font-size: 0.76rem; font-weight: 800; color: var(--bun-deep); background: #fff6e5; border: 1px solid #f3d9a4; border-radius: 999px; padding: 3px 10px; }
-  .key { background: var(--sky-2); border-left: 5px solid var(--kaist); border-radius: 0 12px 12px 0; padding: 11px 15px; margin: 12px 0; font-weight: 700; line-height: 1.6; }
-  .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
-  .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 12px; }
-  .box { background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 16px; }
-  .box h3 { margin: 0 0 6px; font-size: 1rem; display: flex; align-items: center; gap: 6px; }
-  .box p, .box ul { margin: 0; font-size: 0.9rem; color: var(--muted); line-height: 1.65; }
-  .box ul { padding-left: 18px; }
-  .box li + li { margin-top: 3px; }
-  .box.accent { border-color: var(--kaist); background: linear-gradient(180deg, #fff, #f8fbff); }
-  .sub-title { font-size: 0.95rem; font-weight: 800; color: var(--ink); margin: 16px 0 8px; display: flex; align-items: center; gap: 6px; }
-  .pill-tag { display: inline-block; font-size: 0.72rem; font-weight: 800; background: var(--sky-2); color: var(--kaist); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
-  table.t { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: #fff; border-radius: 12px; overflow: hidden; margin-top: 10px; border: 1px solid var(--line); }
-  table.t th, table.t td { border-bottom: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; line-height: 1.55; }
-  table.t th { background: var(--sky-2); white-space: nowrap; font-weight: 800; }
-  table.t td:first-child { font-weight: 800; white-space: nowrap; }
-  .tw { overflow-x: auto; }
-  .stat { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
-  .stat div { background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px; min-width: 130px; flex: 1; }
-  .stat b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.85rem; color: var(--kaist); line-height: 1.2; }
-  .stat small { color: var(--muted); font-size: 0.78rem; }
-  .stat .warn b { color: var(--danger); }
-  ol.demo { margin: 12px 0 0; padding-left: 22px; line-height: 1.85; font-size: 0.92rem; }
-  ol.demo b { color: var(--kaist); }
-  .states { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
-  .states div { background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 0.86rem; color: var(--muted); line-height: 1.55; }
-  .states b { display: block; color: var(--ink); margin-bottom: 3px; font-size: 0.92rem; }
-  .note { font-size: 0.8rem; color: var(--muted); margin-top: 10px; line-height: 1.6; }
-  @media (max-width: 560px) { section.sec { padding: 16px; } }
+:root{--paper:#F4EFE4;--card:#FFFDF8;--ink:#2A2320;--muted:#6B5E55;--line:#DDD3C2;--line2:#CFC3AF;
+--maroon:#6E2A2C;--brown:#8A4B22;--sky:#BFD3DC;--olive:#A9B56A;--olive-d:#3F4A17;--butter:#F0D58A;--salmon:#E39A8B;
+--ok:#2E6B3A;--ok-bg:#E5EFD9;--warn:#7A4A00;--warn-bg:#F7EAC2;--no:#7A2E22;--no-bg:#F8DED8}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans KR",sans-serif;font-size:16px;line-height:1.65}
+a{color:var(--maroon)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.serif{font-family:"Nanum Myeongjo",serif}
+.en{font-family:"Nunito",sans-serif;font-weight:900}
+.band{height:12px;background:var(--brown)}
+.band.thin{height:6px}
+.label{display:inline-block;background:var(--brown);color:#FFFDF8;font-weight:700;font-size:13px;padding:3px 12px}
+
+/* header */
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:14px;padding-bottom:14px}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--ink)}
+.brand b{font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:24px;letter-spacing:-.02em}
+.brand span{font-size:13px;color:var(--maroon)}
+.top-meta{font-size:13px;color:var(--muted)}
+
+.hero{display:flex;flex-wrap:wrap;gap:28px;padding:34px 0 10px;align-items:stretch}
+.hero-text{flex:999 1 540px;min-width:0;background:var(--card);border-radius:6px;padding:32px 36px;box-shadow:0 1px 0 var(--line)}
+.hero h1{margin:16px 0 10px;font-family:"Nanum Myeongjo",serif;font-weight:400;font-size:clamp(34px,5vw,52px);line-height:1.2;letter-spacing:-.03em}
+.hero .lead{font-size:18px;margin:0 0 18px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.pills li{border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+.p1{background:#F8DED8;color:#7A2E22}.p2{background:#DCE8ED;color:#22424F}.p3{background:#F7EAC2;color:#5E4A0C}.p4{background:#E9EFD6;color:#3F4A17}
+.key{border-top:1.5px solid var(--ink);padding-top:12px;margin:0;font-weight:500}
+.art{flex:1 1 300px;min-height:330px;position:relative;overflow:hidden;border-radius:6px;background:var(--sky)}
+
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:22px 0 0}
+.links a{display:block;background:var(--card);border-radius:4px;padding:12px 14px;text-decoration:none;color:var(--ink);border:1px solid var(--line);min-height:44px}
+.links a:hover{border-color:var(--ink)}
+.links small{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.links span{font-size:13px;color:var(--maroon);word-break:break-all}
+.team{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 0;font-size:14px}
+.team b{font-weight:700}
+.team .who{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.team em{font-style:normal;color:var(--muted);font-size:12.5px}
+
+nav.toc{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);margin-top:26px}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:13.5px;border:1px solid var(--line2);background:var(--card);border-radius:999px;padding:7px 13px;white-space:nowrap}
+nav.toc a span{color:var(--muted);font-size:12px;margin-left:4px}
+
+section.sec{padding:44px 0 8px;scroll-margin-top:60px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+.num{font-family:"Nunito",sans-serif;font-weight:900;font-size:40px;line-height:1;color:var(--maroon)}
+.sec-head h2{margin:0;font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:clamp(24px,3vw,30px);letter-spacing:-.02em}
+.time{margin-left:auto;font-size:13px;color:var(--muted);font-weight:700}
+.msg{font-family:"Nanum Myeongjo",serif;font-size:clamp(20px,2.4vw,25px);line-height:1.5;margin:14px 0 20px;max-width:900px}
+
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border-radius:4px;padding:18px 20px;box-shadow:0 1px 0 var(--line)}
+.card h3{margin:8px 0 6px;font-family:"Nanum Myeongjo",serif;font-weight:700;font-size:19px;line-height:1.4}
+.card p{margin:0;font-size:15px}
+.card .tag{font-size:12.5px;font-weight:700;color:var(--muted)}
+.card .band.thin{margin-top:8px}
+
+.tw{overflow-x:auto;background:var(--card);border-radius:4px;box-shadow:0 1px 0 var(--line);margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700;background:#EFE8DA;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.us{background:#FBF3E4;font-weight:500}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stat{background:var(--card);border-radius:4px;padding:14px 16px;box-shadow:0 1px 0 var(--line)}
+.stat b{display:block;font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:32px;line-height:1.2}
+.stat small{color:var(--muted);font-size:13px}
+
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:16px}
+.chart h3{margin:0 0 4px;font-size:16px;font-weight:700;font-family:"Noto Sans KR",sans-serif}
+.chart .note{font-size:13px;color:var(--muted);margin:0 0 12px}
+.bar-row{display:grid;grid-template-columns:96px 1fr 70px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bar{height:16px;background:#EFE8DA;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%}
+.bar-row .v{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.conclude{margin-top:16px;background:var(--ink);color:#FFFDF8;border-radius:4px;padding:16px 20px}
+.conclude b{color:var(--butter)}
+.conclude p{margin:0}
+
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.feat .card code{font-size:13px;background:#EFE8DA;padding:1px 6px;border-radius:3px}
+.guard{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line2);font-size:14px}
+.guard b{color:var(--olive-d)}
+
+.flow{background:var(--card);border-radius:4px;padding:18px 20px;box-shadow:0 1px 0 var(--line);margin-top:16px}
+.flow h3{margin:0 0 10px;font-family:"Nanum Myeongjo",serif;font-weight:700;font-size:19px}
+.flow h3 small{font-family:"Noto Sans KR",sans-serif;font-size:13px;color:var(--muted);font-weight:500;margin-left:6px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0;padding:0;list-style:none}
+.steps li{border:1.5px solid var(--ink);border-radius:4px;padding:6px 11px;font-size:14px;font-weight:500;background:#FFFDF8}
+.steps li.arrow{border:0;padding:0 2px;color:var(--muted);background:none}
+.steps li.ok{background:var(--maroon);border-color:var(--maroon);color:#FFFDF8;font-weight:700}
+.steps li.ext{border-style:dashed;color:var(--muted)}
+.safety{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.safety span{background:var(--ok-bg);color:var(--olive-d);font-weight:700;font-size:13.5px;border-radius:999px;padding:5px 12px}
+
+.pattern{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.pattern div{background:var(--card);border-radius:4px;padding:14px 16px;box-shadow:0 1px 0 var(--line)}
+.pattern b{display:block;font-size:15px;margin-bottom:2px}
+.pattern span{font-size:14px;color:var(--muted)}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:4px;background:var(--maroon);color:#FFFDF8;text-decoration:none;font-weight:700;margin:4px 8px 4px 0}
+.cta.ghost{background:none;color:var(--ink);border:1.5px solid var(--ink)}
+
+.cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:16px}
+.cand{background:var(--card);border-radius:4px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.cand .vp{position:relative;overflow:hidden;height:220px;border-bottom:1px solid var(--line)}
+.cand iframe{position:absolute;left:0;top:0;border:0;width:1280px;height:1000px;transform-origin:0 0;pointer-events:none}
+.cand .cap{padding:12px 16px}
+.cand .cap b{font-family:"Nanum Myeongjo",serif;font-size:17px}
+.cand .cap p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.cand.on{outline:2.5px solid var(--maroon)}
+
+.road td:first-child{white-space:nowrap;font-weight:700}
+.st{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.st.ok{background:var(--ok-bg);color:var(--ok)}.st.plan{background:#EFE8DA;color:var(--muted)}.st.warn{background:var(--warn-bg);color:var(--warn)}
+
+details{margin-top:14px;background:var(--card);border-radius:4px;box-shadow:0 1px 0 var(--line)}
+details{border:1.5px dashed var(--maroon)}
+summary{cursor:pointer;padding:12px 18px;font-weight:700;font-size:14.5px;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--maroon);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋";display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--maroon);color:#FFFDF8;font-size:14px;flex:none}
+details[open] summary::before{content:"－"}
+summary .hint{margin-left:auto;font-weight:500;font-size:12.5px;color:var(--muted)}
+details .in{padding:2px 20px 16px;font-size:14.5px}
+details .in ul{margin:4px 0;padding-left:20px}
+details .in li{margin:4px 0}
+
+footer{margin-top:50px;border-top:1px solid var(--line);padding:18px 0 40px;font-size:13px;color:var(--muted)}
+
+
+/* 문학전집 갈색 띠 표 (01·02) */
+table.bk{font-family:"Gowun Batang",serif;font-size:15px;text-align:center;border-collapse:collapse}
+table.bk th,table.bk td{text-align:center;vertical-align:middle;padding:12px 12px;border-bottom:0}
+table.bk thead th{background:var(--brown);color:#FFFDF8;font-weight:700;font-size:15px;letter-spacing:.01em}
+table.bk thead th.us-h{background:var(--maroon)}
+table.bk tbody th{background:transparent;color:var(--brown);font-weight:700;white-space:nowrap}
+table.bk tbody tr:nth-child(odd){background:#FFFDF8}
+table.bk tbody tr:nth-child(even){background:#F9F4EA}
+table.bk td.us{font-weight:700;color:#5E3A1A;background:#F7EAC2}
+table.bk tbody tr:nth-child(even) td.us{background:#F3E2B0}
+.tw.bkw{box-shadow:none;border-radius:2px}
+/* ===== 발표 모드 ===== */
+.cont{display:none}
+.only-present{display:none}
+.prez-open{position:fixed;right:18px;bottom:18px;z-index:40;font:inherit;font-weight:700;font-size:15px;min-height:50px;padding:0 22px;border:0;border-radius:999px;background:var(--maroon);color:#FFFDF8;cursor:pointer;box-shadow:0 10px 24px rgba(110,42,44,.3)}
+.prez-open small{font-weight:500;font-size:12px;opacity:.8;margin-left:6px}
+body.present{overflow:hidden}
+body.present header.top,body.present nav.toc,body.present footer,body.present .prez-open,body.present #top>.links,body.present details{display:none}
+body.present .slide{display:none}
+body.present .only-present{display:block}
+body.present .slide.cur{display:block;position:fixed;left:50%;top:calc(50% - 34px);width:1200px;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center center;z-index:50;padding:8px 10px;animation:slideIn .45s ease}
+body.present .slide.cur .sec-head{margin-top:0}
+body.present .slide.cur .cont{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}
+.cont .num{font-family:"Nunito",sans-serif;font-weight:900;font-size:34px;line-height:1;color:var(--maroon)}
+.cont b{font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:26px}
+.cont span:last-child{color:var(--muted);font-size:15px}
+body.present #top{padding:0}
+body.present .slide.cur .links{display:grid}
+@keyframes slideIn{from{opacity:0;transform:translate(-50%,-48%) scale(var(--s,1))}to{opacity:1;transform:translate(-50%,-50%) scale(var(--s,1))}}
+.closing .close-in{text-align:center;padding:40px 0}
+.closing h2{margin:0;font-weight:400;font-size:50px;letter-spacing:-.03em}
+.pbar{display:none}
+body.present .pbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;height:64px;align-items:center;gap:10px;padding:0 16px;background:#2A2320;color:#FFFDF8;font-size:14px}
+.pbar button{font:inherit;min-width:48px;min-height:44px;border-radius:999px;border:1.5px solid #5B4F49;background:none;color:#FFFDF8;cursor:pointer;font-size:15px;padding:0 14px}
+.pbar button.nav{font-size:20px;font-weight:700;padding:0 12px}
+.pbar button.nav:hover,.pbar button:hover{border-color:#FFFDF8}
+.pbar .cnt{font-family:"Nunito",sans-serif;font-weight:900;min-width:54px;text-align:center}
+.pbar .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#E8DFD0}
+.pbar .tm{font-family:"Nunito",sans-serif;font-weight:900;font-size:22px;font-variant-numeric:tabular-nums;min-width:74px;text-align:right}
+.pbar .tg{font-size:12.5px;color:#BFB3A8;min-width:118px}
+.pbar .tm.warn{color:#F2C14E}.pbar .tm.over{color:#F08A7A}
+.pline{display:none}
+body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;height:4px;background:#E6DDCD;z-index:60}
+.pline i{position:absolute;left:0;top:0;bottom:0;background:var(--maroon);transition:width .3s}
+.pline b{position:absolute;top:-3px;width:2px;height:10px;background:#2A2320}
+.keyhint{font-size:12px;color:#9A8F86}
+@media (max-width:700px){.pbar .tg,.pbar .keyhint,.pbar .nm{display:none}}
+@media print{nav.toc,.prez-open{display:none}details{break-inside:avoid}}
 </style>
 </head>
 <body>
+
+<header class="top"><div class="wrap">
+<a class="brand" href="#top"><b>같이 갈래?</b><span class="en">let's go together.</span></a>
+<span class="top-meta">BAF60086 금융빅데이터분석실습 · 1조 · 5주차 아이디어·UI 공유</span>
+</div></header>
+
+<div class="wrap" id="top">
+<div class="slide" data-name="표지" data-t1="0">
+<div class="hero">
+<div class="hero-text">
+<span class="label">공연 · 축제 · 전시 동행</span>
+<h1>이번 주말, 어디 갈래?</h1>
+<p class="lead">말로 물으면 <b>근거와 함께</b> 찾아 주고, 같이 갈 모임까지 열어 주는 서비스</p>
+<ul class="pills">
+<li class="p1">① 한 문장 조건 검색</li>
+<li class="p2">② 출처 달린 동행 플래너 (RAG)</li>
+<li class="p3">③ 사람이 승인하는 모임 초안</li>
+<li class="p4">+ 셋을 잇는 에이전트</li>
+</ul>
+<p class="key">AI가 틀리거나, 느리거나, 결과가 없을 때도 사용자가 통제하고 복구할 수 있는 화면을 먼저 설계했습니다.</p>
+</div>
+<div class="art" aria-hidden="true">
+<div style="position:absolute;left:0;right:0;bottom:0;height:34%;background:#A9B56A"></div>
+<div style="position:absolute;right:14%;top:12%;width:110px;height:110px;border-radius:50%;background:#F0D58A"></div>
+<div style="position:absolute;left:10%;bottom:22%;width:56%;height:88px;border-radius:10px;background:#E39A8B;transform:rotate(-8deg)"></div>
+<div style="position:absolute;left:22%;bottom:30%;width:52%;height:88px;border-radius:10px;background:#FFFDF8;transform:rotate(4deg)"></div>
+<div style="position:absolute;left:30%;bottom:37%;width:40%;height:4px;background:#6E2A2C;transform:rotate(4deg);opacity:.6"></div>
+<div style="position:absolute;left:30%;bottom:43%;width:26%;height:4px;background:#6E2A2C;transform:rotate(4deg);opacity:.4"></div>
+<div style="position:absolute;left:0;top:0;width:16%;height:100%;background:#6E2A2C"></div>
+<p class="en" style="position:absolute;right:18px;bottom:12px;margin:0;font-size:28px;line-height:1;color:#6E2A2C">together.</p>
+</div>
+</div>
+
+<div class="links">
+<a href="https://baf-60086-team1.vercel.app" target="_blank" rel="noopener"><small>AI UI 프로토타입 (React)</small><span>baf-60086-team1.vercel.app</span></a>
+<a href="https://github.com/jeehoshin/BAF60081_team9" target="_blank" rel="noopener"><small>필수 1 · GitHub 저장소</small><span>github.com/jeehoshin/BAF60081_team9</span></a>
+<a href="https://baf60081team9-frontend.vercel.app" target="_blank" rel="noopener"><small>필수 2 · 서비스 & 분석 페이지</small><span>baf60081team9-frontend.vercel.app</span></a>
+<a href="https://baf60081-team9.onrender.com/docs" target="_blank" rel="noopener"><small>필수 3 · Swagger UI</small><span>baf60081-team9.onrender.com/docs</span></a>
+</div>
+<div class="team"><b>1조</b>
+<span class="who">지호 · React·배포</span><span class="who">영선 · 공공 API·데이터</span><span class="who">찬휘 · 기획·프롬프트</span><span class="who">한룡 · RAG·텍스트 분석</span><span class="who">한솔 · 응답 검증·UI/UX·발표</span>
+<em>(역할은 잠정, 6주차 전 확정)</em></div>
+</div>
+</div>
+
+<nav class="toc" aria-label="목차"><div class="wrap">
+<a href="#s1">1 사용자·문제<span>0:00</span></a>
+<a href="#s2">2 선행 과목 연계<span>0:50</span></a>
+<a href="#s3">3 데이터·분석<span>1:10</span></a>
+<a href="#s4">4 LLM·RAG·에이전트<span>2:00</span></a>
+<a href="#s5">5 UI/UX·이용 흐름<span>3:10</span></a>
+<a href="#s6">6 일정·리스크<span>5:20–5:50</span></a>
+</div></nav>
+
 <main class="wrap">
 
-  <header class="head">
-    <div class="eyebrow">BAF60086 금융빅데이터분석실습 · 1조 · 5주차 아이디어·UI 프로토타입 공유</div>
-    <h1>이번 주말 뭐 하지?<br><span>말로 물으면 근거와 함께 찾아 주는</span> 같이 갈래?</h1>
-    <p>선행 과목(클라우드컴퓨팅실습)에서 구축한 공연·축제·전시 공공 데이터 파이프라인(KOPIS·한국관광공사·한국문화정보원) 위에, <b>① 한 문장 조건 검색 · ② 출처 번호가 달린 pgvector RAG 동행 플래너 · ③ 사람 승인(Human-in-the-Loop) 모임 초안</b>을 React로 통합합니다. 기술의 화려함보다 <b>AI가 틀리거나 느리거나 결과가 없을 때 사용자가 통제하고 복구할 수 있는 UI/UX</b>를 먼저 설계했습니다.</p>
-    <div class="team">
-      <span class="role-lead">1조 팀원 및 역할</span>
-      <span><b>지호</b> 프론트엔드(React) · 클라우드 배포</span>
-      <span><b>영선</b> 공공 API 파이프라인 · 데이터 수집</span>
-      <span><b>찬휘</b> 서비스 기획 · 프롬프트 엔지니어링</span>
-      <span><b>한룡</b> RAG(pgvector) · 텍스트 분석(TF-IDF/임베딩)</span>
-      <span><b>한솔</b> AI 응답 검증 · UI/UX 사용성 · 발표/시연</span>
-    </div>
-  </header>
+<!-- 1 -->
+<section class="sec" id="s1">
+<div class="slide" data-name="01 사용자·문제" data-t1="50">
+<div class="sec-head"><span class="num">01</span><h2>대상 사용자와 문제</h2><span class="time">0:00 – 0:50 · 평가 20%</span></div>
+<p class="msg">"이번 주말 종로에서 3만 원 이하로 볼 연극"이 머릿속엔 한 문장인데, 지금은 드롭다운 네 번과 빈 양식 하나가 필요합니다.</p>
+<div class="grid3">
+<div class="card"><span class="tag">페르소나</span><div class="band thin"></div><h3>서연, 32세 직장인</h3><p>금요일 밤에 주말 계획을 세운다. 조건은 자연어 한 문장인데 사이트는 4~5단계 필터를 요구한다.</p></div>
+<div class="card"><span class="tag">문제 1</span><div class="band thin"></div><h3>흩어진 정보, 탐색 피로</h3><p>공연은 KOPIS, 축제는 한국관광공사, 전시는 한국문화정보원. 가격은 카드마다 직접 읽어야 한다.</p></div>
+<div class="card"><span class="tag">문제 2</span><div class="band thin"></div><h3>동행 모집의 진입장벽</h3><p>모임 제목·시간·장소·소개를 백지에서 쓰는 부담 때문에 혼자 가거나 미룬다.</p></div>
+</div>
+<div class="tw bkw"><table class="bk">
+<colgroup><col style="width:12%"><col style="width:28%"><col style="width:28%"><col style="width:32%"></colgroup>
+<thead><tr><th></th><th>티켓 예매처</th><th>소모임 앱</th><th class="us-h">같이 갈래?</th></tr></thead>
+<tbody>
+<tr><th>탐색</th><td>공연 위주, 드롭다운·키워드</td><td>사람 중심, 행사 데이터 부족</td><td class="us">공공 데이터 3종 통합 + 한 문장 검색</td></tr>
+<tr><th>신뢰</th><td>공식 정보, 축제·전시 없음</td><td>호스트 수기 작성</td><td class="us">문장마다 출처 번호, 원문 대조</td></tr>
+<tr><th>모임</th><td>없음</td><td>백지에서 작성</td><td class="us">행사 정보 기반 AI 초안 + 사람 승인</td></tr>
+</tbody></table></div>
+</div>
+</section>
 
-  <div class="links">
-    <a class="main" href="https://baf-60086-team1.vercel.app/" target="_blank" rel="noreferrer"><small>① AI UI 프로토타입 (React · 신규)</small><b>같이 갈래? AI 시연 ↗</b><code>baf-60086-team1.vercel.app</code></a>
-    <a class="accent-proto" href="https://github.com/jeehoshin/BAF60081_team9" target="_blank" rel="noreferrer"><small>② GITHUB 저장소 (필수 주소 1)</small><b>소스 코드 · 프롬프트 · 문서</b><code>github.com/jeehoshin/BAF60081_team9</code></a>
-    <a href="https://baf60081team9-frontend.vercel.app/stats.html" target="_blank" rel="noreferrer"><small>③ 서비스 웹 &amp; 분석 페이지 (필수 주소 2)</small><b>같이 갈래? &amp; 데이터 분석</b><code>baf60081team9-frontend.vercel.app</code></a>
-    <a href="https://baf60081-team9.onrender.com/docs" target="_blank" rel="noreferrer"><small>④ SWAGGER UI (필수 주소 3)</small><b>FastAPI 백엔드 API 테스트</b><code>baf60081-team9.onrender.com/docs</code></a>
-  </div>
+<!-- 2 -->
+<section class="sec" id="s2">
+<div class="slide" data-name="02 선행 과목 연계" data-t1="70">
+<div class="sec-head"><span class="num">02</span><h2>선행 과목에서 무엇이 확장되나</h2><span class="time">0:50 – 1:10</span></div>
+<p class="msg">검증된 데이터 파이프라인은 그대로 두고, 그 위에 화면과 AI를 더합니다.</p>
+<div class="tw bkw"><table class="bk">
+<colgroup><col style="width:12%"><col style="width:32%"><col style="width:40%"><col style="width:16%"></colgroup>
+<thead><tr><th>영역</th><th>클라우드컴퓨팅실습 (선행)</th><th class="us-h">금융빅데이터분석실습 (이번)</th><th>수업</th></tr></thead>
+<tbody>
+<tr><th>화면</th><td>HTML·CSS·JS</td><td class="us">React + TypeScript</td><td>1주차</td></tr>
+<tr><th>탐색</th><td>드롭다운 필터</td><td class="us">한 문장 조건 검색 + 텍스트 분석</td><td>2·4주차</td></tr>
+<tr><th>질의</th><td>목록·상세 열람</td><td class="us">출처 달린 RAG 동행 플래너</td><td>3·5주차</td></tr>
+<tr><th>모임</th><td>빈 양식</td><td class="us">AI 초안 + 사람 승인, 에이전트로 연결</td><td>4·6·7주차</td></tr>
+</tbody></table></div>
+</div>
+</section>
 
-  <nav class="toc" aria-label="섹션">
-    <div class="toc-links">
-      <a href="#s1">1 사용자·문제·차별화</a>
-      <a href="#s2">2 선행 과목과의 연계</a>
-      <a href="#s3">3 데이터·텍스트 분석</a>
-      <a href="#s4">4 LLM·RAG·검증 설계</a>
-      <a href="#s5">5 AI-UX &amp; 프로토타입 시연</a>
-      <a href="#s6">6 일정·리스크 관리</a>
-    </div>
-    <a class="cta-proto" href="https://baf-60086-team1.vercel.app/" target="_blank" rel="noreferrer">🚀 React 프로토타입 열기</a>
-  </nav>
+<!-- 3 -->
+<section class="sec" id="s3">
+<div class="slide" data-name="03 데이터·분석" data-t1="120">
+<div class="sec-head"><span class="num">03</span><h2>확보한 데이터와 분석 방향</h2><span class="time">1:10 – 2:00 · 평가 10%</span></div>
+<p class="msg">데이터를 실측해 보니 두 가지가 보였고, 그에 맞춰 계획을 고쳤습니다.</p>
+<div class="stats">
+<div class="stat"><b>462건</b><small>적재 행사 (KOPIS 225 · 문화정보원 170 · 관광공사 65)</small></div>
+<div class="stat"><b>183건</b><small>지금 볼 수 있는 행사 (11/24)</small></div>
+<div class="stat"><b>매일 05:17</b><small>자동 수집 (GitHub Actions, 구현 완료)</small></div>
+<div class="stat"><b>3곳</b><small>공공 API + KOPIS 전국 통계 + 인구 통계</small></div>
+</div>
+<div class="two">
+<div class="card chart">
+<h3>발견 1 · 행사는 금방 끝난다</h3>
+<p class="note">재수집하지 않을 때 남는 진행 중 행사 (11/22 기준 계산)</p>
+<div class="bar-row"><span>11/22</span><div class="bar"><i style="width:100%;background:var(--olive)"></i></div><span class="v">190건</span></div>
+<div class="bar-row"><span>12/2</span><div class="bar"><i style="width:57%;background:var(--butter)"></i></div><span class="v">109건</span></div>
+<div class="bar-row"><span>12/23 (8주차)</span><div class="bar"><i style="width:12%;background:var(--salmon)"></i></div><span class="v">22건</span></div>
+<p class="note" style="margin:10px 0 0">→ <b style="color:var(--ink)">매일 자동 수집</b>으로 해결</p>
+</div>
+<div class="card chart">
+<h3>발견 2 · 설명 텍스트가 출처마다 다르다</h3>
+<p class="note">상세 API 설명이 200자 넘는 비율 (출처·지역별 샘플 실측, 11/22)</p>
+<div class="bar-row"><span>관광공사</span><div class="bar"><i style="width:97%;background:var(--olive)"></i></div><span class="v">29/30</span></div>
+<div class="bar-row"><span>KOPIS 공연</span><div class="bar"><i style="width:18%;background:var(--salmon)"></i></div><span class="v">7/40</span></div>
+<div class="bar-row"><span>문화정보원</span><div class="bar"><i style="width:17%;background:var(--salmon)"></i></div><span class="v">5/30</span></div>
+<p class="note" style="margin:10px 0 0">공연은 40건 중 33건이 소개 이미지뿐, 전시 설명 5건 중 4건은 국립현대미술관</p>
+</div>
+</div>
+<div class="conclude"><p><b>그래서 하이브리드로 갑니다.</b> 설명이 있는 행사는 텍스트로(임베딩·TF-IDF), 없는 행사는 <b>관람연령·러닝타임</b> 같은 조건으로 찾습니다. 수집기가 설명과 이 조건들을 함께 저장하도록 보강했고(11/22), 공연 관람연령 93건·러닝타임 88건을 확보했습니다.</p></div>
+<details><summary>자세히 보기 · 분석 방향과 데이터 관리<span class="hint">눌러서 펼치기</span></summary><div class="in"><ul>
+<li><b>텍스트 분석 (2주차)</b>: 설명이 있는 행사의 형태소 분석·TF-IDF로 취향 태그, Gemini Embedding 2 코사인 유사도로 "비슷한 행사" 추천</li>
+<li><b>공급 격차 분석</b>: 주민등록 인구 대비 구별·시도별 문화 공급 지수 (기존 분석 페이지). 결과가 0건인 구에서는 인근 공급 상위 구를 제안</li>
+<li><b>품질·출처</b>: external_id로 같은 행사는 고쳐 쓰기, 출처 간 중복 후보 탐지, 모든 카드·답변에 기관 출처 표기</li>
+<li><b>실측 방법</b>: <code>scripts/check_text_coverage.py</code>로 출처·지역별 샘플을 상세 API에서 받아 설명 길이 측정 (DB 변경 없음). 지금은 매일 자동 수집 요약표에 출처별 설명 충족률이 남음</li>
+<li><b>편향 주의</b>: 설명이 큰 기관에 몰려 있어 텍스트만 쓰면 큰 기관 행사가 과하게 추천될 수 있음 → 조건 필터를 먼저 적용</li>
+</ul></div></details>
+</div>
+</section>
 
-  <section class="sec" id="s1">
-    <div class="sec-head"><h2><span class="num">1</span>대상 사용자·문제 정의 및 시장 차별화</h2><span class="time">0:00 – 0:55 · 평가 20%</span></div>
-    <p class="key">"이번 주말 종로에서 3만 원 이하로 볼 연극"을 찾으려면 지금은 지역·유형·날짜 드롭다운을 하나씩 고른 뒤 가격은 카드마다 직접 읽어야 하고, 같이 갈 사람은 별도 앱에서 빈 양식부터 써서 구해야 합니다.</p>
-    <div class="g3">
-      <div class="box"><h3>👩‍💼 페르소나 · 서연 (32세 직장인)</h3><p>금요일 밤에 주말 계획을 세웁니다. 원하는 조건은 머릿속에 자연어 한 문장으로 있는데, 기존 사이트는 4~5단계의 드롭다운 필터 조합을 요구합니다.</p></div>
-      <div class="box"><h3>🧩 파편화된 정보와 탐색 피로</h3><p>공연은 KOPIS, 축제는 한국관광공사, 전시는 한국문화정보원에 흩어져 있습니다. 선행 과목에서 세 공공 API를 하나의 정제된 DB로 통합했습니다.</p></div>
-      <div class="box"><h3>🙋 동행 모집의 높은 진입장벽</h3><p>혼자 가기 아쉬워 모임을 열고 싶어도, 모임 제목·집결 시간·장소·소개글을 백지에서부터 작성하는 심리적·시간적 부담이 큽니다.</p></div>
-    </div>
+<!-- 4 -->
+<section class="sec" id="s4">
+<div class="slide" data-name="04 AI 기능 3가지" data-t1="150">
+<div class="sec-head"><span class="num">04</span><h2>LLM · RAG · 에이전트 활용 계획</h2><span class="time">2:00 – 3:10 · 평가 30% + 10%</span></div>
+<p class="msg">내용은 프롬프트로, 형식은 스키마로, 실행은 사람 승인으로 통제합니다.</p>
+<div class="feat">
+<div class="card"><span class="tag">① 한 문장 조건 검색 · <code>POST /ai/parse</code></span><div class="band thin"></div><h3>문장 → 검색 조건</h3><p>LLM 구조화 출력을 Pydantic 스키마로 허용값 검증</p><div class="guard"><b>틀리면</b> 조건 칩 ✕로 바로 수정 (AI 재호출 없음), 데이터에 없는 조건은 "반영 못 함"으로 알림</div></div>
+<div class="card"><span class="tag">② 동행 플래너 · <code>POST /ai/ask</code></span><div class="band thin"></div><h3>근거 찾아 답하기 (RAG)</h3><p>조건 필터 + pgvector 임베딩 검색, 찾은 자료로만 답변</p><div class="guard"><b>틀리면</b> 근거 없으면 답변 보류, 답변 속 행사명·날짜·가격을 서버가 DB와 대조</div></div>
+<div class="card"><span class="tag">③ 모임 초안 · <code>POST /ai/draft</code></span><div class="band thin"></div><h3>말투별 초안 쓰기</h3><p>행사 정보로 이름·시간·장소·소개 초안</p><div class="guard"><b>틀리면</b> AI 초안 배지, 정원·기간 규칙 검사, 저장은 사람이 승인해야</div></div>
+</div>
+</div>
+<div class="slide" data-name="04 에이전트" data-t1="190">
+<div class="cont"><span class="num">04</span><b>LLM · RAG · 에이전트</b><span>에이전트 활용 계획</span></div>
+<div class="flow">
+<h3>에이전트 1 · 동행 플래너 에이전트<small>여러 조건이 섞인 요청을 도구를 골라 단계별로</small></h3>
+<p style="margin:0 0 10px;font-size:15px">"토요일 오후 대전에서 아이랑 2시간 안쪽으로 볼 거 찾아서 모임까지 만들어 줘"</p>
+<ul class="steps">
+<li>조건 이해</li><li class="arrow">→</li><li class="ext">날씨 확인 (확장)</li><li class="arrow">→</li><li>행사 검색 (관람연령·러닝타임)</li><li class="arrow">→</li><li>근거 찾기 (RAG)</li><li class="arrow">→</li><li>모임 초안</li><li class="arrow">→</li><li class="ok">사람 승인 후 저장</li>
+</ul>
+</div>
+<div class="flow">
+<h3>에이전트 2 · 데이터 점검 에이전트<small>7주차 MCP로 GitHub 연결</small></h3>
+<ul class="steps">
+<li>매일 수집 결과 읽기</li><li class="arrow">→</li><li>이상 징후 판단 (건수 급감·출처 오류·설명 충족률 변화)</li><li class="arrow">→</li><li>GitHub 이슈 초안</li><li class="arrow">→</li><li class="ok">사람 확인 후 등록</li>
+</ul>
+<div class="safety" aria-label="안전장치"><span>정해진 도구만</span><span>조회는 자동, 저장은 승인</span><span>도구 호출 최대 6회</span><span>처리 과정 화면 공개</span><span>막히면 일반 검색으로</span></div>
+</div>
+<details><summary>자세히 보기 · 수업 기법과 비기능 설계<span class="hint">눌러서 펼치기</span></summary><div class="in"><ul>
+<li><b>/ai/parse</b>: 자연어 → 조건 JSON 구조화 출력(response_format), 지역(서울 25구·대전 5구)·유형·날짜·가격 허용값 검증 (4주차). 인식 조건이 부족하면 먼저 확인 질문</li>
+<li><b>/ai/ask</b>: 제목·장소·기간·가격 + 설명을 Gemini Embedding 2로 벡터화, Supabase pgvector 검색 Top-3만 [자료] 구획으로 프롬프트에 주입 (5주차). 유사도 임계값 미달 시 답변 보류</li>
+<li><b>/ai/draft</b>: 행사 메타데이터 + 말투(친근·간결·정중) 퓨샷 프롬프트. 손대지 않은 AI 칸 수를 승인 창에서 한 번 더 알림</li>
+<li><b>모델·비용</b>: .env 4줄(LLM_BASE_URL·LLM_API_KEY·LLM_MODEL·LLM_REASONING) OpenAI 호환 구조. 배포는 Gemini 3.5 Flash-Lite, 무료 한도(429) 도달 시 코드 수정 없이 Groq(Qwen) 또는 로컬 Ollama(qwen3.5:4b)로 전환</li>
+<li><b>보안</b>: API 키는 서버 .env에만, 모임톡·개인정보는 LLM에 보내지 않음</li>
+<li><b>확장 계획 · 날씨</b>: 기상청 단기예보(공공데이터포털)를 에이전트 도구로 추가해 비 소식이면 실내 행사 우선</li>
+</ul></div></details>
+</div>
+</section>
 
-    <div class="sub-title">📊 시장·경쟁 서비스 비교 및 우리 팀의 차별화 (Activity-First + 검증된 AI)</div>
-    <div class="tw"><table class="t">
-      <tr><th>구분</th><th>티켓 예매처 (인터파크·YES24 등)</th><th>소모임 앱 (문토·소모임·당근모임)</th><th>같이 갈래? AI (우리 팀 제안)</th></tr>
-      <tr><td>탐색 기준</td><td>공연 위주 · 복잡한 드롭다운/키워드 검색</td><td>친목 모임 중심 (People-First) · 실제 행사 데이터 부족</td><td><b>공공 데이터 3종 통합 (Activity-First) + 자연어 한 문장 검색</b></td></tr>
-      <tr><td>정보 신뢰성</td><td>공식 예매 정보이나 타 기관 축제·전시 미포함</td><td>호스트 수기 작성 (일정·가격 부정확 가능)</td><td><b>RAG 인라인 출처 번호 [1][2] + 원문 카드 대조로 환각 차단</b></td></tr>
-      <tr><td>모임 개설</td><td>동행 모집·채팅 기능 없음</td><td>호스트가 백지에서 제목·소개 직접 작성</td><td><b>행사 메타데이터 기반 AI 말투별 초안 + 사람 최종 승인</b></td></tr>
-    </table></div>
-  </section>
+<!-- 5 -->
+<section class="sec" id="s5">
+<div class="slide" data-name="05 예상 이용 흐름" data-t1="270">
+<div class="sec-head"><span class="num">05</span><h2>UI/UX 설계와 예상 이용 흐름</h2><span class="time">3:10 – 5:20 · 평가 20%</span></div>
+<p class="msg">한 문장이면 찾고, 초안이면 모인다. 저희가 예상하는 이용 흐름은 이렇습니다.</p>
+<!-- ===== 서연의 주말 : 예상 이용 흐름 애니메이션 ===== -->
+<style>
+.dm{--dm-ink:#2A2320;--dm-paper:#F4EFE4;--dm-card:#FFFDF8;--dm-line:#DDD3C2;--dm-muted:#6B5E55;--dm-maroon:#6E2A2C;--dm-brown:#8A4B22}
+.dm-shell{background:#2A2320;border-radius:10px;padding:10px 10px 0;box-shadow:0 18px 40px rgba(42,35,32,.18)}
+.dm-bar{display:flex;align-items:center;gap:6px;padding:0 4px 8px}
+.dm-bar i{width:10px;height:10px;border-radius:50%;background:#5B4F49}
+.dm-bar span{margin-left:10px;font-size:12px;color:#BFB3A8;font-family:"Noto Sans KR",sans-serif}
+.dm-frame{position:relative;overflow:hidden;border-radius:6px 6px 0 0;background:var(--dm-paper)}
+.dm-stage{position:absolute;left:0;top:0;width:960px;height:540px;transform-origin:0 0;font-family:"Noto Sans KR",sans-serif;color:var(--dm-ink);font-size:14px;line-height:1.55;overflow:hidden;background:var(--dm-paper)}
+.dm-stage *{box-sizing:border-box}
+.dm-app-h{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--dm-line);background:var(--dm-paper)}
+.dm-logo{font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.dm-logo em{font-style:normal;font-family:"Nunito",sans-serif;font-weight:900;font-size:12px;color:var(--dm-maroon);margin-left:8px}
+.dm-tabs{display:flex;gap:6px}
+.dm-tab{padding:6px 14px;border-radius:999px;border:1px solid #CFC3AF;font-size:13px;transition:all .35s}
+.dm-tab.on{background:var(--dm-ink);color:#FFFDF8;border-color:var(--dm-ink);font-weight:700}
+.dm-tag{font-size:11.5px;font-weight:700;color:var(--dm-maroon);background:#FFFDF8;border:1px dashed var(--dm-maroon);border-radius:999px;padding:2px 10px}
+.dm-view{position:absolute;left:0;right:0;top:52px;bottom:0;padding:20px 26px;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s;pointer-events:none}
+.dm-view.on{opacity:1;transform:none}
+/* search */
+.dm-q{display:flex;gap:8px}
+.dm-input{flex:1;height:48px;border:1.5px solid var(--dm-ink);border-radius:4px;background:var(--dm-card);display:flex;align-items:center;padding:0 16px;font-size:16px;white-space:nowrap;overflow:hidden}
+.dm-input .ph{color:#9A8F86}
+.dm-caret{display:inline-block;width:2px;height:20px;background:var(--dm-ink);margin-left:2px;animation:dmBlink 1s steps(1) infinite;vertical-align:middle}
+@keyframes dmBlink{50%{opacity:0}}
+.dm-btn{height:48px;padding:0 22px;border-radius:4px;background:var(--dm-maroon);color:#FFFDF8;font-weight:700;display:flex;align-items:center;font-size:15px;transition:transform .15s}
+.dm-btn.press{transform:scale(.95)}
+.dm-load{display:flex;gap:18px;margin:14px 2px 0;font-size:13px;color:var(--dm-muted);height:22px;opacity:0;transition:opacity .3s}
+.dm-load.on{opacity:1}
+.dm-load span{display:flex;align-items:center;gap:6px;transition:color .3s}
+.dm-load span::before{content:"";width:8px;height:8px;border-radius:50%;background:#D9CFBF;transition:background .3s}
+.dm-load span.done{color:var(--dm-ink);font-weight:700}
+.dm-load span.done::before{background:#7D8B3E}
+.dm-cond{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;min-height:40px;padding:6px 12px;background:var(--dm-card);border-radius:6px;opacity:0;transition:opacity .35s}
+.dm-cond.on{opacity:1}
+.dm-chips{display:flex;gap:6px;align-items:center}
+.dm-chips b{font-size:12px;color:var(--dm-muted);margin-right:4px}
+.dm-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:999px;font-weight:700;font-size:13px;opacity:0;transform:scale(.6);transition:opacity .3s,transform .35s cubic-bezier(.3,1.5,.5,1),max-width .4s,padding .4s,margin .4s;max-width:160px;overflow:hidden;white-space:nowrap}
+.dm-chip.on{opacity:1;transform:none}
+.dm-chip.gone{opacity:0;transform:scale(.6);max-width:0;padding:0;margin:0 -3px}
+.dm-chip .x{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+.c1{background:#E9EFD6;color:#3F4A17}.c2{background:#F8DED8;color:#7A2E22}.c3{background:#F7EAC2;color:#5E4A0C}.c4{background:#DCE8ED;color:#22424F}
+.dm-fact{font-size:13px;white-space:nowrap}
+.dm-fact b{font-weight:700}
+.dm-res-h{display:flex;align-items:baseline;justify-content:space-between;margin:16px 2px 10px;opacity:0;transition:opacity .35s}
+.dm-res-h.on{opacity:1}
+.dm-res-h h4{margin:0;font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:20px}
+.dm-res-h span{font-size:12px;color:var(--dm-muted)}
+.dm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.dm-card{display:flex;background:var(--dm-card);border-radius:4px;overflow:hidden;height:104px;box-shadow:0 1px 0 var(--dm-line);opacity:0;transform:translateY(14px);transition:opacity .45s,transform .45s}
+.dm-card.on{opacity:1;transform:none}
+.dm-card .cv{width:64px;flex:none;position:relative;overflow:hidden}
+.dm-card .tx{padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.dm-card .ty{font-size:11px;font-weight:700;color:var(--dm-muted)}
+.dm-card .tt{font-family:"Nanum Myeongjo",serif;font-weight:700;font-size:14.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-card .mt{font-size:12px;color:#4A403A}
+.dm-card .sr{font-size:11px;color:var(--dm-muted);margin-top:auto}
+.dm-card.hl{outline:2.5px solid var(--dm-maroon);outline-offset:-2px}
+/* ask */
+.dm-ask{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;height:100%}
+.dm-chat{display:flex;flex-direction:column;gap:12px}
+.dm-ub{align-self:flex-end;max-width:85%;background:var(--dm-ink);color:#FFFDF8;padding:9px 14px;border-radius:14px 14px 4px 14px;font-size:14px;opacity:0;transform:translateY(8px);transition:all .4s}
+.dm-ub.on{opacity:1;transform:none}
+.dm-ans{background:var(--dm-card);border-radius:6px;padding:12px 16px;opacity:0;transition:opacity .4s}
+.dm-ans.on{opacity:1}
+.dm-ans .band{height:7px;background:var(--dm-brown);margin-bottom:8px}
+.dm-ans .meta{font-size:12px;font-weight:700;color:#3F4A17;margin-bottom:4px;min-height:18px}
+.dm-ans p{margin:0;font-family:"Nanum Myeongjo",serif;font-size:15.5px;line-height:1.75;min-height:110px}
+.dm-cite{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 5px;margin:0 2px;border-radius:4px;background:var(--dm-maroon);color:#FFFDF8;font-family:"Noto Sans KR",sans-serif;font-size:11px;font-weight:700;vertical-align:1px;transition:transform .15s,box-shadow .2s}
+.dm-cite.press{transform:scale(1.25);box-shadow:0 0 0 4px rgba(110,42,44,.2)}
+.dm-ver{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:#2E6B3A;background:#E5EFD9;border-radius:999px;padding:2px 10px;opacity:0;transition:opacity .4s}
+.dm-ver.on{opacity:1}
+.dm-srcs{display:flex;flex-direction:column;gap:8px}
+.dm-srcs .lb{font-size:12px;font-weight:700;color:var(--dm-muted)}
+.dm-src{display:flex;gap:10px;background:var(--dm-card);border-radius:4px;overflow:hidden;height:70px;opacity:0;transform:translateX(12px);transition:opacity .4s,transform .4s,outline-color .3s;outline:2.5px solid transparent;outline-offset:-2px}
+.dm-src.on{opacity:1;transform:none}
+.dm-src.hl{outline-color:var(--dm-maroon)}
+.dm-src .cv{width:50px;flex:none;position:relative;overflow:hidden}
+.dm-src .tx{padding:7px 10px 7px 0;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.dm-src .n{font-size:11px;font-weight:700;color:var(--dm-maroon)}
+.dm-src .t{font-family:"Nanum Myeongjo",serif;font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-src .m{font-size:11.5px;color:var(--dm-muted)}
+.dm-mk{margin-top:4px;align-self:flex-start;font-size:12.5px;font-weight:700;padding:6px 12px;border:1.5px solid var(--dm-ink);border-radius:4px;background:var(--dm-card);opacity:0;transition:opacity .4s,transform .15s}
+.dm-mk.on{opacity:1}
+.dm-mk.press{transform:scale(.95)}
+.dm-trace{font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.8;background:#181A18;color:#C9D0C6;border-radius:4px;padding:8px 12px;opacity:0;transition:opacity .4s}
+.dm-trace.on{opacity:1}
+.dm-trace .g{color:#6CDB5A}.dm-trace .y{color:#F2C14E}
+.dm-hold{background:#FFF7E3;border-left:3px solid #C98A1A;border-radius:4px;padding:10px 14px;opacity:0;transition:opacity .4s}
+.dm-hold.on{opacity:1}
+.dm-hold b{display:block;font-size:12.5px;color:#7A4A00}
+.dm-trace:not(.on),.dm-ans:not(.on),.dm-hold:not(.on){display:none}
+.dm-trace.on,.dm-ans.on,.dm-hold.on{animation:dmFade .45s ease}
+@keyframes dmFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* draft */
+.dm-draft{display:grid;grid-template-columns:1.45fr 1fr;gap:18px}
+.dm-form{background:var(--dm-card);border-radius:6px;padding:14px 18px;display:flex;flex-direction:column;gap:9px}
+.dm-form h4{margin:0 0 2px;font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:18px}
+.dm-tones{display:flex;gap:6px;font-size:12px;margin-bottom:2px}
+.dm-tones span{padding:3px 10px;border-radius:999px;border:1px solid #CFC3AF}
+.dm-tones span.on{background:var(--dm-ink);color:#FFFDF8;border-color:var(--dm-ink)}
+.dm-f{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center}
+.dm-f label{font-size:12px;font-weight:700;color:var(--dm-muted)}
+.dm-f .v{min-height:34px;border-bottom:1.5px solid var(--dm-line);padding:6px 2px;font-size:14px;transition:border-color .3s}
+.dm-f .v.edit{border-color:var(--dm-maroon)}
+.dm-f.tall .v{min-height:58px;font-size:13px;line-height:1.55}
+.dm-bdg{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap;opacity:0;transition:all .35s}
+.dm-bdg.on{opacity:1}
+.dm-bdg.ai{background:#EFE3F7;color:#5A2E7A}
+.dm-bdg.me{background:#E5EFD9;color:#2E6B3A}
+.dm-go{align-self:flex-end;margin-top:4px;height:40px;padding:0 18px;border-radius:4px;background:var(--dm-maroon);color:#FFFDF8;font-weight:700;display:flex;align-items:center;font-size:14px;transition:transform .15s}
+.dm-go.press{transform:scale(.95)}
+.dm-ev{background:var(--dm-card);border-radius:6px;overflow:hidden}
+.dm-ev .cv{height:96px;position:relative;overflow:hidden}
+.dm-ev .tx{padding:12px 14px;font-size:13px}
+.dm-ev .tx b{display:block;font-family:"Nanum Myeongjo",serif;font-size:16px;margin-bottom:4px}
+.dm-modal{position:absolute;inset:0;background:rgba(42,35,32,.35);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .35s;pointer-events:none;z-index:8}
+.dm-modal.on{opacity:1}
+.dm-modal div{background:var(--dm-card);border-radius:8px;padding:18px 22px;width:360px;transform:scale(.94);transition:transform .35s}
+.dm-modal.on div{transform:none}
+.dm-modal p{margin:0 0 12px;font-size:14px}
+.dm-modal .row{display:flex;gap:8px;justify-content:flex-end}
+.dm-modal .row span{padding:7px 14px;border-radius:4px;font-size:13px;font-weight:700;border:1.5px solid var(--dm-ink)}
+.dm-modal .row span.ok{background:var(--dm-maroon);color:#FFFDF8;border-color:var(--dm-maroon);transition:transform .15s}
+.dm-modal .row span.ok.press{transform:scale(.94)}
+.dm-toast{position:absolute;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--dm-ink);color:#FFFDF8;border-radius:999px;padding:9px 18px;font-size:13.5px;font-weight:700;opacity:0;transition:all .4s;z-index:9}
+.dm-toast.on{opacity:1;transform:translate(-50%,0)}
+/* end card */
+.dm-end{position:absolute;inset:0;background:var(--dm-paper);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;transition:opacity .6s;z-index:10;pointer-events:none}
+.dm-end.on{opacity:1}
+.dm-end .band{width:120px;height:10px;background:var(--dm-brown);margin-bottom:22px}
+.dm-end h3{margin:0;font-family:"Nanum Myeongjo",serif;font-weight:400;font-size:40px;letter-spacing:-.03em}
+.dm-end p{margin:14px 0 0;font-size:14px;color:var(--dm-muted)}
+.dm-end em{font-style:normal;font-family:"Nunito",sans-serif;font-weight:900;color:var(--dm-maroon);font-size:18px;margin-top:18px}
+/* cursor */
+.dm-cur{position:absolute;left:480px;top:300px;width:22px;height:22px;z-index:12;transition:left .7s cubic-bezier(.45,.05,.25,1),top .7s cubic-bezier(.45,.05,.25,1),opacity .3s;opacity:0;pointer-events:none}
+.dm-cur.on{opacity:1}
+.dm-cur svg{width:22px;height:22px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.dm-rip{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid var(--dm-maroon);z-index:11;pointer-events:none;animation:dmRip .5s ease-out forwards}
+@keyframes dmRip{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+.dm-startov{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(244,239,228,.55);transition:opacity .4s}
+.dm-startov.hide{opacity:0;pointer-events:none}
+.dm-startov button{font:inherit;font-weight:700;font-size:17px;min-height:56px;padding:0 28px;border-radius:999px;border:0;background:#6E2A2C;color:#FFFDF8;cursor:pointer;box-shadow:0 10px 24px rgba(110,42,44,.3)}
+.dm-startov button small{display:block;font-weight:500;font-size:12px;opacity:.85}
+/* controls + caption */
+.dm-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.dm-ctrl button{font:inherit;font-size:13.5px;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #CFC3AF;background:#FFFDF8;color:#2A2320;cursor:pointer}
+.dm-ctrl button[aria-pressed="true"]{background:#2A2320;color:#FFFDF8;border-color:#2A2320}
+.dm-ctrl .pp{background:#6E2A2C;color:#FFFDF8;border-color:#6E2A2C;font-weight:700;min-width:96px}
+.dm-prog{flex:1 1 120px;height:6px;background:#E6DDCD;border-radius:3px;overflow:hidden;min-width:100px}
+.dm-prog i{display:block;height:100%;width:0;background:#6E2A2C;transition:width .25s linear}
+.dm-cap{margin-top:10px;min-height:56px;background:#FFFDF8;border-radius:6px;padding:12px 16px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 1px 0 #DDD3C2}
+.dm-cap .k{flex:none;font-family:"Nunito",sans-serif;font-weight:900;color:#6E2A2C;font-size:15px;line-height:1.6}
+.dm-cap p{margin:0;font-family:"Nanum Myeongjo",serif;font-size:17px;line-height:1.6}
+</style>
 
-  <section class="sec" id="s2">
-    <div class="sec-head"><h2><span class="num">2</span>선행 과목(BAF60081)에서 무엇이 확장되나</h2><span class="time">0:55 – 1:25</span></div>
-    <p class="key">검증된 공공 데이터 수집 파이프라인과 FastAPI·Supabase 백엔드는 그대로 살리고, 사용자 화면을 React로 전환하면서 수업 1~7주차의 텍스트 분석·LLM·RAG·품질 통제 기술을 결합합니다.</p>
-    <div class="tw"><table class="t">
-      <tr><th>영역</th><th>클라우드컴퓨팅실습 (선행 결과물)</th><th>금융빅데이터분석실습 (이번 학기 고도화)</th><th>연계 수업 주차</th></tr>
-      <tr><td>프론트엔드</td><td>순수 HTML · CSS · Vanilla JS (`frontend/`)</td><td><b>React + TypeScript + Vite (`web/`)</b> · 컴포넌트/State 기반 비동기 상태 제어</td><td>1주차 React UI</td></tr>
-      <tr><td>탐색·분석</td><td>도시·유형·날짜 드롭다운 수동 필터 + 인구 대비 공급 통계</td><td><b>한 문장 조건 파싱(`/ai/parse`) + TF-IDF 키워드·임베딩 유사 행사 추천</b></td><td>2주차 텍스트 · 4주차 스키마</td></tr>
-      <tr><td>질의·응답</td><td>목록 및 상세 페이지 직접 열람</td><td><b>Supabase `pgvector` RAG 동행 플래너(`/ai/ask`) + 문장별 인라인 출처 `[1][2]`</b></td><td>3·5주차 LLM &amp; RAG</td></tr>
-      <tr><td>모임 개설</td><td>빈 입력 양식에 처음부터 수기 작성</td><td><b>행사 정보 기반 말투별 AI 초안(`/ai/draft`) + 사람 확인(Human-in-the-Loop) 저장</b></td><td>4·6·7주차 프롬프트 &amp; 품질</td></tr>
-    </table></div>
-  </section>
+<div class="dm" id="dm">
+<div class="dm-shell">
+<div class="dm-bar" aria-hidden="true"><i></i><i></i><i></i><span>같이 갈래? · 예상 이용 흐름</span></div>
+<div class="dm-frame" id="dmFrame">
+<div class="dm-stage" id="dmStage" role="img" aria-label="서연이 한 문장으로 주말 공연을 찾고, 동행 플래너에서 출처와 함께 추천을 받은 뒤, AI 초안으로 모임을 열고, 범위 밖 질문에는 답변이 보류되는 예상 이용 흐름 애니메이션">
+<div class="dm-app-h"><span class="dm-logo">같이 갈래?<em>let's go together.</em></span>
+<span class="dm-tag">예상 화면 · 디자인 1 기준</span><span class="dm-tabs"><span class="dm-tab" data-tab="search">AI 검색</span><span class="dm-tab" data-tab="ask">동행 플래너</span><span class="dm-tab" data-tab="draft">모임 초안</span></span></div>
 
-  <section class="sec" id="s3">
-    <div class="sec-head"><h2><span class="num">3</span>확보한 데이터와 텍스트·데이터 분석 방향</h2><span class="time">1:25 – 2:05 · 평가 10%</span></div>
-    <p class="key">공공 API 3곳에서 수집한 실제 행사 444건(진행 중 191건)과 KOPIS 전국 공연 통계가 Supabase에 적재되어 있습니다. GitHub Actions(<code>daily-collect.yml</code>)로 매일 새벽 05:17 자동 수집하며, RAG와 조건 검색을 위해 <b>행사 상세 설명(<code>detail_text</code>)·관람연령(<code>min_age_months</code>)·러닝타임(<code>runtime_min</code>)</b>까지 확장 수집했습니다.</p>
-    <div class="stat">
-      <div><b>444</b><small>Supabase 적재 행사 (11/22 기준)</small></div>
-      <div><b>219</b><small>KOPIS 공연 (줄거리·연령·러닝타임)</small></div>
-      <div><b>160</b><small>한국문화정보원 전시 (상세 설명)</small></div>
-      <div><b>63</b><small>한국관광공사 축제·행사 (개요)</small></div>
-      <div><b>191</b><small>현재 볼 수 있는(끝나지 않은) 행사</small></div>
-    </div>
-    <div class="g3">
-      <div class="box"><h3>🛡️ 매일 자동 수집 &amp; 증분 상세 조회</h3><ul><li>GitHub Actions <code>daily-collect</code>로 매일 새벽 자동 수집 및 텍스트 충족률 리포트 생성</li><li>신규 또는 30일 경과 행사만 상세 조회(<code>detail=new</code>)해 공공 API 일일 호출 한도 보호</li><li><code>text_hash</code>(SHA-256)로 설명이 바뀐 행사만 임베딩을 갱신하도록 설계</li></ul></div>
-      <div class="box"><h3>📝 비정형 텍스트 분석 (2주차 적용)</h3><ul><li>수집된 상세 원문(<code>sty</code>·<code>overview</code>·<code>contents1</code>, 최대 4,000자) <b>형태소 분석 &amp; TF-IDF</b> → 핵심 취향 태그 추출</li><li><b><code>Gemini Embedding 2</code> 코사인 유사도</b> → 상세 화면 "이 행사와 비슷한 행사" 추천</li><li>관람연령(개월 수 정규화)·러닝타임(분 단위 파싱) 정형화로 정밀 조건 필터링</li></ul></div>
-      <div class="box"><h3>📈 공급 격차 분석의 서비스 연결</h3><ul><li>행정안전부 주민등록 인구 대비 구별·시도별 문화 공급 지수 산출 (<a href="stats.html">분석 페이지</a>)</li><li>공급이 적은 자치구에서 검색 결과가 0건일 때 데이터 기반으로 인근 공급 상위 구를 완화 제안</li></ul></div>
-    </div>
-  </section>
+<!-- search -->
+<div class="dm-view" id="vSearch">
+<div class="dm-q"><div class="dm-input" id="sInput"><span class="ph">찾고 싶은 걸 한 문장으로 적어 보세요</span></div><div class="dm-btn" id="sBtn">찾아 줘</div></div>
+<div class="dm-load" id="sLoad"><span>문장 이해하기</span><span>조건에 맞는 행사 찾기</span><span>결과 정리하기</span></div>
+<div class="dm-cond" id="sCond"><div class="dm-chips"><b>AI가 이해한 조건</b>
+<span class="dm-chip c1">서울<span class="x">✕</span></span><span class="dm-chip c2">공연<span class="x">✕</span></span><span class="dm-chip c3">11/28–29 주말<span class="x">✕</span></span><span class="dm-chip c4" id="chipPrice">3만 원 이하<span class="x" id="chipX">✕</span></span></div>
+<span class="dm-fact" id="sFact"></span></div>
+<div class="dm-res-h" id="sResH"><h4 id="sResT">찾은 공연 3편</h4><span>공공 데이터에 있는 행사만 · 11/22 수집</span></div>
+<div class="dm-grid" id="sGrid"></div>
+</div>
 
-  <section class="sec" id="s4">
-    <div class="sec-head"><h2><span class="num">4</span>LLM · RAG · 에이전트 활용 및 오답 대응 설계</h2><span class="time">2:05 – 2:55 · 평가 30% + 10%</span></div>
-    <p class="key">"내용의 품질은 프롬프트(V0→V3)로, 형식과 허용 값은 스키마(Pydantic)로 통제한다"는 4주차 원칙에 따라, AI가 틀리거나 한도 초과(429)가 발생했을 때의 검증·복구 경로를 함께 설계했습니다.</p>
-    <div class="tw"><table class="t">
-      <tr><th>AI 기능 (엔드포인트)</th><th>구현 기술 및 수업 기법 (3~5주차)</th><th>오답·환각·오류 발생 시 검증 및 대응 설계 (Guardrail &amp; Fallback)</th></tr>
-      <tr><td>🔎 한 문장 조건 검색<br><code>POST /ai/parse</code></td><td>• 자연어 → 검색 조건 JSON 구조화 출력 (<code>response_format</code>)<br>• FastAPI <b>Pydantic 스키마</b>로 지역(서울 25구·대전 5구)·유형·날짜·가격·<b>관람연령(<code>age_months</code>)·러닝타임(<code>max_runtime</code>)</b> 검증 (4주차)</td><td>• AI가 이해한 조건을 <b>편집 가능한 칩(Chip)</b>으로 시각화해 재호출 없이 ✕로 즉시 수정<br>• DB에 없는 조건("주차", "실내", "반려견" 등)은 숨기지 않고 <b>"미반영 조건"</b>으로 명시<br>• 인식된 조건이 부족하면 바로 검색하지 않고 확인 질문 · 429/오류 시 수동 필터로 즉시 전환</td></tr>
-      <tr><td>🧭 AI 동행 플래너<br><code>POST /ai/ask</code></td><td>• 행사 제목·장소·기간·가격·<b>상세 설명(<code>detail_text</code>)</b>을 청킹 후 <code>Gemini Embedding 2</code>로 벡터화해 <b>Supabase <code>pgvector</code></b> 검색 (5주차 RAG)<br>• 검색된 Top-3 문서만 구획 표지(<code>[자료]</code>)로 프롬프트에 주입</td><td>• <b>No-Evidence Abstain</b>: 유사도 임계값 미달 시 지어내지 않고 <b>"근거 없음 · 답변 보류"</b><br>• <b>인라인 출처 대조</b>: 문장마다 <code>[1][2]</code> 번호를 부여하고, 답변 속 행사명·날짜·가격·관람연령이 실제 출처 카드와 일치하는지 서버 코드로 사후 검증</td></tr>
-      <tr><td>✍️ AI 모임 초안<br><code>POST /ai/draft</code></td><td>• 선택한 행사 메타데이터 + 말투(친근/간결/정중) 퓨샷(Few-shot) 프롬프트로 제목·시간·장소·소개 초안 생성 (4·7주차)</td><td>• <b>Human-in-the-Loop 승인</b>: AI는 초안만 생성하고 DB 저장(<code>POST /meetups</code>)은 사람이 확인 모달에서 승인해야 실행<br>• 각 입력 칸에 <code>AI 초안</code> / <code>직접 수정</code> 배지를 구분 표시하고, 미수정 칸 개수와 정원(4~20명)·종료일 이후 시간 여부를 인라인 검증</td></tr>
-    </table></div>
-    <p class="note">⚙️ <b>비기능적 요구사항 (성능·보안·비용, 평가 10%)</b>: 4주차 OpenAI 호환 호출 구조(<code>.env</code>의 <code>LLM_BASE_URL</code>, <code>LLM_API_KEY</code>, <code>LLM_MODEL</code>, <code>LLM_REASONING</code> 4줄)를 적용해 배포는 <b>Gemini 3.5/3.8 Flash-Lite</b>로, 무료 한도(429) 도달 시 코드 수정 없이 <b>Groq(Qwen) 또는 로컬 Ollama(<code>qwen3.5:4b</code>)</b>로 즉시 전환합니다. API 키는 서버 <code>.env</code>에만 격리하며, 모임톡 대화나 개인정보는 LLM에 절대 전송하지 않습니다.</p>
-  </section>
+<!-- ask -->
+<div class="dm-view" id="vAsk">
+<div class="dm-ask">
+<div class="dm-chat" id="aChat">
+<div class="dm-ub" id="aQ"></div>
+<div class="dm-trace" id="aTrace"></div>
+<div class="dm-ans" id="aAns"><div class="band"></div><div class="meta" id="aMeta"></div><p id="aText"></p><span class="dm-ver" id="aVer">답변 속 행사명·날짜·가격·관람연령을 출처와 대조했어요</span></div>
+<div class="dm-hold" id="aHold"><b>근거 없음 · 답변 보류</b>행사 자료에서 근거를 찾지 못해 답하지 않을게요. 같이 갈래?는 서울·대전의 공연·축제·전시만 다뤄요.</div>
+</div>
+<div class="dm-srcs" id="aSrcs"><span class="lb">출처</span></div>
+</div>
+</div>
 
-  <section class="sec" id="s5">
-    <div class="sec-head"><h2><span class="num">5</span>UI/UX 설계 원칙 및 주요 화면 프로토타입 시연</h2><span class="time">2:55 – 5:10 · 시연 (평가 20%)</span></div>
-    <p class="key">수업 자료(<code>UIUX_용어집</code>)의 <b>AI 화면 설계(AI-UX) 12대 패턴</b>과 <b>비동기 상태(Loading·Empty·Error·Confirm)</b>를 실제 공공 데이터가 연결된 React 프로토타입에 모두 구현했습니다.</p>
+<!-- draft -->
+<div class="dm-view" id="vDraft">
+<div class="dm-draft">
+<div class="dm-form">
+<h4>모임 초안</h4>
+<div class="dm-tones"><span class="on">친근하게</span><span>짧게</span><span>정중하게</span></div>
+<div class="dm-f"><label>모임 이름</label><div class="v" id="dName"></div><span class="dm-bdg ai" id="bName">AI 초안</span></div>
+<div class="dm-f"><label>모이는 때</label><div class="v" id="dTime"></div><span class="dm-bdg ai" id="bTime">AI 초안</span></div>
+<div class="dm-f"><label>모이는 곳</label><div class="v" id="dPlace"></div><span class="dm-bdg ai" id="bPlace">AI 초안</span></div>
+<div class="dm-f"><label>정원</label><div class="v" id="dCap"></div><span class="dm-bdg ai" id="bCap">AI 초안</span></div>
+<div class="dm-f tall"><label>소개</label><div class="v" id="dIntro"></div><span class="dm-bdg ai" id="bIntro">AI 초안</span></div>
+<div class="dm-go" id="dGo">확인하고 모임 만들기</div>
+</div>
+<div class="dm-ev"><div class="cv" style="background:#E39A8B"><div style="position:absolute;left:-20px;bottom:-30px;width:120px;height:120px;border-radius:50%;background:#F0D58A"></div><div style="position:absolute;right:22px;top:18px;width:46px;height:46px;border-radius:50%;background:#6E2A2C"></div><div style="position:absolute;right:0;bottom:0;width:40%;height:38%;background:#A9B56A"></div></div>
+<div class="tx"><b>서커스 인생</b>송파어린이문화회관 · 송파구<br>11/28(토) 15:00, 17:00 · 전석 16,000원<br>30개월 이상 · 40분<br><span style="font-size:11.5px;color:#6B5E55">출처 KOPIS 공연예술통합전산망</span></div></div>
+</div>
+<div class="dm-modal" id="dModal"><div><p><b>AI 초안 그대로인 칸이 4개 있어요.</b><br>내용을 확인하고 모임을 만들까요?</p><div class="row"><span>다시 볼게요</span><span class="ok" id="dOk">확인했어요</span></div></div></div>
+<div class="dm-toast" id="dToast">모임이 열렸어요 · 1/4명 참여 중</div>
+</div>
 
-    <div class="g3">
-      <div class="box accent">
-        <h3>🔎 1. AI 검색 (<a href="https://baf-60086-team1.vercel.app/#search" target="_blank" rel="noreferrer">#search ↗</a>)</h3>
-        <p><b>사실 기반 신뢰도 표시(<code>ai-confidence</code>)</b>: 모델이 자체 출력한 <code>confidence(92%)</code>는 실제 정답 확률이 아니므로, 화면에는 <b>"조건 N개 인식 · 근거 행사 M건"</b>처럼 검증 가능한 사실로 표시하고 JSON 뷰어에서 스키마 원문을 대조합니다.</p>
-      </div>
-      <div class="box accent">
-        <h3>🧭 2. AI 동행 플래너 (<a href="https://baf-60086-team1.vercel.app/#ask" target="_blank" rel="noreferrer">#ask ↗</a>)</h3>
-        <p><b>인라인 인용(<code>ai-citations</code>) &amp; 실행 단계(<code>ai-trace</code>)</b>: 문장마다 <code>[1][2]</code> 출처 번호를 눌러 근거 카드를 하이라이트하고, 실행 단계(Trace) 펼치기 및 다시 생성·복사·싫어요 사유 수집(<code>ai-feedback</code>)을 지원합니다.</p>
-      </div>
-      <div class="box accent">
-        <h3>✍️ 3. 모임 초안 (<a href="https://baf-60086-team1.vercel.app/#draft" target="_blank" rel="noreferrer">#draft ↗</a>)</h3>
-        <p><b>실행 전 사람 승인(<code>ai-approval</code>)</b>: 말투별 초안 생성 후 사용자가 수정한 칸은 <code>직접 수정</code> 배지로 즉시 바뀌며, 최종 확인 모달에서 손대지 않은 AI 초안 칸 수를 한 번 더 고지합니다.</p>
-      </div>
-    </div>
+<div class="dm-end" id="vEnd"><div class="band"></div><h3>한 문장이면 찾고, 초안이면 모인다.</h3><p>디자인 1 기준 예상 화면 · 행사는 2026-11-22 실제 수집 데이터 · 실제 AI 연결은 6~7주차</p><em>let's go together.</em></div>
 
-    <div class="states">
-      <div><b>⏳ 단계별 로딩 &amp; 스켈레톤</b>"문장 이해 → 행사 찾기 → 정리" 진행 단계와 카드형 스켈레톤 표시. 4초 초과 시 "그만 기다리고 직접 고르기" 탈출 버튼 제공</div>
-      <div><b>🔍 빈 결과 (Empty State)</b>단순히 "0건"만 띄우지 않고, <b>"무료 조건 빼기 9건"</b>처럼 실제 데이터로 계산한 조건 완화 버튼을 제시해 다음 행동 안내</div>
-      <div><b>🔌 429 한도 초과 &amp; 서버 오류</b>입력한 질문을 지우지 않고 보존하며, 쉬운 원인 안내와 함께 <b>"AI 없이 조건 직접 고르기(Fallback)"</b>로 서비스 중단 방지</div>
-      <div><b>🔒 AI 고지 &amp; 낮은 확신 확인</b>입력창 하단에 외부 모델 전송 및 개인정보 입력 금지 고지(<code>ai-disclosure</code>), 모호한 질문은 먼저 조건 확인</div>
-    </div>
+<div class="dm-cur" id="dmCur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2 L4 19 L8.6 15 L11.6 21.6 L14.4 20.4 L11.4 13.8 L17.6 13.8 Z" fill="#FFFDF8" stroke="#2A2320" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="dm-startov" id="dmStart"><button type="button" id="dmStartBtn">▶ 예상 이용 흐름 보기<small>서연의 주말 · 약 75초</small></button></div>
+</div>
+</div>
 
-    <div class="sub-title">🎬 발표 실시간 시연 시나리오 (2분 15초, 클릭 순서)</div>
-    <ol class="demo">
-      <li><b>[AI 검색 · 정상 및 칩 수정]</b> <a href="https://baf-60086-team1.vercel.app/#search" target="_blank" rel="noreferrer">프로토타입 열기</a> → 예시 <b>"이번 주말 서울 공연"</b> 클릭 → 단계별 로딩 후 인식된 조건 칩·사실 기반 배지·<code>AI 응답 JSON 보기</code> 확인 → 칩의 ✕를 눌러 LLM 재호출 없이 결과가 즉시 바뀌는 것 시연</li>
-      <li><b>[관람연령·러닝타임 필터 &amp; 미지원 조건 가드레일]</b> 예시 <b>"아이랑 볼 90분 이하 공연"</b> 클릭 → 새로 수집한 관람연령(<code>만 7세(초등) 관람 가능</code>)·러닝타임(<code>90분 이하</code>) 칩 필터링 확인 → 이어서 <b>"주차 편한 실내 데이트"</b> 클릭해 조건 확인 화면 + <b>"‘주차’, ‘실내’, ‘데이트’는 데이터에 없는 속성이라 반영하지 못했어요"</b> 안내 확인</li>
-      <li><b>[429 오류 &amp; Fallback]</b> 좌측 하단 <b>🎬 시연 상태</b>를 <b>"요청 한도 초과 (429)"</b>로 변경 후 검색 → 오류 복구 화면에서 <b>"AI 없이 조건 직접 고르기"</b>로 전환 후 다시 "정상"으로 복귀</li>
-      <li><b>[RAG 동행 플래너 · 인라인 출처 &amp; 답변 보류]</b> 상단 탭 <b>🧭 AI 동행 플래너</b> 이동 → <b>"이번 주말 종로구 공연 추천해줘"</b> 클릭 → 답변 내 <code>[1]</code> 클릭해 하단 출처 카드 강조 &amp; <code>실행 단계(Trace)</code> 확인 → 이어서 <b>"주식 투자는 어떻게 시작해?"</b> 클릭해 <b>"근거 없음 · 답변 보류"</b> 시연</li>
-      <li><b>[Human-in-the-Loop 모임 초안]</b> 출처 카드의 <b>"이 행사로 모임 만들기"</b> 클릭 → 말투를 <b>"정중하게"</b>로 변경 → 모임 이름 수정 시 <code>AI 초안</code> 배지가 <code>직접 수정</code>으로 변하는 것 확인 → <b>"확인하고 모임 만들기"</b> 승인 모달 시연</li>
-    </ol>
-  </section>
+<div class="dm-ctrl">
+<button type="button" class="pp" id="dmPlay">▶ 재생</button>
+<button type="button" data-scene="0" aria-pressed="false">1 한 문장 검색</button>
+<button type="button" data-scene="1" aria-pressed="false">2 범위 넓히기</button>
+<button type="button" data-scene="2" aria-pressed="false">3 동행 플래너</button>
+<button type="button" data-scene="3" aria-pressed="false">4 모임 초안</button>
+<button type="button" data-scene="4" aria-pressed="false">5 모르면 보류</button>
+<span class="dm-prog" aria-hidden="true"><i id="dmProg"></i></span>
+</div>
+<div class="dm-cap" aria-live="polite"><span class="k" id="dmCapK">00</span><p id="dmCap">재생을 누르면 서연의 주말이 시작돼요. 약 75초, 장면 버튼으로 원하는 곳부터 볼 수 있어요.</p></div>
+</div>
 
-  <section class="sec" id="s6">
-    <div class="sec-head"><h2><span class="num">6</span>8주차 최종 발표까지의 로드맵 및 리스크 대응</h2><span class="time">5:10 – 5:40</span></div>
-    <div class="tw"><table class="t">
-      <tr><th>주차</th><th>핵심 목표 및 산출물</th><th>담당</th></tr>
-      <tr><td>5주차 (현재)</td><td>아이디어·React UI 프로토타입 공유 · GitHub Actions 매일 자동 수집(<code>daily-collect</code>) 및 상세 설명·관람연령·러닝타임 수집 완료</td><td>전원 (지호·영선)</td></tr>
-      <tr><td>6주차</td><td>FastAPI <code>POST /ai/parse</code>, <code>/ai/draft</code> 실제 LLM 연동 (<code>.env</code> 4줄 OpenAI 호환 구조) · 프롬프트 V0→V3 비교 실험 및 Pydantic 검증</td><td>지호·찬휘·한솔</td></tr>
-      <tr><td>7주차</td><td>Supabase <code>pgvector</code> + <code>Gemini Embedding 2</code> 기반 <code>POST /ai/ask</code> RAG 구현 (<code>detail_text</code>·<code>text_hash</code> 활용) · 텍스트 분석(TF-IDF/유사 행사) 연결</td><td>한룡·영선·지호</td></tr>
-      <tr><td>8주차 (기말)</td><td>최종 팀 페이지 통합 정리 · <b>RAG 우수 질의·응답 3건 및 실패·개선 사례 실시간 시연</b> (발표 15분 + Q&amp;A 5분)</td><td>전원 (한솔·찬휘)</td></tr>
-    </table></div>
-    <div class="g3">
-      <div class="box"><h3>⚠️ 리스크 1: 행사 데이터의 시효성</h3><p>공연·축제는 종료일이 지나면 볼 수 없습니다. GitHub Actions <code>daily-collect.yml</code>로 매일 새벽 05:17 자동 수집을 구축해 8주차 기말 시연까지 최신 행사를 유지합니다.</p></div>
-      <div class="box"><h3>⚠️ 리스크 2: 무료 서버 슬립 &amp; LLM 429</h3><p>Render 슬립 시 스냅샷 즉시 폴백 배너를 띄우고, LLM 429 한도 초과 시 <code>.env</code> 모델 전환(Gemini ↔ Groq/로컬) 및 수동 필터 Fallback으로 대응합니다.</p></div>
-      <div class="box"><h3>⚠️ 리스크 3: 할루시네이션 통제</h3><p>RAG 프롬프트 가드레일에 더해, 서버 코드에서 답변 텍스트의 행사명·가격·날짜를 출처 DB 행과 대조하는 후처리 검증을 적용합니다.</p></div>
-    </div>
-  </section>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var stage=$('dmStage'),frame=$('dmFrame'),cur=$('dmCur');
+var W=960,H=540,scale=1;
+function fit(){scale=(frame.clientWidth/W)||1;stage.style.transform='scale('+scale+')';frame.style.height=Math.round(H*scale)+'px';}
+window.addEventListener('resize',fit);fit();
+if(window.ResizeObserver){new ResizeObserver(function(){fit();}).observe(frame);}
 
-  <p class="note">데이터 출처: KOPIS 공연예술통합전산망((재)예술경영지원센터) · 한국관광공사 TourAPI · 한국문화정보원 한눈에보는문화정보 · 행정안전부 주민등록 인구통계. 수집 건수(444건, 진행 중 191건)는 2026-11-22 배포된 백엔드 <code>GET /activities</code> 실측값입니다.</p>
+var COVERS={
+ a:'<div style="position:absolute;inset:0;background:#E39A8B"></div><div style="position:absolute;left:-14px;bottom:-18px;width:60px;height:60px;border-radius:50%;background:#F0D58A"></div><div style="position:absolute;right:8px;top:10px;width:20px;height:20px;border-radius:50%;background:#6E2A2C"></div>',
+ b:'<div style="position:absolute;inset:0;background:#BFD3DC"></div><div style="position:absolute;left:0;top:0;bottom:0;width:34%;background:#6E2A2C"></div><div style="position:absolute;right:-8px;bottom:-14px;width:46px;height:36px;border-radius:24px 24px 0 0;background:#F0D58A"></div>',
+ c:'<div style="position:absolute;inset:0;background:#A9B56A"></div><div style="position:absolute;left:8px;top:12px;width:30px;height:30px;border-radius:50%;background:#FFFDF8"></div><div style="position:absolute;left:20px;top:26px;width:30px;height:30px;border-radius:50%;background:#E39A8B"></div>',
+ d:'<div style="position:absolute;inset:0;background:#F0D58A"></div><div style="position:absolute;left:0;bottom:0;width:100%;height:36%;background:#6E2A2C"></div>',
+ e:'<div style="position:absolute;inset:0;background:#DCE8ED"></div><div style="position:absolute;left:10px;top:14px;width:36px;height:36px;border-radius:6px;background:#E39A8B;transform:rotate(12deg)"></div>',
+ f:'<div style="position:absolute;inset:0;background:#6E2A2C"></div><div style="position:absolute;left:10px;top:20px;width:40px;height:40px;border-radius:50%;background:#F0D58A"></div>'
+};
+var EV=[
+ {cv:'a',ty:'공연 · 서커스/마술',t:'서커스 인생',m:'송파구 · 11/28(토) 15:00 · 16,000원'},
+ {cv:'b',ty:'공연 · 서커스/마술',t:'한밤의 공연 산책 Ⅳ',m:'강동구 · 11/28(토) 15:00 · 20,000원'},
+ {cv:'c',ty:'공연 · 복합',t:'재즈국악듀오 소리아',m:'서초구 · 11/28(토) 16:00 · 25,000원'},
+ {cv:'d',ty:'공연 · 뮤지컬',t:'헬로카봇: 카봇크루가 되어줘!',m:'마포구 · 주말 11:00 외 · 55,000원'},
+ {cv:'e',ty:'공연 · 무용',t:'메리고라운드',m:'서초구 · 주말 15:00 · 40,000원부터'},
+ {cv:'f',ty:'공연 · 연극',t:'제비심장',m:'종로구 · 주말 15:00 · 40,000원'}
+];
+function card(e){return '<div class="dm-card"><div class="cv">'+COVERS[e.cv]+'</div><div class="tx"><span class="ty">'+e.ty+'</span><span class="tt">'+e.t+'</span><span class="mt">'+e.m+'</span><span class="sr">출처 KOPIS</span></div></div>';}
+var SRC=[
+ {cv:'a',n:'[1] KOPIS · 송파구',t:'서커스 인생',m:'30개월 이상 · 40분 · 16,000원'},
+ {cv:'b',n:'[2] KOPIS · 강동구',t:'한밤의 공연 산책 Ⅳ',m:'36개월 이상 · 1시간 · 20,000원'},
+ {cv:'c',n:'[3] KOPIS · 서초구',t:'재즈국악듀오 소리아',m:'전체 관람가 · 1시간 10분 · 25,000원'}
+];
+
+var token=0,paused=true,instant=false,started=false,curScene=-1;
+var SCENE_LEN=[13000,8000,16000,23000,8000,7000];
+var TOTAL=SCENE_LEN.reduce(function(a,b){return a+b},0);
+var elapsedBefore=0,sceneElapsed=0;
+function Cancel(){}
+function wait(ms){
+ var my=token;
+ if(instant)return Promise.resolve();
+ return new Promise(function(res,rej){
+  var t=0;
+  (function tick(){
+   if(my!==token)return rej(new Cancel());
+   if(t>=ms)return res();
+   setTimeout(function(){if(!paused){t+=40;sceneElapsed=Math.min(sceneElapsed+40,SCENE_LEN[Math.max(curScene,0)]);prog();}tick();},40);
+  })();
+ });
+}
+function prog(){var p=Math.min(1,(elapsedBefore+sceneElapsed)/TOTAL);$('dmProg').style.width=(p*100)+'%';}
+function on(el,v){el.classList.toggle('on',v!==false)}
+function cap(k,t){$('dmCapK').textContent=k;$('dmCap').textContent=t;}
+function tab(n){document.querySelectorAll('.dm-tab').forEach(function(t){t.classList.toggle('on',t.dataset.tab===n)});}
+function view(id){['vSearch','vAsk','vDraft'].forEach(function(v){on($(v),v===id)});}
+function pos(el){var s=stage.getBoundingClientRect(),r=el.getBoundingClientRect();var k=(s.width/W)||1;return{x:(r.left-s.left+r.width/2)/k,y:(r.top-s.top+r.height/2)/k};}
+async function move(el,dx,dy){var p=pos(el);on(cur);cur.style.left=(p.x+(dx||0))+'px';cur.style.top=(p.y+(dy||0))+'px';await wait(780);}
+async function click(el,pressEl){var p=pos(el);var r=document.createElement('span');r.className='dm-rip';r.style.left=p.x+'px';r.style.top=p.y+'px';stage.appendChild(r);setTimeout(function(){r.remove()},600);var pe=pressEl||el;pe.classList.add('press');await wait(180);pe.classList.remove('press');await wait(160);}
+async function type(el,text,speed,pre){el.innerHTML=(pre||'')+'<span class="dm-caret"></span>';var c=el.querySelector('.dm-caret');var span=document.createElement('span');el.insertBefore(span,c);for(var i=0;i<text.length;i++){span.textContent+=text[i];if(!instant)await wait(speed||75);}if(instant)span.textContent=text;}
+function nocaret(el){var c=el.querySelector('.dm-caret');if(c)c.remove();}
+
+/* ---- base states ---- */
+function resetSearch(){
+ $('sInput').innerHTML='<span class="ph">찾고 싶은 걸 한 문장으로 적어 보세요</span>';
+ on($('sLoad'),false);$('sLoad').querySelectorAll('span').forEach(function(s){s.classList.remove('done')});
+ on($('sCond'),false);document.querySelectorAll('.dm-chip').forEach(function(c){c.classList.remove('on','gone')});
+ $('sFact').innerHTML='';on($('sResH'),false);$('sResT').textContent='찾은 공연 3편';$('sGrid').innerHTML='';
+}
+function searchDone(){
+ $('sInput').innerHTML='<span>이번 주말 서울에서 3만 원 이하로 볼 공연</span>';
+ on($('sLoad'),false);on($('sCond'));document.querySelectorAll('.dm-chip').forEach(function(c){c.classList.add('on')});
+ $('sFact').innerHTML='<b>조건 4개 인식</b> · 근거 행사 <b>3편</b>';on($('sResH'));
+ $('sGrid').innerHTML=EV.slice(0,3).map(card).join('');$('sGrid').querySelectorAll('.dm-card').forEach(function(c){c.classList.add('on')});
+}
+function resetAsk(){$('aQ').textContent='';on($('aQ'),false);$('aTrace').innerHTML='';on($('aTrace'),false);on($('aAns'),false);$('aMeta').textContent='';$('aText').innerHTML='';on($('aVer'),false);on($('aHold'),false);
+ var s=$('aSrcs');s.innerHTML='<span class="lb">출처</span>';}
+function resetDraft(){['dName','dTime','dPlace','dCap','dIntro'].forEach(function(i){$(i).innerHTML='';$(i).classList.remove('edit')});
+ ['bName','bTime','bPlace','bCap','bIntro'].forEach(function(i){var b=$(i);b.classList.remove('on','me');b.classList.add('ai');b.textContent='AI 초안';});
+ on($('dModal'),false);on($('dToast'),false);}
+
+/* ---- scenes ---- */
+async function s1(){
+ cap('01','머릿속 한 문장 그대로 물으면, AI가 날짜·지역·유형·가격 조건으로 바꿔 줘요.');
+ tab('search');view('vSearch');resetSearch();on($('vEnd'),false);
+ await wait(700);
+ await move($('sInput'),-120,6);
+ await type($('sInput'),'이번 주말 서울에서 3만 원 이하로 볼 공연',85);
+ await wait(400);nocaret($('sInput'));
+ await move($('sBtn'));await click($('sBtn'));
+ on($('sLoad'));var st=$('sLoad').querySelectorAll('span');
+ for(var i=0;i<3;i++){await wait(650);st[i].classList.add('done');}
+ await wait(300);on($('sLoad'),false);on($('sCond'));
+ var ch=document.querySelectorAll('.dm-chip');for(var j=0;j<ch.length;j++){await wait(280);ch[j].classList.add('on');}
+ await wait(300);$('sFact').innerHTML='<b>조건 4개 인식</b> · 근거 행사 <b>3편</b>';
+ on($('sResH'));$('sGrid').innerHTML=EV.slice(0,3).map(card).join('');
+ var cs=$('sGrid').querySelectorAll('.dm-card');for(var k=0;k<cs.length;k++){await wait(200);cs[k].classList.add('on');}
+ on(cur,false);await wait(2800);
+}
+async function s2(){
+ cap('02','칩 하나만 빼면 범위가 바로 넓어져요. AI를 다시 부르지 않아서 빠르고 비용도 들지 않아요.');
+ tab('search');view('vSearch');searchDone();on($('vEnd'),false);
+ await wait(900);
+ await move($('chipX'));await click($('chipX'),$('chipPrice'));
+ $('chipPrice').classList.add('gone');
+ await wait(350);$('sFact').innerHTML='<b>조건 3개</b> · 근거 행사 <b>13편</b>';$('sResT').textContent='찾은 공연 13편';
+ var g=$('sGrid');EV.slice(3).forEach(function(e){g.insertAdjacentHTML('beforeend',card(e))});
+ var cs=g.querySelectorAll('.dm-card');for(var k=3;k<cs.length;k++){await wait(200);cs[k].classList.add('on');}
+ on(cur,false);await wait(3200);
+ cap('02','아이와 함께라면? 이어서 동행 플래너에게 물어봐요.');
+ await move(document.querySelector('.dm-tab[data-tab="ask"]'));await click(document.querySelector('.dm-tab[data-tab="ask"]'));
+ await wait(700);
+}
+async function s3(){
+ cap('03','동행 플래너는 모아 둔 행사 자료에서만 답하고, 문장마다 출처 번호를 붙여요.');
+ tab('ask');view('vAsk');resetAsk();resetDraft();on($('vEnd'),false);on(cur,false);
+ await wait(600);
+ $('aQ').textContent='아이랑 볼 만한 공연, 3만 원 이하로 추천해 줘';on($('aQ'));
+ await wait(900);
+ var s=$('aSrcs');SRC.forEach(function(x){s.insertAdjacentHTML('beforeend','<div class="dm-src"><div class="cv">'+COVERS[x.cv]+'</div><div class="tx"><span class="n">'+x.n+'</span><span class="t">'+x.t+'</span><span class="m">'+x.m+'</span></div></div>')});
+ s.insertAdjacentHTML('beforeend','<span class="dm-mk" id="aMk">[1] 이 공연으로 모임 만들기</span>');
+ var srcs=s.querySelectorAll('.dm-src');for(var i=0;i<srcs.length;i++){await wait(260);srcs[i].classList.add('on');}
+ on($('aAns'));$('aMeta').textContent='근거 행사 3편으로만 답했어요';
+ var P=$('aText');
+ var parts=[['이번 주말 3만 원 이하로 아이와 볼 수 있는 공연은 세 편이에요. ',0],['송파어린이문화회관 「서커스 인생」은 30개월 이상, 40분 공연이에요',1],[' 강동아트센터 「한밤의 공연 산책 Ⅳ」는 36개월 이상, 1시간이에요',2],[' 음악의집 「재즈국악듀오 소리아」는 전체 관람가예요',3]];
+ for(var p=0;p<parts.length;p++){
+  var sp=document.createElement('span');P.appendChild(sp);
+  var t=parts[p][0];
+  if(instant){sp.textContent=t;}else{for(var c=0;c<t.length;c+=2){sp.textContent=t.slice(0,c+2);await wait(62);}}
+  if(parts[p][1]){P.insertAdjacentHTML('beforeend','<span class="dm-cite" data-c="'+parts[p][1]+'">'+parts[p][1]+'</span>.');}
+ }
+ await wait(500);on($('aVer'));
+ await wait(1600);
+ var c1=P.querySelector('.dm-cite[data-c="1"]');await move(c1);await click(c1);srcs[0].classList.add('hl');
+ cap('03','[1]을 누르면 근거가 된 행사 카드가 강조돼요. 답변 속 정보는 서버가 원본과 대조해요.');
+ await wait(2800);
+ var mk=$('aMk');on(mk);await wait(700);await move(mk);await click(mk);
+ await wait(300);
+}
+async function s4(){
+ cap('04','같이 갈 모임은 AI가 초안을 써 주고, 저장은 사람이 확인한 뒤에만 돼요.');
+ tab('draft');view('vDraft');resetDraft();on($('vEnd'),false);on(cur,false);
+ await wait(600);
+ var F=[['dName','bName','토요일 오후, 아이랑 서커스 보러 가요'],['dTime','bTime','11/28(토) 14:30 · 15:00 공연 30분 전'],['dPlace','bPlace','송파어린이문화회관 앞'],['dCap','bCap','4명'],['dIntro','bIntro','30개월부터 볼 수 있는 40분 서커스예요. 전석 16,000원, 15:00 공연을 아이들과 같이 봐요.']];
+ for(var i=0;i<F.length;i++){await type($(F[i][0]),F[i][2],i===4?28:45);nocaret($(F[i][0]));$(F[i][1]).classList.add('on');await wait(220);}
+ await wait(1600);
+ cap('04','고친 칸은 "직접 수정"으로 바뀌어서, AI가 쓴 것과 내가 쓴 것이 구분돼요.');
+ var n=$('dName');await move(n,60,0);await click(n);n.classList.add('edit');
+ await type(n,'토요일, 아이랑 서커스 나들이',80);nocaret(n);n.classList.remove('edit');
+ var b=$('bName');b.classList.remove('ai');b.classList.add('me');b.textContent='직접 수정';
+ await wait(1600);
+ await move($('dGo'));await click($('dGo'));
+ on($('dModal'));await wait(2200);
+ await move($('dOk'));await click($('dOk'));
+ on($('dModal'),false);await wait(300);on($('dToast'));on(cur,false);
+ await wait(2800);
+}
+async function s5(){
+ cap('05','자료에 없는 질문에는 지어내지 않고, 답을 보류해요.');
+ tab('ask');view('vAsk');resetAsk();on($('dToast'),false);on($('vEnd'),false);on(cur,false);
+ await wait(600);
+ $('aQ').textContent='주식 투자는 어떻게 시작해?';on($('aQ'));
+ await wait(900);
+ on($('aTrace'));var tr=$('aTrace');
+ var L=['<span class="g">01 질문 이해 ✓</span> 행사 조건 0개','<span class="y">02 근거 찾기 · 관련 행사 0건</span>','<span class="y">03 답변 보류</span>'];
+ for(var i=0;i<L.length;i++){tr.insertAdjacentHTML('beforeend','<div>'+L[i]+'</div>');await wait(850);}
+ on($('aHold'));
+ await wait(4400);
+}
+async function s6(){
+ cap('—','한 문장이면 찾고, 초안이면 모인다. 저희가 예상하는 「같이 갈래?」의 모습입니다.');
+ on(cur,false);on($('vEnd'));
+ await wait(6500);
+}
+var SCENES=[s1,s2,s3,s4,s5,s6];
+
+function mark(i){curScene=i;document.querySelectorAll('.dm-ctrl [data-scene]').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.scene===i))});}
+async function run(from){
+ var my=++token;started=true;
+ for(var i=from;i<SCENES.length;i++){
+  if(my!==token)return;
+  mark(i);elapsedBefore=SCENE_LEN.slice(0,i).reduce(function(a,b){return a+b},0);sceneElapsed=0;prog();
+  try{await SCENES[i]();}catch(e){return;}
+ }
+ if(my===token){paused=true;finishedFlag=true;elapsedBefore=TOTAL;sceneElapsed=0;prog();setBtn();}
+}
+/* jump to a scene's finished state without animation */
+async function showFinal(i){
+ var my=++token;instant=true;mark(i);
+ try{await SCENES[i]();}catch(e){}
+ instant=false;on(cur,false);
+ if(my===token){token++;}
+}
+var finishedFlag=false;
+function setBtn(){$('dmPlay').textContent=finishedFlag?'↺ 다시 보기':(paused?(started?'▶ 계속':'▶ 재생'):'❚❚ 일시정지');}
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function start(i){$('dmStart').classList.add('hide');finishedFlag=false;paused=false;run(i).then(function(){});setBtn();}
+$('dmStartBtn').addEventListener('click',function(){start(0);});
+$('dmPlay').addEventListener('click',function(){
+ if(!started||finishedFlag){start(0);return;}
+ paused=!paused;setBtn();
+});
+document.querySelectorAll('.dm-ctrl [data-scene]').forEach(function(b){
+ b.addEventListener('click',function(){
+  var i=+b.dataset.scene;
+  if(reduce){paused=true;finishedFlag=false;showFinal(i);setBtn();return;}
+  start(i);
+ });
+});
+// initial: show search screen empty
+tab('search');view('vSearch');resetSearch();
+setBtn();
+})();
+</script>
+<!-- ===== /애니메이션 ===== -->
+
+</div>
+<div class="slide" data-name="05 디자인 방향 3안" data-t1="320">
+<div class="cont"><span class="num">05</span><b>UI/UX 설계</b><span>AI-UX 원칙과 디자인 방향</span></div>
+<div class="pattern" style="margin-top:22px">
+<div><b>한 문장 → 조건 칩</b><span>AI가 이해한 조건을 보여 주고 ✕로 바로 수정</span></div>
+<div><b>문장마다 출처</b><span>[1][2]를 누르면 근거 행사 카드 강조</span></div>
+<div><b>AI 초안 + 사람 승인</b><span>고친 칸은 "직접 수정", 승인해야 저장</span></div>
+<div><b>막혀도 계속</b><span>느리면 직접 고르기, 결과 없으면 실제 건수로 조건 완화 제안</span></div>
+</div>
+<h3 class="serif" style="margin:30px 0 0;font-size:21px">디자인 방향 3안</h3>
+<p style="margin:4px 0 0;font-size:15px;color:var(--muted)">같은 데이터로 흐름까지 다르게 만든 시안입니다. 위 이용 흐름과 이 팀 페이지는 후보 1 스타일을 적용했습니다.</p>
+<div class="cands">
+<div class="cand on"><div class="vp" data-w="1280"><iframe title="후보 1 미리보기" tabindex="-1" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;ko&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;title&gt;후보 1 AI 검색 데스크톱&lt;/title&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&amp;family=Noto+Sans+KR:wght@400;500;700&amp;family=Nunito:wght@800;900&amp;display=swap&quot;&gt;&lt;style&gt;body{margin:0;background:#F4EFE4}a{color:inherit}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div style=&quot;background: #F4EFE4; color: #2A2320; font-family: &#x27;Noto Sans KR&#x27;, sans-serif; font-size: 15px; line-height: 1.6&quot;&gt;
+
+&lt;header style=&quot;border-bottom: 1px solid #DDD3C2; background: #F4EFE4&quot;&gt;
+&lt;div style=&quot;max-width: 1160px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px&quot;&gt;
+&lt;a href=&quot;#top&quot; style=&quot;display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: #2A2320&quot;&gt;
+&lt;span style=&quot;font-family: &#x27;Nanum Myeongjo&#x27;, serif; font-weight: 800; font-size: 26px; letter-spacing: -0.02em&quot;&gt;같이 갈래?&lt;/span&gt;
+&lt;span style=&quot;font-family: &#x27;Nunito&#x27;, sans-serif; font-weight: 900; font-size: 14px; color: #6E2A2C&quot;&gt;let&amp;#39;s go together.&lt;/span&gt;
+&lt;/a&gt;
+&lt;nav aria-label=&quot;주요 화면&quot; style=&quot;display: flex; flex-wrap: wrap; gap: 6px&quot;&gt;
+&lt;a href=&quot;#search&quot; aria-current=&quot;page&quot; style=&quot;text-decoration: none; padding: 10px 18px; border-radius: 999px; background: #2A2320; color: #FFFDF8; font-weight: 700; font-size: 14px&quot;&gt;AI 검색&lt;/a&gt;
+&lt;a href=&quot;#ask&quot; style=&quot;text-decoration: none; padding: 10px 18px; border-radius: 999px; border: 1px solid #CFC3AF; color: #2A2320; font-weight: 500; font-size: 14px&quot;&gt;AI 동행 플래너&lt;/a&gt;
+&lt;a href=&quot;#draft&quot; style=&quot;text-decoration: none; padding: 10px 18px; border-radius: 999px; border: 1px solid #CFC3AF; color: #2A2320; font-weight: 500; font-size: 14px&quot;&gt;모임 초안&lt;/a&gt;
+&lt;/nav&gt;
+&lt;/div&gt;
+&lt;/header&gt;
+
+&lt;main style=&quot;max-width: 1160px; margin: 0 auto; padding: 40px 24px 64px&quot;&gt;
+
+&lt;section style=&quot;display: flex; flex-wrap: wrap; gap: 36px; align-items: stretch&quot;&gt;
+&lt;div style=&quot;flex: 999 1 520px; min-width: 0; background: #FFFDF8; border-radius: 6px; padding: 36px 40px 32px; box-shadow: 0 1px 0 #DDD3C2&quot;&gt;
+&lt;p style=&quot;margin: 0 0 14px; font-size: 13px; font-weight: 700; color: #6B5E55&quot;&gt;공연 · 축제 · 전시 동행 &amp;nbsp;01&lt;/p&gt;
+&lt;div style=&quot;height: 14px; background: #8A4B22; margin-bottom: 18px&quot;&gt;&lt;/div&gt;
+&lt;h1 style=&quot;margin: 0; font-family: &#x27;Nanum Myeongjo&#x27;, serif; font-weight: 400; font-size: 54px; line-height: 1.2; letter-spacing: -0.03em&quot;&gt;이번 주말, 어디 갈래?&lt;/h1&gt;
+&lt;div style=&quot;margin: 18px 0 26px; background: #8A4B22; color: #FFFDF8; font-weight: 700; font-size: 13px; padding: 4px 12px&quot;&gt;Ask in one sentence&lt;/div&gt;
+&lt;form style=&quot;display: flex; gap: 8px; flex-wrap: wrap&quot;&gt;
+&lt;label for=&quot;q&quot; style=&quot;position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)&quot;&gt;찾고 싶은 활동&lt;/label&gt;
+&lt;input id=&quot;q&quot; type=&quot;text&quot; value=&quot;이번 주말 서울에서 3만 원 이하로 볼 공연&quot; style=&quot;flex: 1 1 300px; min-width: 0; height: 54px; padding: 0 18px; font: inherit; font-size: 16px; color: #2A2320; background: #F4EFE4; border: 1.5px solid #2A2320; border-radius: 4px&quot;&gt;
+&lt;button type=&quot;button&quot; style=&quot;height: 54px; padding: 0 26px; border: 0; border-radius: 4px; background: #6E2A2C; color: #FFFDF8; font: inherit; font-weight: 700; font-size: 16px; cursor: pointer&quot;&gt;찾아 줘&lt;/button&gt;
+&lt;/form&gt;
+&lt;div style=&quot;display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px&quot;&gt;
+&lt;span style=&quot;font-size: 13px; color: #6B5E55&quot;&gt;예시&lt;/span&gt;
+&lt;button type=&quot;button&quot; style=&quot;min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #CFC3AF; background: #FFFDF8; font: inherit; font-size: 14px; color: #2A2320; cursor: pointer&quot;&gt;서울 무료 축제&lt;/button&gt;
+&lt;button type=&quot;button&quot; style=&quot;min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #CFC3AF; background: #FFFDF8; font: inherit; font-size: 14px; color: #2A2320; cursor: pointer&quot;&gt;종로구 전시&lt;/button&gt;
+&lt;button type=&quot;button&quot; style=&quot;min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #CFC3AF; background: #FFFDF8; font: inherit; font-size: 14px; color: #2A2320; cursor: pointer&quot;&gt;대전 공연&lt;/button&gt;
+&lt;/div&gt;
+&lt;p style=&quot;margin: 18px 0 0; font-size: 12.5px; color: #6B5E55&quot;&gt;질문은 외부 AI 모델로 보내져요. 이름·연락처 같은 개인정보는 적지 마세요.&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;div aria-hidden=&quot;true&quot; style=&quot;flex: 1 1 340px; min-height: 380px; position: relative; overflow: hidden; border-radius: 6px; background: #BFD3DC&quot;&gt;
+&lt;div style=&quot;position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background: #A9B56A&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; right: 14%; top: 12%; width: 120px; height: 120px; border-radius: 50%; background: #F0D58A&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; left: 10%; bottom: 22%; width: 52%; height: 92px; border-radius: 10px; background: #E39A8B; transform: rotate(-8deg)&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; left: 22%; bottom: 30%; width: 50%; height: 92px; border-radius: 10px; background: #FFFDF8; transform: rotate(4deg)&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; left: 30%; bottom: 36%; width: 40%; height: 4px; background: #6E2A2C; transform: rotate(4deg); opacity: 0.6&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; left: 30%; bottom: 42%; width: 28%; height: 4px; background: #6E2A2C; transform: rotate(4deg); opacity: 0.4&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; left: 0; top: 0; width: 16%; height: 100%; background: #6E2A2C&quot;&gt;&lt;/div&gt;
+&lt;p style=&quot;position: absolute; right: 20px; bottom: 14px; margin: 0; font-family: &#x27;Nunito&#x27;, sans-serif; font-weight: 900; font-size: 30px; line-height: 1; color: #6E2A2C&quot;&gt;together.&lt;/p&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section aria-label=&quot;AI가 이해한 조건&quot; style=&quot;margin-top: 36px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 22px; background: #FFFDF8; border-radius: 6px&quot;&gt;
+&lt;div style=&quot;display: flex; flex-wrap: wrap; align-items: center; gap: 8px&quot;&gt;
+&lt;span style=&quot;font-size: 13px; font-weight: 700; color: #6B5E55; margin-right: 4px&quot;&gt;AI가 이해한 조건&lt;/span&gt;
+&lt;span style=&quot;display: inline-flex; align-items: center; gap: 4px; padding-left: 14px; border-radius: 999px; background: #E9EFD6; color: #3F4A17; font-weight: 700; font-size: 14px&quot;&gt;서울&lt;button type=&quot;button&quot; aria-label=&quot;서울 조건 빼기&quot; style=&quot;width: 40px; height: 40px; border: 0; background: none; color: #3F4A17; font: inherit; cursor: pointer&quot;&gt;✕&lt;/button&gt;&lt;/span&gt;
+&lt;span style=&quot;display: inline-flex; align-items: center; gap: 4px; padding-left: 14px; border-radius: 999px; background: #F8DED8; color: #7A2E22; font-weight: 700; font-size: 14px&quot;&gt;공연&lt;button type=&quot;button&quot; aria-label=&quot;공연 조건 빼기&quot; style=&quot;width: 40px; height: 40px; border: 0; background: none; color: #7A2E22; font: inherit; cursor: pointer&quot;&gt;✕&lt;/button&gt;&lt;/span&gt;
+&lt;span style=&quot;display: inline-flex; align-items: center; gap: 4px; padding-left: 14px; border-radius: 999px; background: #F7EAC2; color: #5E4A0C; font-weight: 700; font-size: 14px&quot;&gt;11/28–29 주말&lt;button type=&quot;button&quot; aria-label=&quot;날짜 조건 빼기&quot; style=&quot;width: 40px; height: 40px; border: 0; background: none; color: #5E4A0C; font: inherit; cursor: pointer&quot;&gt;✕&lt;/button&gt;&lt;/span&gt;
+&lt;span style=&quot;display: inline-flex; align-items: center; gap: 4px; padding-left: 14px; border-radius: 999px; background: #DCE8ED; color: #22424F; font-weight: 700; font-size: 14px&quot;&gt;3만 원 이하&lt;button type=&quot;button&quot; aria-label=&quot;가격 조건 빼기&quot; style=&quot;width: 40px; height: 40px; border: 0; background: none; color: #22424F; font: inherit; cursor: pointer&quot;&gt;✕&lt;/button&gt;&lt;/span&gt;
+&lt;/div&gt;
+&lt;p style=&quot;margin: 0; font-size: 14px; color: #2A2320&quot;&gt;&lt;b&gt;조건 4개 인식&lt;/b&gt; · 근거 행사 &lt;b&gt;3건&lt;/b&gt; · &lt;a href=&quot;#json&quot; style=&quot;font-weight: 700&quot;&gt;AI 응답 원문 보기&lt;/a&gt;&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section style=&quot;margin-top: 32px&quot;&gt;
+&lt;div style=&quot;display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px&quot;&gt;
+&lt;h2 style=&quot;margin: 0; font-family: &#x27;Nanum Myeongjo&#x27;, serif; font-weight: 800; font-size: 28px; letter-spacing: -0.02em&quot;&gt;찾은 공연 3편&lt;/h2&gt;
+&lt;p style=&quot;margin: 0; font-size: 13px; color: #6B5E55&quot;&gt;공공 데이터에 있는 행사만 보여 줘요 · 2026-11-22 수집&lt;/p&gt;
+&lt;/div&gt;
+&lt;div style=&quot;display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px&quot;&gt;
+
+&lt;article style=&quot;background: #FFFDF8; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 0 #DDD3C2&quot;&gt;
+&lt;div aria-hidden=&quot;true&quot; style=&quot;height: 150px; position: relative; overflow: hidden; background: #E39A8B&quot;&gt;
+&lt;div style=&quot;position: absolute; left: -20px; bottom: -30px; width: 140px; height: 140px; border-radius: 50%; background: #F0D58A&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; right: 24px; top: 22px; width: 56px; height: 56px; border-radius: 50%; background: #6E2A2C&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; right: 0; bottom: 0; width: 38%; height: 40%; background: #A9B56A&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div style=&quot;padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1&quot;&gt;
+&lt;p style=&quot;margin: 0; font-size: 12.5px; font-weight: 700; color: #6B5E55&quot;&gt;공연 · 서커스/마술&lt;/p&gt;
+&lt;div style=&quot;height: 8px; background: #8A4B22&quot;&gt;&lt;/div&gt;
+&lt;h3 style=&quot;margin: 0; font-family: &#x27;Nanum Myeongjo&#x27;, serif; font-weight: 700; font-size: 21px; line-height: 1.35&quot;&gt;서커스 인생&lt;/h3&gt;
+&lt;p style=&quot;margin: 0; font-size: 14px; color: #2A2320&quot;&gt;송파어린이문화회관 · 송파구&lt;br&gt;11/28(토) 15:00, 17:00 · 전석 16,000원&lt;/p&gt;
+&lt;p style=&quot;margin: auto 0 0; font-size: 12px; color: #6B5E55&quot;&gt;출처 KOPIS 공연예술통합전산망&lt;/p&gt;
+&lt;a href=&quot;#draft&quot; style=&quot;margin-top: 4px; min-height: 44px; display: flex; align-items: center; justify-content: center; border: 1.5px solid #2A2320; border-radius: 4px; text-decoration: none; color: #2A2320; font-weight: 700; font-size: 14px&quot;&gt;이 공연으로 모임 만들기&lt;/a&gt;
+&lt;/div&gt;
+&lt;/article&gt;
+
+&lt;article style=&quot;background: #FFFDF8; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 0 #DDD3C2&quot;&gt;
+&lt;div aria-hidden=&quot;true&quot; style=&quot;height: 150px; position: relative; overflow: hidden; background: #BFD3DC&quot;&gt;
+&lt;div style=&quot;position: absolute; left: 0; top: 0; bottom: 0; width: 30%; background: #6E2A2C&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; left: 40%; top: 30px; width: 70px; height: 70px; border-radius: 50%; background: #E39A8B&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; right: -10px; bottom: -40px; width: 160px; height: 110px; border-radius: 80px 80px 0 0; background: #F0D58A&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div style=&quot;padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1&quot;&gt;
+&lt;p style=&quot;margin: 0; font-size: 12.5px; font-weight: 700; color: #6B5E55&quot;&gt;공연 · 서커스/마술&lt;/p&gt;
+&lt;div style=&quot;height: 8px; background: #8A4B22&quot;&gt;&lt;/div&gt;
+&lt;h3 style=&quot;margin: 0; font-family: &#x27;Nanum Myeongjo&#x27;, serif; font-weight: 700; font-size: 21px; line-height: 1.35&quot;&gt;한밤의 공연 산책 Ⅳ, 서커스클래식+포스트맨&lt;/h3&gt;
+&lt;p style=&quot;margin: 0; font-size: 14px; color: #2A2320&quot;&gt;강동아트센터 · 강동구&lt;br&gt;11/28(토) 15:00 · 전석 20,000원&lt;/p&gt;
+&lt;p style=&quot;margin: auto 0 0; font-size: 12px; color: #6B5E55&quot;&gt;출처 KOPIS 공연예술통합전산망&lt;/p&gt;
+&lt;a href=&quot;#draft&quot; style=&quot;margin-top: 4px; min-height: 44px; display: flex; align-items: center; justify-content: center; border: 1.5px solid #2A2320; border-radius: 4px; text-decoration: none; color: #2A2320; font-weight: 700; font-size: 14px&quot;&gt;이 공연으로 모임 만들기&lt;/a&gt;
+&lt;/div&gt;
+&lt;/article&gt;
+
+&lt;article style=&quot;background: #FFFDF8; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 0 #DDD3C2&quot;&gt;
+&lt;div aria-hidden=&quot;true&quot; style=&quot;height: 150px; position: relative; overflow: hidden; background: #A9B56A&quot;&gt;
+&lt;div style=&quot;position: absolute; left: 24px; top: 24px; width: 90px; height: 90px; border-radius: 50%; background: #FFFDF8&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; left: 64px; top: 50px; width: 90px; height: 90px; border-radius: 50%; background: #E39A8B&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; right: 0; top: 0; width: 34%; height: 100%; background: #6E2A2C&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div style=&quot;padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1&quot;&gt;
+&lt;p style=&quot;margin: 0; font-size: 12.5px; font-weight: 700; color: #6B5E55&quot;&gt;공연 · 복합&lt;/p&gt;
+&lt;div style=&quot;height: 8px; background: #8A4B22&quot;&gt;&lt;/div&gt;
+&lt;h3 style=&quot;margin: 0; font-family: &#x27;Nanum Myeongjo&#x27;, serif; font-weight: 700; font-size: 21px; line-height: 1.35&quot;&gt;곁에두는음악 Series 33. 재즈국악듀오 소리아: 선율로 깨어난 설화&lt;/h3&gt;
+&lt;p style=&quot;margin: 0; font-size: 14px; color: #2A2320&quot;&gt;음악의집 · 서초구&lt;br&gt;11/28(토) 16:00 · 전석 25,000원&lt;/p&gt;
+&lt;p style=&quot;margin: auto 0 0; font-size: 12px; color: #6B5E55&quot;&gt;출처 KOPIS 공연예술통합전산망&lt;/p&gt;
+&lt;a href=&quot;#draft&quot; style=&quot;margin-top: 4px; min-height: 44px; display: flex; align-items: center; justify-content: center; border: 1.5px solid #2A2320; border-radius: 4px; text-decoration: none; color: #2A2320; font-weight: 700; font-size: 14px&quot;&gt;이 공연으로 모임 만들기&lt;/a&gt;
+&lt;/div&gt;
+&lt;/article&gt;
+
+&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section aria-label=&quot;반영하지 못한 조건&quot; style=&quot;margin-top: 28px; display: flex; flex-wrap: wrap; gap: 22px&quot;&gt;
+&lt;div style=&quot;flex: 1 1 360px; background: #FFFDF8; border-radius: 6px; padding: 20px 22px&quot;&gt;
+&lt;h2 style=&quot;margin: 0 0 6px; font-size: 15px; font-weight: 700&quot;&gt;더 넓게 찾아볼까요?&lt;/h2&gt;
+&lt;p style=&quot;margin: 0 0 12px; font-size: 14px; color: #6B5E55&quot;&gt;조건 하나를 빼면 결과가 늘어나요. 숫자는 지금 데이터로 센 실제 건수예요.&lt;/p&gt;
+&lt;div style=&quot;display: flex; flex-wrap: wrap; gap: 8px&quot;&gt;
+&lt;button type=&quot;button&quot; style=&quot;min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #2A2320; background: #FFFDF8; font: inherit; font-size: 14px; font-weight: 700; color: #2A2320; cursor: pointer&quot;&gt;가격 조건 빼기 · 13편&lt;/button&gt;
+&lt;button type=&quot;button&quot; style=&quot;min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #2A2320; background: #FFFDF8; font: inherit; font-size: 14px; font-weight: 700; color: #2A2320; cursor: pointer&quot;&gt;대전도 함께 · 8편&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div style=&quot;flex: 1 1 360px; background: #FFFDF8; border-radius: 6px; padding: 20px 22px&quot;&gt;
+&lt;h2 style=&quot;margin: 0 0 6px; font-size: 15px; font-weight: 700&quot;&gt;AI가 오래 걸리면&lt;/h2&gt;
+&lt;p style=&quot;margin: 0 0 12px; font-size: 14px; color: #6B5E55&quot;&gt;4초가 넘으면 기다리지 않고 직접 조건을 고를 수 있어요. 적은 질문은 지워지지 않아요.&lt;/p&gt;
+&lt;button type=&quot;button&quot; style=&quot;min-height: 44px; padding: 0 16px; border-radius: 4px; border: 0; background: #2A2320; font: inherit; font-size: 14px; font-weight: 700; color: #FFFDF8; cursor: pointer&quot;&gt;AI 없이 직접 고르기&lt;/button&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;/main&gt;
+
+&lt;footer style=&quot;border-top: 1px solid #DDD3C2&quot;&gt;
+&lt;div style=&quot;max-width: 1160px; margin: 0 auto; padding: 20px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #6B5E55&quot;&gt;
+&lt;span&gt;데이터 출처: KOPIS(예술경영지원센터) · 한국관광공사 TourAPI · 한국문화정보원&lt;/span&gt;
+&lt;span&gt;BAF60086 금융빅데이터분석실습 1조&lt;/span&gt;
+&lt;/div&gt;
+&lt;/footer&gt;
+&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div><div class="cap"><b>후보 1 · 엽서와 문학전집</b><p>검색 우선: 한 문장 → 조건 칩 → 결과</p></div></div>
+<div class="cand"><div class="vp" data-w="1280"><iframe title="후보 2 미리보기" tabindex="-1" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;ko&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;title&gt;후보 2 전시실 데스크톱&lt;/title&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&amp;family=Noto+Sans+KR:wght@400;500;700&amp;family=Cormorant+Garamond:ital,wght@1,500&amp;display=swap&quot;&gt;&lt;style&gt;body{margin:0;background:#F3F1EC}a{color:inherit}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div style=&quot;background: #F3F1EC; color: #1F2430; font-family: &#x27;Noto Sans KR&#x27;, sans-serif; font-size: 15px; line-height: 1.6&quot;&gt;
+
+&lt;header style=&quot;border-bottom: 1px solid #D9D4C9&quot;&gt;
+&lt;div style=&quot;max-width: 1160px; margin: 0 auto; padding: 20px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px&quot;&gt;
+&lt;a href=&quot;#top&quot; style=&quot;display: flex; align-items: baseline; gap: 12px; text-decoration: none; color: #1F2430&quot;&gt;
+&lt;span style=&quot;font-family: &#x27;Gowun Batang&#x27;, serif; font-weight: 700; font-size: 26px&quot;&gt;같이 갈래?&lt;/span&gt;
+&lt;span style=&quot;font-family: &#x27;Cormorant Garamond&#x27;, serif; font-style: italic; font-weight: 500; font-size: 18px; color: #3D5BA9&quot;&gt;a weekend gallery&lt;/span&gt;
+&lt;/a&gt;
+&lt;nav aria-label=&quot;주요 화면&quot; style=&quot;display: flex; flex-wrap: wrap; gap: 22px; font-size: 14px&quot;&gt;
+&lt;a href=&quot;#rooms&quot; aria-current=&quot;page&quot; style=&quot;text-decoration: none; color: #1F2430; font-weight: 700; border-bottom: 2px solid #1F2430; padding: 10px 0&quot;&gt;전시실 둘러보기&lt;/a&gt;
+&lt;a href=&quot;#docent&quot; style=&quot;text-decoration: none; color: #4A5060; padding: 10px 0&quot;&gt;AI 도슨트&lt;/a&gt;
+&lt;a href=&quot;#draft&quot; style=&quot;text-decoration: none; color: #4A5060; padding: 10px 0&quot;&gt;모임 초안&lt;/a&gt;
+&lt;/nav&gt;
+&lt;/div&gt;
+&lt;/header&gt;
+
+&lt;main style=&quot;max-width: 1160px; margin: 0 auto; padding: 44px 24px 64px&quot;&gt;
+
+&lt;section style=&quot;display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px&quot;&gt;
+&lt;div style=&quot;flex: 1 1 520px; min-width: 0&quot;&gt;
+&lt;p style=&quot;margin: 0; font-size: 12.5px; font-weight: 700; letter-spacing: 0.18em; color: #4A5060&quot;&gt;이번 주말 · 11.28 — 11.29&lt;/p&gt;
+&lt;h1 style=&quot;margin: 10px 0 12px; font-family: &#x27;Gowun Batang&#x27;, serif; font-weight: 400; font-size: 52px; line-height: 1.2; letter-spacing: -0.02em&quot;&gt;이번 주의 전시실&lt;/h1&gt;
+&lt;p style=&quot;margin: 0; max-width: 560px; color: #4A5060&quot;&gt;공연·축제·전시를 작품처럼 걸어 두었어요. 걷듯이 둘러보다가 궁금한 작품이 있으면 도슨트에게 물어보세요.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p style=&quot;margin: 0; font-family: &#x27;Cormorant Garamond&#x27;, serif; font-style: italic; font-size: 20px; color: #3D5BA9&quot;&gt;Room II — Seoul, exhibitions&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;nav aria-label=&quot;전시실&quot; style=&quot;margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0; border: 1px solid #1F2430&quot;&gt;
+&lt;a href=&quot;#room1&quot; style=&quot;display: block; padding: 14px 18px; text-decoration: none; color: #1F2430; border-right: 1px solid #1F2430&quot;&gt;&lt;span style=&quot;display: block; font-size: 12px; color: #4A5060&quot;&gt;제1전시실&lt;/span&gt;&lt;span style=&quot;font-family: &#x27;Gowun Batang&#x27;, serif; font-size: 18px&quot;&gt;서울 공연&lt;/span&gt; &lt;span style=&quot;font-size: 13px; color: #4A5060&quot;&gt;13점&lt;/span&gt;&lt;/a&gt;
+&lt;a href=&quot;#room2&quot; aria-current=&quot;true&quot; style=&quot;display: block; padding: 14px 18px; text-decoration: none; color: #F3F1EC; background: #1F2430; border-right: 1px solid #1F2430&quot;&gt;&lt;span style=&quot;display: block; font-size: 12px; color: #C9D3D6&quot;&gt;제2전시실&lt;/span&gt;&lt;span style=&quot;font-family: &#x27;Gowun Batang&#x27;, serif; font-size: 18px&quot;&gt;서울 전시&lt;/span&gt; &lt;span style=&quot;font-size: 13px; color: #C9D3D6&quot;&gt;40점&lt;/span&gt;&lt;/a&gt;
+&lt;a href=&quot;#room3&quot; style=&quot;display: block; padding: 14px 18px; text-decoration: none; color: #1F2430; border-right: 1px solid #1F2430&quot;&gt;&lt;span style=&quot;display: block; font-size: 12px; color: #4A5060&quot;&gt;제3전시실&lt;/span&gt;&lt;span style=&quot;font-family: &#x27;Gowun Batang&#x27;, serif; font-size: 18px&quot;&gt;축제&lt;/span&gt; &lt;span style=&quot;font-size: 13px; color: #4A5060&quot;&gt;1점&lt;/span&gt;&lt;/a&gt;
+&lt;a href=&quot;#room4&quot; style=&quot;display: block; padding: 14px 18px; text-decoration: none; color: #1F2430&quot;&gt;&lt;span style=&quot;display: block; font-size: 12px; color: #4A5060&quot;&gt;제4전시실&lt;/span&gt;&lt;span style=&quot;font-family: &#x27;Gowun Batang&#x27;, serif; font-size: 18px&quot;&gt;대전&lt;/span&gt; &lt;span style=&quot;font-size: 13px; color: #4A5060&quot;&gt;16점&lt;/span&gt;&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;section aria-label=&quot;제2전시실 벽&quot; style=&quot;margin-top: 28px; background: #E8E4DB; padding: 48px 40px 36px&quot;&gt;
+&lt;div style=&quot;display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 40px; align-items: start&quot;&gt;
+
+&lt;article style=&quot;display: flex; flex-direction: column; gap: 18px&quot;&gt;
+&lt;div style=&quot;background: #FFFFFF; padding: 16px; border: 6px solid #2B2A28; box-shadow: 0 14px 24px rgba(31,36,48,0.18)&quot;&gt;
+&lt;div aria-hidden=&quot;true&quot; style=&quot;height: 250px; position: relative; overflow: hidden; background: radial-gradient(ellipse at 30% 30%, #DDE3E2 0%, rgba(221,227,226,0) 45%), radial-gradient(ellipse at 75% 20%, #C9D3D6 0%, rgba(201,211,214,0) 50%), radial-gradient(ellipse at 60% 70%, #AFBDC2 0%, rgba(175,189,194,0) 55%), #8FA3AE&quot;&gt;
+&lt;div style=&quot;position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: #59656B&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; left: 58%; bottom: 22%; width: 34px; height: 54px; background: #E0766A&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div style=&quot;background: #FBFAF6; padding: 14px 16px; border-left: 3px solid #1F2430&quot;&gt;
+&lt;p style=&quot;margin: 0; font-size: 12px; color: #4A5060&quot;&gt;No. 01 · 전시&lt;/p&gt;
+&lt;h2 style=&quot;margin: 2px 0 6px; font-family: &#x27;Gowun Batang&#x27;, serif; font-weight: 700; font-size: 20px; line-height: 1.35&quot;&gt;올해의 작가상 2026&lt;/h2&gt;
+&lt;p style=&quot;margin: 0; font-size: 13.5px&quot;&gt;국립현대미술관 서울관 · 종로구&lt;br&gt;~ 2026.12.06 · 관람료 정보 없음&lt;/p&gt;
+&lt;p style=&quot;margin: 6px 0 10px; font-size: 12px; color: #4A5060&quot;&gt;출처 한국문화정보원&lt;/p&gt;
+&lt;a href=&quot;#docent&quot; style=&quot;display: flex; align-items: center; justify-content: center; min-height: 44px; background: #1F2430; color: #F3F1EC; text-decoration: none; font-weight: 700; font-size: 14px&quot;&gt;도슨트에게 묻는 중&lt;/a&gt;
+&lt;/div&gt;
+&lt;/article&gt;
+
+&lt;article style=&quot;display: flex; flex-direction: column; gap: 18px&quot;&gt;
+&lt;div style=&quot;background: #FFFFFF; padding: 16px; border: 6px solid #2B2A28; box-shadow: 0 14px 24px rgba(31,36,48,0.18)&quot;&gt;
+&lt;div aria-hidden=&quot;true&quot; style=&quot;height: 250px; position: relative; overflow: hidden; background: #3D5BA9&quot;&gt;
+&lt;div style=&quot;position: absolute; right: 0; top: 0; width: 38%; height: 100%; background: #E0766A&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; left: 12%; top: 0; width: 22%; height: 70%; background: #34508F&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: #E0766A; clip-path: polygon(30% 0, 100% 0, 100% 100%, 0 100%)&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; left: 66%; top: 34%; width: 10px; height: 10px; border-radius: 50%; background: #F2C14E; box-shadow: 0 0 14px 6px rgba(242,193,78,0.5)&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; left: 22%; top: 52%; width: 8px; height: 8px; border-radius: 50%; background: #F2C14E; box-shadow: 0 0 12px 5px rgba(242,193,78,0.5)&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; left: 70%; top: 50%; width: 14%; height: 30%; background: #F2C14E; opacity: 0.85&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div style=&quot;background: #FBFAF6; padding: 14px 16px; border-left: 3px solid #1F2430&quot;&gt;
+&lt;p style=&quot;margin: 0; font-size: 12px; color: #4A5060&quot;&gt;No. 02 · 전시&lt;/p&gt;
+&lt;h2 style=&quot;margin: 2px 0 6px; font-family: &#x27;Gowun Batang&#x27;, serif; font-weight: 700; font-size: 20px; line-height: 1.35&quot;&gt;유이치 히라코: POSTFOREST&lt;/h2&gt;
+&lt;p style=&quot;margin: 0; font-size: 13.5px&quot;&gt;갤러리바톤 · 용산구&lt;br&gt;~ 2026.12.05 · 관람료 정보 없음&lt;/p&gt;
+&lt;p style=&quot;margin: 6px 0 10px; font-size: 12px; color: #4A5060&quot;&gt;출처 한국문화정보원&lt;/p&gt;
+&lt;a href=&quot;#docent&quot; style=&quot;display: flex; align-items: center; justify-content: center; min-height: 44px; border: 1.5px solid #1F2430; color: #1F2430; text-decoration: none; font-weight: 700; font-size: 14px&quot;&gt;도슨트에게 묻기&lt;/a&gt;
+&lt;/div&gt;
+&lt;/article&gt;
+
+&lt;article style=&quot;display: flex; flex-direction: column; gap: 18px&quot;&gt;
+&lt;div style=&quot;background: #FFFFFF; padding: 16px; border: 6px solid #2B2A28; box-shadow: 0 14px 24px rgba(31,36,48,0.18)&quot;&gt;
+&lt;div aria-hidden=&quot;true&quot; style=&quot;height: 250px; position: relative; overflow: hidden; background: radial-gradient(ellipse at 40% 20%, #EEF2F5 0%, rgba(238,242,245,0) 55%), #C6D3DE&quot;&gt;
+&lt;div style=&quot;position: absolute; left: 0; right: 0; bottom: 0; height: 18%; background: #F3E7A6&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; left: 18%; bottom: 18%; width: 64%; height: 30%; border-radius: 60% 40% 0 0; background: #FBFAF6&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; right: 18%; top: 14%; width: 26px; height: 46%; border-radius: 14px; background: #FBFAF6; transform: rotate(18deg)&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div style=&quot;background: #FBFAF6; padding: 14px 16px; border-left: 3px solid #1F2430&quot;&gt;
+&lt;p style=&quot;margin: 0; font-size: 12px; color: #4A5060&quot;&gt;No. 03 · 전시&lt;/p&gt;
+&lt;h2 style=&quot;margin: 2px 0 6px; font-family: &#x27;Gowun Batang&#x27;, serif; font-weight: 700; font-size: 20px; line-height: 1.35&quot;&gt;성북아트위크 특별전시 《서세옥·서도호: 어루만지다(撫)》&lt;/h2&gt;
+&lt;p style=&quot;margin: 0; font-size: 13.5px&quot;&gt;성북구립미술관 · 성북구&lt;br&gt;~ 2026.12.20 · 관람료 정보 없음&lt;/p&gt;
+&lt;p style=&quot;margin: 6px 0 10px; font-size: 12px; color: #4A5060&quot;&gt;출처 한국문화정보원&lt;/p&gt;
+&lt;a href=&quot;#docent&quot; style=&quot;display: flex; align-items: center; justify-content: center; min-height: 44px; border: 1.5px solid #1F2430; color: #1F2430; text-decoration: none; font-weight: 700; font-size: 14px&quot;&gt;도슨트에게 묻기&lt;/a&gt;
+&lt;/div&gt;
+&lt;/article&gt;
+
+&lt;/div&gt;
+&lt;div style=&quot;margin-top: 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13.5px; color: #4A5060&quot;&gt;
+&lt;span&gt;40점 중 1–3번째 작품&lt;/span&gt;
+&lt;a href=&quot;#next&quot; style=&quot;min-height: 44px; display: inline-flex; align-items: center; color: #1F2430; font-weight: 700&quot;&gt;다음 벽으로 →&lt;/a&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;docent&quot; aria-label=&quot;AI 도슨트&quot; style=&quot;margin-top: 32px; display: flex; flex-wrap: wrap; gap: 28px&quot;&gt;
+&lt;div style=&quot;flex: 999 1 560px; min-width: 0; background: #FBFAF6; padding: 28px 30px; border-top: 3px solid #3D5BA9&quot;&gt;
+&lt;p style=&quot;margin: 0; font-family: &#x27;Cormorant Garamond&#x27;, serif; font-style: italic; font-size: 18px; color: #3D5BA9&quot;&gt;Docent&lt;/p&gt;
+&lt;h2 style=&quot;margin: 2px 0 14px; font-family: &#x27;Gowun Batang&#x27;, serif; font-weight: 700; font-size: 24px&quot;&gt;No. 01 「올해의 작가상 2026」 앞에서&lt;/h2&gt;
+&lt;p style=&quot;margin: 0; font-family: &#x27;Gowun Batang&#x27;, serif; font-size: 18px; line-height: 1.9&quot;&gt;종로구 국립현대미술관 서울관에서 12월 6일까지 열리는 전시예요 &lt;button type=&quot;button&quot; aria-label=&quot;출처 1 보기&quot; style=&quot;min-width: 28px; height: 26px; padding: 0 7px; border: 0; background: #3D5BA9; color: #FFFFFF; font-family: &#x27;Noto Sans KR&#x27;, sans-serif; font-size: 12px; font-weight: 700; cursor: pointer&quot;&gt;1&lt;/button&gt;. 이번 주말(11/28–29)도 전시 기간 안이에요.&lt;/p&gt;
+&lt;div style=&quot;margin-top: 16px; padding: 12px 14px; background: #EEF0F4; font-size: 14px&quot;&gt;
+&lt;b&gt;자료에 없어서 말하지 않은 것&lt;/b&gt; · 관람료, 작품 설명. 지어내지 않고 비워 두었어요.
+&lt;/div&gt;
+&lt;div style=&quot;margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px&quot;&gt;
+&lt;a href=&quot;#draft&quot; style=&quot;min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; background: #1F2430; color: #F3F1EC; text-decoration: none; font-weight: 700; font-size: 14px&quot;&gt;이 작품으로 모임 만들기&lt;/a&gt;
+&lt;button type=&quot;button&quot; style=&quot;min-height: 44px; padding: 0 18px; border: 1.5px solid #1F2430; background: none; font: inherit; font-size: 14px; color: #1F2430; cursor: pointer&quot;&gt;출처 원문 보기&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div style=&quot;flex: 1 1 320px; background: #FBFAF6; padding: 28px 26px&quot;&gt;
+&lt;h2 style=&quot;margin: 0 0 12px; font-size: 15px; font-weight: 700&quot;&gt;이 전시실에 대해 묻기&lt;/h2&gt;
+&lt;form style=&quot;display: flex; flex-direction: column; gap: 10px&quot;&gt;
+&lt;label for=&quot;dq&quot; style=&quot;font-size: 13px; color: #4A5060&quot;&gt;질문&lt;/label&gt;
+&lt;input id=&quot;dq&quot; type=&quot;text&quot; placeholder=&quot;종로구 작품만 보여 줘&quot; style=&quot;height: 48px; padding: 0 14px; font: inherit; color: #1F2430; background: #FFFFFF; border: 1.5px solid #1F2430&quot;&gt;
+&lt;button type=&quot;button&quot; style=&quot;height: 48px; border: 0; background: #3D5BA9; color: #FFFFFF; font: inherit; font-weight: 700; cursor: pointer&quot;&gt;도슨트에게 묻기&lt;/button&gt;
+&lt;/form&gt;
+&lt;p style=&quot;margin: 12px 0 0; font-size: 12.5px; color: #4A5060&quot;&gt;질문은 외부 AI 모델로 보내져요. 개인정보는 적지 마세요.&lt;/p&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;/main&gt;
+
+&lt;footer style=&quot;border-top: 1px solid #D9D4C9&quot;&gt;
+&lt;div style=&quot;max-width: 1160px; margin: 0 auto; padding: 20px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #4A5060&quot;&gt;
+&lt;span&gt;데이터 출처: KOPIS(예술경영지원센터) · 한국관광공사 TourAPI · 한국문화정보원 · 2026-11-22 수집&lt;/span&gt;
+&lt;span&gt;BAF60086 금융빅데이터분석실습 1조&lt;/span&gt;
+&lt;/div&gt;
+&lt;/footer&gt;
+&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div><div class="cap"><b>후보 2 · 화폭과 전시실</b><p>둘러보기 우선 + AI 도슨트</p></div></div>
+<div class="cand"><div class="vp" data-w="1280"><iframe title="후보 3 미리보기" tabindex="-1" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;ko&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;title&gt;후보 3 대화와 처리 과정 데스크톱&lt;/title&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&amp;family=Space+Grotesk:wght@500;700&amp;family=Space+Mono&amp;display=swap&quot;&gt;&lt;style&gt;body{margin:0;background:#F5F6F3}a{color:inherit}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div style=&quot;background: #F5F6F3; color: #111312; font-family: &#x27;Noto Sans KR&#x27;, sans-serif; font-size: 15px; line-height: 1.6&quot;&gt;
+
+&lt;header style=&quot;border-bottom: 1.5px solid #111312&quot;&gt;
+&lt;div style=&quot;max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap&quot;&gt;
+&lt;a href=&quot;#top&quot; style=&quot;flex: 1 1 260px; display: flex; align-items: center; gap: 10px; padding: 16px 24px; text-decoration: none; color: #111312; border-right: 1.5px solid #111312&quot;&gt;
+&lt;span style=&quot;font-family: &#x27;Space Grotesk&#x27;, sans-serif; font-weight: 700; font-size: 22px; color: #3E7DA6&quot;&gt;GG&lt;/span&gt;
+&lt;span style=&quot;font-weight: 900; font-size: 20px; letter-spacing: -0.03em&quot;&gt;같이 갈래?&lt;/span&gt;
+&lt;span style=&quot;font-family: &#x27;Space Grotesk&#x27;, sans-serif; font-weight: 500; font-size: 13px; color: #4D5450&quot;&gt;_AI&lt;/span&gt;
+&lt;/a&gt;
+&lt;p style=&quot;flex: 1 1 260px; margin: 0; padding: 16px 24px; font-size: 13px; color: #4D5450; border-right: 1.5px solid #111312&quot;&gt;공공 데이터 443건 · 2026-11-22 수집&lt;br&gt;KOPIS · 한국관광공사 · 한국문화정보원&lt;/p&gt;
+&lt;nav aria-label=&quot;주요 화면&quot; style=&quot;flex: 2 1 360px; display: flex&quot;&gt;
+&lt;a href=&quot;#chat&quot; aria-current=&quot;page&quot; style=&quot;flex: 1; display: flex; align-items: center; justify-content: center; min-height: 64px; text-decoration: none; background: #111312; color: #F5F6F3; font-weight: 700; font-size: 14px&quot;&gt;대화&lt;/a&gt;
+&lt;a href=&quot;#trace&quot; style=&quot;flex: 1; display: flex; align-items: center; justify-content: center; text-decoration: none; color: #111312; font-weight: 500; font-size: 14px; border-right: 1.5px solid #111312&quot;&gt;처리 과정&lt;/a&gt;
+&lt;a href=&quot;#draft&quot; style=&quot;flex: 1; display: flex; align-items: center; justify-content: center; text-decoration: none; color: #111312; font-weight: 500; font-size: 14px&quot;&gt;모임 초안&lt;/a&gt;
+&lt;/nav&gt;
+&lt;/div&gt;
+&lt;/header&gt;
+
+&lt;main style=&quot;max-width: 1200px; margin: 0 auto; padding: 0 24px 64px&quot;&gt;
+
+&lt;section style=&quot;display: flex; flex-wrap: wrap; border-bottom: 1.5px solid #111312&quot;&gt;
+&lt;div aria-hidden=&quot;true&quot; style=&quot;flex: 1 1 360px; min-height: 300px; position: relative; overflow: hidden; background: #3E7DA6&quot;&gt;
+&lt;div style=&quot;position: absolute; left: 30%; top: 18%; width: 46%; height: 82%; background: #F4F1EC; clip-path: polygon(50% 0, 100% 38%, 82% 100%, 8% 100%, 0 30%)&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; left: 30%; top: 18%; width: 46%; height: 82%; background: #E4B9B4; clip-path: polygon(50% 0, 82% 100%, 60% 100%)&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; left: 30%; top: 18%; width: 46%; height: 82%; background: #B8343A; clip-path: polygon(100% 38%, 82% 100%, 72% 70%)&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; left: 30%; top: 18%; width: 46%; height: 82%; background: #D9C25C; clip-path: polygon(0 30%, 30% 60%, 8% 100%)&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; left: 0; right: 0; top: 56%; height: 3px; background: linear-gradient(90deg, rgba(255,255,255,0), #F3A6C8, #F7E27A, #8FE3C8, #9BB8F5, rgba(255,255,255,0)); transform: rotate(-24deg)&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; left: 14%; top: 24%; color: #F4F1EC; font-family: &#x27;Space Mono&#x27;, monospace; font-size: 20px&quot;&gt;+&lt;/div&gt;
+&lt;div style=&quot;position: absolute; right: 12%; top: 14%; width: 64px; height: 6px; background: #D9C25C&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;position: absolute; left: 10%; bottom: 18%; width: 18px; height: 18px; border: 1.5px solid #F4F1EC; border-radius: 50%&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div style=&quot;flex: 2 1 480px; min-width: 0; padding: 40px 36px; display: flex; flex-direction: column; justify-content: center; gap: 14px; border-left: 1.5px solid #111312&quot;&gt;
+&lt;p style=&quot;margin: 0; font-family: &#x27;Space Grotesk&#x27;, sans-serif; font-weight: 500; font-size: 13px; letter-spacing: 0.08em; color: #3E7DA6&quot;&gt;ASK · RETRIEVE · ANSWER · VERIFY&lt;/p&gt;
+&lt;h1 style=&quot;margin: 0; font-weight: 900; font-size: 60px; line-height: 1.1; letter-spacing: -0.04em&quot;&gt;말하면, 근거와 함께.&lt;/h1&gt;
+&lt;p style=&quot;margin: 0; font-size: 17px; color: #31372F&quot;&gt;대화로 묻고, AI가 어떤 자료로 어떻게 답했는지 단계별로 확인하세요.&lt;/p&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section style=&quot;display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1.5px solid #111312&quot;&gt;
+
+&lt;div id=&quot;chat&quot; style=&quot;flex: 999 1 560px; min-width: 0; padding: 32px 32px 28px 0; display: flex; flex-direction: column; gap: 18px&quot;&gt;
+&lt;p style=&quot;align-self: flex-end; max-width: 80%; margin: 0; padding: 12px 18px; background: #111312; color: #F5F6F3; font-size: 15.5px&quot;&gt;이번 주말 서울에서 3만 원 이하로 볼 공연 있어?&lt;/p&gt;
+
+&lt;div style=&quot;border: 1.5px solid #111312; background: #FFFFFF&quot;&gt;
+&lt;div style=&quot;display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 16px; border-bottom: 1.5px solid #111312; font-size: 13px&quot;&gt;
+&lt;span style=&quot;font-family: &#x27;Space Grotesk&#x27;, sans-serif; font-weight: 700&quot;&gt;AI 답변&lt;/span&gt;
+&lt;span style=&quot;font-weight: 700; color: #1F7A12&quot;&gt;근거 3건 · 대조 통과&lt;/span&gt;
+&lt;/div&gt;
+&lt;div style=&quot;padding: 16px 18px&quot;&gt;
+&lt;p style=&quot;margin: 0 0 12px&quot;&gt;11월 28–29일 서울에서 3만 원 이하로 볼 수 있는 공연은 3편이에요.&lt;/p&gt;
+&lt;ol style=&quot;margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px&quot;&gt;
+&lt;li&gt;송파어린이문화회관 「서커스 인생」 · 11/28(토) 15:00, 17:00 · 전석 16,000원 &lt;button type=&quot;button&quot; aria-label=&quot;출처 1 보기&quot; style=&quot;min-width: 26px; height: 24px; padding: 0 6px; border: 1.5px solid #111312; background: #111312; color: #4BE03A; font-family: &#x27;Space Mono&#x27;, monospace; font-size: 12px; cursor: pointer&quot;&gt;1&lt;/button&gt;&lt;/li&gt;
+&lt;li&gt;강동아트센터 「한밤의 공연 산책 Ⅳ, 서커스클래식+포스트맨」 · 11/28(토) 15:00 · 전석 20,000원 &lt;button type=&quot;button&quot; aria-label=&quot;출처 2 보기&quot; style=&quot;min-width: 26px; height: 24px; padding: 0 6px; border: 1.5px solid #111312; background: #111312; color: #4BE03A; font-family: &#x27;Space Mono&#x27;, monospace; font-size: 12px; cursor: pointer&quot;&gt;2&lt;/button&gt;&lt;/li&gt;
+&lt;li&gt;음악의집 「곁에두는음악 Series 33. 재즈국악듀오 소리아」 · 11/28(토) 16:00 · 전석 25,000원 &lt;button type=&quot;button&quot; aria-label=&quot;출처 3 보기&quot; style=&quot;min-width: 26px; height: 24px; padding: 0 6px; border: 1.5px solid #111312; background: #111312; color: #4BE03A; font-family: &#x27;Space Mono&#x27;, monospace; font-size: 12px; cursor: pointer&quot;&gt;3&lt;/button&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/div&gt;
+&lt;div style=&quot;display: flex; flex-wrap: wrap; border-top: 1.5px solid #111312&quot;&gt;
+&lt;a href=&quot;#draft&quot; style=&quot;flex: 1 1 160px; min-height: 48px; display: flex; align-items: center; justify-content: center; text-decoration: none; background: #3E7DA6; color: #FFFFFF; font-weight: 700; font-size: 14px&quot;&gt;이 중 하나로 모임 초안&lt;/a&gt;
+&lt;button type=&quot;button&quot; style=&quot;flex: 1 1 120px; min-height: 48px; border: 0; border-left: 1.5px solid #111312; background: #FFFFFF; font: inherit; font-size: 14px; color: #111312; cursor: pointer&quot;&gt;다시 생성&lt;/button&gt;
+&lt;button type=&quot;button&quot; style=&quot;flex: 1 1 120px; min-height: 48px; border: 0; border-left: 1.5px solid #111312; background: #FFFFFF; font: inherit; font-size: 14px; color: #111312; cursor: pointer&quot;&gt;별로예요&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;form style=&quot;margin-top: auto; display: flex; border: 1.5px solid #111312; background: #FFFFFF&quot;&gt;
+&lt;label for=&quot;cq&quot; style=&quot;position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)&quot;&gt;질문 입력&lt;/label&gt;
+&lt;input id=&quot;cq&quot; type=&quot;text&quot; placeholder=&quot;이어서 물어보세요 · 예: 그중 아이랑 볼 만한 건?&quot; style=&quot;flex: 1; min-width: 0; height: 56px; padding: 0 18px; border: 0; font: inherit; font-size: 15px; color: #111312; background: transparent&quot;&gt;
+&lt;button type=&quot;button&quot; style=&quot;width: 96px; border: 0; border-left: 1.5px solid #111312; background: #111312; color: #4BE03A; font-family: &#x27;Space Grotesk&#x27;, sans-serif; font-weight: 700; font-size: 15px; cursor: pointer&quot;&gt;SEND&lt;/button&gt;
+&lt;/form&gt;
+&lt;p style=&quot;margin: 0; font-size: 12.5px; color: #4D5450&quot;&gt;질문은 외부 AI 모델로 보내져요. 개인정보는 적지 마세요.&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;aside id=&quot;trace&quot; aria-label=&quot;처리 과정&quot; style=&quot;flex: 1 1 380px; background: #0E0F0E; color: #E8ECE6; padding: 26px 26px 22px; font-family: &#x27;Space Mono&#x27;, monospace; font-size: 13px; line-height: 1.7&quot;&gt;
+&lt;div style=&quot;display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px&quot;&gt;
+&lt;span style=&quot;font-family: &#x27;Space Grotesk&#x27;, sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.06em; color: #4BE03A&quot;&gt;TRACE&lt;/span&gt;
+&lt;span aria-hidden=&quot;true&quot; style=&quot;display: grid; grid-template-columns: repeat(8, 6px); gap: 3px&quot;&gt;
+&lt;i style=&quot;width: 6px; height: 6px; background: #4BE03A&quot;&gt;&lt;/i&gt;&lt;i style=&quot;width: 6px; height: 6px; background: #4BE03A&quot;&gt;&lt;/i&gt;&lt;i style=&quot;width: 6px; height: 6px; background: #4BE03A; opacity: 0.6&quot;&gt;&lt;/i&gt;&lt;i style=&quot;width: 6px; height: 6px; background: #4BE03A&quot;&gt;&lt;/i&gt;&lt;i style=&quot;width: 6px; height: 6px; background: #4BE03A; opacity: 0.3&quot;&gt;&lt;/i&gt;&lt;i style=&quot;width: 6px; height: 6px; background: #4BE03A; opacity: 0.6&quot;&gt;&lt;/i&gt;&lt;i style=&quot;width: 6px; height: 6px; background: #4BE03A; opacity: 0.15&quot;&gt;&lt;/i&gt;&lt;i style=&quot;width: 6px; height: 6px; background: #4BE03A; opacity: 0.3&quot;&gt;&lt;/i&gt;
+&lt;i style=&quot;width: 6px; height: 6px; background: #4BE03A; opacity: 0.6&quot;&gt;&lt;/i&gt;&lt;i style=&quot;width: 6px; height: 6px; background: #4BE03A; opacity: 0.3&quot;&gt;&lt;/i&gt;&lt;i style=&quot;width: 6px; height: 6px; background: #4BE03A&quot;&gt;&lt;/i&gt;&lt;i style=&quot;width: 6px; height: 6px; background: #4BE03A; opacity: 0.15&quot;&gt;&lt;/i&gt;&lt;i style=&quot;width: 6px; height: 6px; background: #4BE03A; opacity: 0.6&quot;&gt;&lt;/i&gt;&lt;i style=&quot;width: 6px; height: 6px; background: #4BE03A; opacity: 0.15&quot;&gt;&lt;/i&gt;&lt;i style=&quot;width: 6px; height: 6px; background: #4BE03A; opacity: 0.3&quot;&gt;&lt;/i&gt;&lt;i style=&quot;width: 6px; height: 6px; opacity: 0&quot;&gt;&lt;/i&gt;
+&lt;/span&gt;
+&lt;/div&gt;
+
+&lt;div style=&quot;padding: 12px 0; border-top: 1px solid #2C302C&quot;&gt;
+&lt;p style=&quot;margin: 0; color: #4BE03A&quot;&gt;01 질문 이해 ✓&lt;/p&gt;
+&lt;p style=&quot;margin: 4px 0 0; padding: 8px 10px; background: #181A18; color: #C9D0C6; white-space: pre-line&quot;&gt;city: 서울
+type: 공연
+date: 2026-11-28 ~ 11-29
+max_cost: 30000&lt;/p&gt;
+&lt;/div&gt;
+&lt;div style=&quot;padding: 12px 0; border-top: 1px solid #2C302C&quot;&gt;
+&lt;p style=&quot;margin: 0; color: #4BE03A&quot;&gt;02 근거 찾기 ✓&lt;/p&gt;
+&lt;p style=&quot;margin: 4px 0 0; color: #C9D0C6&quot;&gt;서울·주말 공연 13편 → 가격 조건 충족 3편&lt;/p&gt;
+&lt;/div&gt;
+&lt;div style=&quot;padding: 12px 0; border-top: 1px solid #2C302C&quot;&gt;
+&lt;p style=&quot;margin: 0; color: #4BE03A&quot;&gt;03 답변 작성 ✓&lt;/p&gt;
+&lt;p style=&quot;margin: 4px 0 0; color: #C9D0C6&quot;&gt;근거 3건만 프롬프트에 넣음&lt;/p&gt;
+&lt;/div&gt;
+&lt;div style=&quot;padding: 12px 0; border-top: 1px solid #2C302C&quot;&gt;
+&lt;p style=&quot;margin: 0; color: #4BE03A&quot;&gt;04 답변 대조 ✓&lt;/p&gt;
+&lt;p style=&quot;margin: 4px 0 0; color: #C9D0C6&quot;&gt;행사명 3/3 · 날짜 3/3 · 가격 3/3 일치&lt;/p&gt;
+&lt;/div&gt;
+&lt;div style=&quot;padding: 12px 0 0; border-top: 1px solid #2C302C; color: #A6ADA8&quot;&gt;
+응답 시간 [측정 예정] · 모델 [사용 모델]
+&lt;/div&gt;
+&lt;/aside&gt;
+&lt;/section&gt;
+
+&lt;section aria-label=&quot;출처&quot; style=&quot;padding-top: 24px&quot;&gt;
+&lt;p style=&quot;margin: 0 0 12px; font-family: &#x27;Space Grotesk&#x27;, sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.08em&quot;&gt;SOURCES&lt;/p&gt;
+&lt;div style=&quot;display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); border: 1.5px solid #111312&quot;&gt;
+&lt;a href=&quot;#s1&quot; style=&quot;padding: 14px 16px; text-decoration: none; color: #111312; border-right: 1.5px solid #111312; background: #FFFFFF&quot;&gt;&lt;span style=&quot;font-family: &#x27;Space Mono&#x27;, monospace; font-size: 12px; color: #3E7DA6&quot;&gt;[1] KOPIS&lt;/span&gt;&lt;br&gt;&lt;b&gt;서커스 인생&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px; color: #4D5450&quot;&gt;송파구 · 11/28 · 전석 16,000원&lt;/span&gt;&lt;/a&gt;
+&lt;a href=&quot;#s2&quot; style=&quot;padding: 14px 16px; text-decoration: none; color: #111312; border-right: 1.5px solid #111312; background: #FFFFFF&quot;&gt;&lt;span style=&quot;font-family: &#x27;Space Mono&#x27;, monospace; font-size: 12px; color: #3E7DA6&quot;&gt;[2] KOPIS&lt;/span&gt;&lt;br&gt;&lt;b&gt;한밤의 공연 산책 Ⅳ&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px; color: #4D5450&quot;&gt;강동구 · 11/28 · 전석 20,000원&lt;/span&gt;&lt;/a&gt;
+&lt;a href=&quot;#s3&quot; style=&quot;padding: 14px 16px; text-decoration: none; color: #111312; background: #FFFFFF&quot;&gt;&lt;span style=&quot;font-family: &#x27;Space Mono&#x27;, monospace; font-size: 12px; color: #3E7DA6&quot;&gt;[3] KOPIS&lt;/span&gt;&lt;br&gt;&lt;b&gt;재즈국악듀오 소리아&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px; color: #4D5450&quot;&gt;서초구 · 11/28 · 전석 25,000원&lt;/span&gt;&lt;/a&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;/main&gt;
+&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div><div class="cap"><b>후보 3 · AI 모던</b><p>대화 우선 + 처리 과정 공개</p></div></div>
+</div>
+<details><summary>자세히 보기 · 프로토타입 직접 눌러 보기 (시간이 남을 때)<span class="hint">눌러서 펼치기</span></summary><div class="in">
+<p style="margin:4px 0 8px">지금 프로토타입의 AI는 규칙 기반 흉내이고, 행사는 실제 공공 데이터입니다. 6~7주차에 실제 LLM으로 바꿉니다.</p><ol>
+<li><b>AI 검색</b>: 예시 "이번 주말 서울 공연" → 조건 칩과 AI 응답 JSON → 칩 ✕로 결과 바꾸기</li>
+<li><b>선호 반영</b>: 예시 "이번 주말 아이랑 갈 만한 곳" → ✨아이랑 선호 칩, 관람연령 근거가 있는 행사부터 위로</li>
+<li><b>동행 플래너</b>: "이번 주말 종로구 공연 추천해줘" → [1] 눌러 근거 카드 → "이 행사로 모임 만들기" → 승인 창</li>
+</ol></div></details>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="sec" id="s6">
+<div class="slide" data-name="06 일정·리스크" data-t1="350">
+<div class="sec-head"><span class="num">06</span><h2>8주차까지 일정과 리스크</h2><span class="time">5:20 – 5:50</span></div>
+<p class="msg">데이터 준비는 지금, AI 기능은 6~7주차, 8주차엔 실제 응답으로 시연합니다.</p>
+<div class="tw road"><table>
+<thead><tr><th>주차</th><th>목표</th><th>상태</th></tr></thead>
+<tbody>
+<tr><td>5주차</td><td>아이디어·UI 프로토타입 공유 · 매일 자동 수집 · 설명 텍스트 실측 · 수집기 보강(설명·관람연령·러닝타임)</td><td><span class="st ok">준비 완료</span></td></tr>
+<tr><td>6주차</td><td><code>/ai/parse</code>·<code>/ai/draft</code> 실제 LLM 연결 · 프롬프트 V0→V3 실험</td><td><span class="st plan">예정</span></td></tr>
+<tr><td>7주차</td><td>하이브리드 RAG <code>/ai/ask</code> · 에이전트·MCP · 텍스트 분석 연결 · 보안·성능 점검</td><td><span class="st plan">예정</span></td></tr>
+<tr><td>8주차</td><td>팀 페이지 통합 · RAG 우수 질의·응답 3건과 실패·개선 사례 시연 (15분 + 질의응답 5분)</td><td><span class="st plan">예정</span></td></tr>
+</tbody></table></div>
+<div class="grid3" style="margin-top:16px">
+<div class="card"><span class="tag">리스크 · 데이터 시효성</span><div class="band thin"></div><p style="margin-top:8px">행사가 끝나면 볼 것이 사라짐 → <b>매일 자동 수집</b> (구현 완료), 진행 중·예정 행사 우선 노출</p></div>
+<div class="card"><span class="tag">리스크 · 설명 텍스트 편중</span><div class="band thin"></div><p style="margin-top:8px">설명이 큰 기관에 몰림 → <b>하이브리드 검색</b>, 조건 필터를 먼저 적용</p></div>
+<div class="card"><span class="tag">리스크 · 서버 슬립·LLM 429</span><div class="band thin"></div><p style="margin-top:8px">저장본으로 즉시 대체, .env로 모델 전환, AI 없이 직접 고르기</p></div>
+<div class="card"><span class="tag">리스크 · 환각</span><div class="band thin"></div><p style="margin-top:8px">근거 없으면 답변 보류, 답변 속 행사명·날짜·가격을 서버가 DB와 대조</p></div>
+</div>
+</div>
+</section>
+
+<section class="sec only-present" id="s7">
+<div class="slide closing" data-name="질의응답" data-t1="350">
+<div class="close-in">
+<div class="band" style="width:140px;margin:0 auto 26px"></div>
+<h2 class="serif">한 문장이면 찾고, 초안이면 모인다.</h2>
+<p class="en" style="color:var(--maroon);font-size:22px;margin:14px 0 30px">let's go together.</p>
+<div class="links" style="max-width:980px;margin:0 auto">
+<a href="https://baf-60086-team1.vercel.app" target="_blank" rel="noopener"><small>AI UI 프로토타입</small><span>baf-60086-team1.vercel.app</span></a>
+<a href="https://github.com/jeehoshin/BAF60081_team9" target="_blank" rel="noopener"><small>GitHub 저장소</small><span>github.com/jeehoshin/BAF60081_team9</span></a>
+<a href="https://baf60081team9-frontend.vercel.app" target="_blank" rel="noopener"><small>서비스 & 분석 페이지</small><span>baf60081team9-frontend.vercel.app</span></a>
+<a href="https://baf60081-team9.onrender.com/docs" target="_blank" rel="noopener"><small>Swagger UI</small><span>baf60081-team9.onrender.com/docs</span></a>
+</div>
+<p style="margin-top:34px;font-size:18px">감사합니다 · 질문과 의견 부탁드립니다</p>
+<p style="font-size:14px;color:var(--muted)">BAF60086 금융빅데이터분석실습 1조 · 지호 · 영선 · 찬휘 · 한룡 · 한솔</p>
+</div>
+</div>
+</section>
 </main>
+
+<footer><div class="wrap">
+데이터 출처: KOPIS 공연예술통합전산망((재)예술경영지원센터) · 한국관광공사 TourAPI · 한국문화정보원 한눈에보는문화정보 · 행정안전부 주민등록 인구통계 · 적재 건수는 2026-11-24, 설명 텍스트 실측은 2026-11-22 기준<br>
+이전 발표 페이지: <a href="plan-v1.html">plan-v1.html (구)</a><br>
+BAF60086 금융빅데이터분석실습 1조 · 선행: BAF60081 클라우드컴퓨팅실습 9조
+</div></footer>
+
+<script>
+(function(){
+function fit(){document.querySelectorAll('.cand .vp').forEach(function(v){var s=v.clientWidth/(+v.dataset.w||1280);var f=v.querySelector('iframe');f.style.transform='scale('+s+')';});}
+window.addEventListener('resize',fit);fit();
+if(window.ResizeObserver){var ro=new ResizeObserver(function(){fit();});document.querySelectorAll('.cand .vp').forEach(function(v){ro.observe(v)});}
+})();
+</script>
+
+<button type="button" class="prez-open" id="prezOpen">▶ 발표 모드<small>슬라이드로 보기</small></button>
+<div class="pline" aria-hidden="true"><i id="pTimeLine"></i><b id="pTarget"></b></div>
+<div class="pbar" role="toolbar" aria-label="발표 조작">
+<button type="button" class="nav" id="pPrev" aria-label="이전 장">‹</button>
+<span class="cnt" id="pCnt">1 / 10</span>
+<button type="button" class="nav" id="pNext" aria-label="다음 장">›</button>
+<span class="nm" id="pName"></span>
+<span class="keyhint">← → 넘기기 · Esc 나가기</span>
+<span class="tg" id="pGoal"></span>
+<span class="tm" id="pTime" aria-live="off">0:00</span>
+<button type="button" id="pPause" aria-label="타이머 일시정지">❚❚</button>
+<button type="button" id="pReset" aria-label="타이머 처음부터">↺</button>
+<button type="button" id="pExit">나가기</button>
+</div>
+<script>
+(function(){
+var slides=[].slice.call(document.querySelectorAll('.slide'));
+var i=0,on=false,t=0,run=false,last=0,TOTAL=350;
+var $=function(x){return document.getElementById(x)};
+function mmss(v){v=Math.max(0,Math.floor(v));return Math.floor(v/60)+':'+('0'+v%60).slice(-2);}
+function fit(){var el=slides[i];if(!el)return;el.style.setProperty('--s',1);
+ var vw=window.innerWidth,vh=window.innerHeight-64-18;var h=el.scrollHeight,w=1200;
+ var sc=Math.min((vw-48)/w,(vh-28)/h,1.4);el.style.setProperty('--s',sc);}
+function goal(){var t0=i>0?+slides[i-1].dataset.t1:0,t1=+slides[i].dataset.t1;return [t0,t1];}
+function paint(){
+ slides.forEach(function(s,k){s.classList.toggle('cur',k===i)});
+ $('pCnt').textContent=(i+1)+' / '+slides.length;$('pName').textContent=slides[i].dataset.name||'';
+ var g=goal();$('pGoal').textContent=g[1]>0?('이 장 목표 '+mmss(g[0])+'–'+mmss(g[1])):'시작하면 타이머가 흘러요';
+ $('pTarget').style.left=(Math.min(1,g[1]/TOTAL)*100)+'%';
+ requestAnimationFrame(fit);tick();
+}
+function tick(){var el=$('pTime');el.textContent=mmss(t);var g=goal();
+ el.classList.toggle('over',t>TOTAL+10);el.classList.toggle('warn',t<=TOTAL+10&&g[1]>0&&t>g[1]+5);
+ $('pTimeLine').style.width=(Math.min(1,t/TOTAL)*100)+'%';$('pPause').textContent=run?'❚❚':'▶';}
+function loop(ts){if(!on)return;if(run){if(last)t+=(ts-last)/1000;last=ts;}else last=0;tick();requestAnimationFrame(loop);}
+function go(k){if(k<0||k>=slides.length)return;i=k;if(!run&&i>0&&t===0)run=true;paint();}
+function open(){on=true;document.body.classList.add('present');i=0;paint();last=0;requestAnimationFrame(loop);
+ try{var d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(function(){});}catch(e){}}
+function close(){on=false;run=false;document.body.classList.remove('present');slides.forEach(function(s){s.classList.remove('cur');s.style.removeProperty('--s')});
+ try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});}catch(e){}
+ var sec=slides[i]&&slides[i].closest('section');if(sec&&sec.id!=='s7')sec.scrollIntoView();}
+$('prezOpen').addEventListener('click',open);
+$('pExit').addEventListener('click',close);
+$('pPrev').addEventListener('click',function(){go(i-1)});
+$('pNext').addEventListener('click',function(){go(i+1)});
+$('pPause').addEventListener('click',function(){run=!run;last=0;tick();});
+$('pReset').addEventListener('click',function(){t=0;run=false;last=0;tick();});
+document.addEventListener('keydown',function(e){
+ if(!on)return;var tag=(e.target.tagName||'').toLowerCase();
+ if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(i+1);}
+ else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(i-1);}
+ else if(e.key===' '&&tag!=='button'&&tag!=='a'){e.preventDefault();go(i+1);}
+ else if(e.key==='Escape'){close();}
+});
+window.addEventListener('resize',function(){if(on)fit();});
+if(window.ResizeObserver){var sro=new ResizeObserver(function(){if(on)fit();});slides.forEach(function(x){sro.observe(x)});}
+if(location.hash==='#present')open();
+})();
+</script>
 </body>
 </html>
