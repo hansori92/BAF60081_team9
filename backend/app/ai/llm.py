@@ -142,7 +142,11 @@ def call_structured(
         except openai.APIConnectionError:
             error = LLMError("upstream", "AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.")
         except openai.APIStatusError as exc:
-            error = LLMError("upstream", f"AI 서버가 오류를 보냈어요 (상태코드 {exc.status_code}).")
+            body = exc.body if isinstance(exc.body, dict) else {}
+            detail = body.get("error", body) if isinstance(body.get("error", body), dict) else {}
+            reason = detail.get("code") or detail.get("type") or ""
+            # 예: Groq는 모델이 만든 JSON이 스키마에 안 맞으면 400 json_validate_failed를 보낸다.
+            error = LLMError("upstream", f"AI 서버가 오류를 보냈어요 (상태코드 {exc.status_code}{', ' + str(reason) if reason else ''}).")
         except LLMError as exc:
             error = exc
         finally:
