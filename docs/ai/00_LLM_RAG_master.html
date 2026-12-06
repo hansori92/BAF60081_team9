@@ -293,6 +293,68 @@
       font-weight: 600;
     }
 
+    .badge-jiho {
+      background: var(--navy);
+      color: var(--bg);
+      border-color: var(--navy);
+    }
+
+    .badge-progress {
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      border-color: var(--warn-bd);
+    }
+
+    .badge-next {
+      background: var(--surface-subtle);
+      color: var(--text-soft);
+      border-color: var(--border-strong);
+    }
+
+    .jump-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0 0 18px;
+    }
+
+    .jump-bar a {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--navy);
+      font-size: 12.8px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .jump-bar a:hover {
+      background: var(--navy-soft);
+      border-color: var(--border-strong);
+    }
+
+    details.quiz-item {
+      margin-top: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13.5px;
+    }
+
+    details.quiz-item summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    details.quiz-item p {
+      margin: 6px 0 0;
+      color: var(--text);
+    }
+
     /* Sections */
     section {
       margin-bottom: 36px;
@@ -1015,10 +1077,11 @@
       <ul class="toc-list">
         <li><a href="#sec-0">0. 문서 안내</a></li>
         <li><a href="#sec-1">1. 한눈에 보기</a></li>
-        <li><a href="#sec-2">2. 먼저 알아야 할 개념 7가지</a></li>
-        <li><a href="#sec-3">3. 지호의 질문 2개에 대한 답</a></li>
+        <li><a href="#sec-worklog">2. 지호가 한 일 — 작업 일지</a></li>
+        <li><a href="#sec-concepts">3. 개념 수업 (12개)</a></li>
+        <li><a href="#sec-3">4. 지호의 질문 2개에 대한 답</a></li>
         <li>
-          <a href="#sec-4">4. 단계별 설계 카드</a>
+          <a href="#sec-4">5. 단계별 설계 카드</a>
           <ul class="toc-sub">
             <li><a href="#card-4-1">4-1 LLM 공통 통로 llm.py</a></li>
             <li><a href="#card-4-2">4-2 /ai/parse 자연어 검색</a></li>
@@ -1032,11 +1095,11 @@
             <li><a href="#card-4-9">4-9 평가셋·실험 4종</a></li>
           </ul>
         </li>
-        <li><a href="#sec-5">5. 실험 결과</a></li>
-        <li><a href="#sec-6">6. 실패→개선 사례</a></li>
-        <li><a href="#sec-7">7. 발표 Q&amp;A 예상 질문 13개</a></li>
-        <li><a href="#sec-8">8. 용어집 (20개)</a></li>
-        <li><a href="#sec-9">9. 변경 기록 및 일정</a></li>
+        <li><a href="#sec-5">6. 실험 결과</a></li>
+        <li><a href="#sec-6">7. 실패→개선 사례 (9건)</a></li>
+        <li><a href="#sec-7">8. 발표 Q&amp;A · 5분 리허설</a></li>
+        <li><a href="#sec-8">9. 용어집 (20개)</a></li>
+        <li><a href="#sec-9">10. 변경 기록 및 일정</a></li>
       </ul>
     </nav>
 
@@ -1052,7 +1115,7 @@
         </p>
 
         <div class="meta-bar">
-          <span class="meta-item"><strong>마지막 갱신:</strong> 2026-12-06</span>
+          <span class="meta-item"><strong>마지막 갱신:</strong> 2026-12-06 (v0.4)</span>
           <span class="meta-item"><strong>담당 영역:</strong> LLM 튜닝·적용, 청킹·오버랩, 평가셋·실험</span>
           <span class="meta-item"><strong>코드 동결:</strong> 2026-12-11(금)</span>
           <span class="meta-item"><strong>최종 발표:</strong> 2026-12-15(화)</span>
@@ -1081,9 +1144,9 @@
         </div>
 
         <p>
-          지금 화면(<code>web/src/ai.ts</code>)에 있는 AI 기능 3개는 규칙으로 흉내만 낸 가짜입니다.
-          이번 작업으로 백엔드(FastAPI)에 진짜 LLM과 RAG를 붙입니다. 기존 화면 응답 모양을 그대로 맞추기 때문에,
-          프론트엔드는 함수 호출만 서버 <code>fetch</code>로 바꾸면 연결됩니다.
+          원래 화면(<code>web/src/ai.ts</code>)에 있던 AI 기능 3개는 규칙으로 흉내만 낸 가짜였다.
+          12/06 작업으로 백엔드(FastAPI)에 진짜 LLM(거대언어모델)과 RAG(검색 증강 생성)를 구현하고, 프론트엔드(<code>web/src/api.ts</code>)까지 연결해 <code>main</code>에 합쳤다(PR #18).
+          기존 <code>ai.ts</code> 규칙 함수는 서버 장애·오프라인 시 자동 대체(fallback) 용도로 남겨 두었다.
         </p>
 
         <div class="grid-3">
@@ -1164,7 +1227,7 @@
             <text x="495" y="218" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">출처 · 원문인용 · 숫자 · 행사명</text>
 
             <rect x="404" y="234" width="182" height="24" rx="5" fill="var(--surface-subtle)" stroke="var(--border)" />
-            <text x="495" y="250" text-anchor="middle" font-size="11" fill="var(--text-muted)">prompts.py (V0→V3) · ai_logs</text>
+            <text x="495" y="250" text-anchor="middle" font-size="11" fill="var(--text-muted)">prompts.py (v0→v5) · ai_logs</text>
 
             <!-- Gemini / Groq -->
             <rect x="658" y="24" width="206" height="114" rx="10" fill="var(--surface)" stroke="var(--navy)" stroke-width="1.8" />
@@ -1228,149 +1291,1029 @@
         </div>
       </section>
 
-      <!-- 2. 먼저 알아야 할 개념 7가지 -->
-      <section id="sec-2">
+      <!-- 2. 지호가 한 일 — 작업 일지 -->
+      <section id="sec-worklog">
         <div class="section-head">
           <span class="section-num">2</span>
-          <h2>먼저 알아야 할 개념 7가지</h2>
+          <h2>지호가 한 일 — 작업 일지</h2>
         </div>
 
         <p>
-          발표장이나 팀 회의에서 자주 나오는 핵심 개념 7가지를 쉬운 비유로 묶었습니다.
-          각 카드 맨 아래의 <strong>"우리 프로젝트에서는 →"</strong>만 외워도 설계 맥락이 바로 잡혀요.
+          2026-12-05부터 12-06 밤까지 진행한 결정·구현·실험·배포를 날짜와 시각 순으로 정리했다.
+          <strong>지호 본인의 결정</strong>과 <strong>도구가 실행한 일</strong>을 배지로 구분했고, 각 항목 끝에서 연결된 아래 개념 수업으로 바로 이동할 수 있다.
         </p>
 
-        <div class="grid-2">
-          <!-- 1. LLM -->
-          <article class="concept-card">
-            <div>
-              <h3><span class="concept-num">1</span> LLM (거대언어모델)</h3>
-              <p>
-                수많은 글을 읽고 <strong>"다음에 올 가장 그럴듯한 단어(토큰)"를 예측</strong>하는 모델입니다.
-                사실을 조회하는 데이터베이스가 아니기 때문에, 말을 유창하게 한다고 해서 반드시 사실인 것은 아닙니다.
-                없는 사실을 그럴듯하게 지어내는 현상을 <strong>환각(Hallucination)</strong>이라고 합니다.
-              </p>
-              <div class="analogy">
-                <strong>비유:</strong> 말솜씨가 아주 뛰어난 즉흥 연설가입니다. 모르는 것도 막힘없이 그럴듯하게 이어 말할 수 있어요.
-              </div>
-            </div>
-            <div class="in-project">
-              <strong>우리 프로젝트에서는 →</strong> 주 모델로 <code>gemini-3.5-flash-lite</code>, 예비 모델로 Groq <code>qwen/qwen3.8-27b</code>를 OpenAI 호환 API로 호출합니다. 모델의 말을 그대로 믿지 않고 코드로 다시 검증해요.
-            </div>
-          </article>
-
-          <!-- 2. 프롬프트 -->
-          <article class="concept-card">
-            <div>
-              <h3><span class="concept-num">2</span> 프롬프트 (Prompt)</h3>
-              <p>
-                LLM에게 일을 시키는 <strong>작업 지시서</strong>입니다. 지시만 적는 <strong>V0</strong>에서 시작해
-                역할·규칙(<strong>V1</strong>) → 예시 few-shot(<strong>V2</strong>, "예시가 곧 사양") → 작업 절차·가드레일·탈출구(<strong>V3</strong>)까지 단계적으로 다듬습니다.
-                사용자 입력을 <code>[문장]</code>이나 <code>&lt;자료 n&gt;</code> 같은 구획 표지로 감싸면 프롬프트 주입 공격을 막을 수 있어요.
-              </p>
-              <div class="analogy">
-                <strong>비유:</strong> 신입사원에게 "알아서 정리해 줘"(V0)라고 하는 것보다, 역할·양식·좋은 예시·금지사항이 적힌 매뉴얼(V3)을 주는 편이 훨씬 정확합니다.
-              </div>
-            </div>
-            <div class="in-project">
-              <strong>우리 프로젝트에서는 →</strong> <code>prompts.py</code>에 V0~V3 버전을 모두 담아 두고 <code>PROMPT_VERSION</code> 환경변수로 바꿔 가며 3회 반복 측정합니다.
-            </div>
-          </article>
-
-          <!-- 3. 구조화 출력 -->
-          <article class="concept-card">
-            <div>
-              <h3><span class="concept-num">3</span> 구조화 출력 (Structured Output)</h3>
-              <p>
-                LLM이 자유로운 문장 대신 <strong>정해진 JSON 칸과 허용 값</strong>으로만 답하게 강제하는 기술입니다.
-                W4의 핵심 원칙대로 <strong>"내용의 품질은 프롬프트로, 형식과 허용 값은 응답 스키마로"</strong> 나눕니다.
-                받은 뒤에도 Pydantic으로 다시 검사하고, 길이가 잘렸는지(<code>finish_reason=="length"</code>) 확인해요.
-              </p>
-              <div class="analogy">
-                <strong>비유:</strong> 백지 서술형 시험지 대신, 체크박스와 숫자 칸이 정해진 OMR 카드에 답을 적게 하는 것입니다.
-              </div>
-            </div>
-            <div class="in-project">
-              <strong>우리 프로젝트에서는 →</strong> 모든 호출에 <code>response_format=json_schema</code>와 Pydantic <code>model_validate_json</code>을 적용합니다. 어긋나면 즉시 <code>bad_output</code>으로 걸러요.
-            </div>
-          </article>
-
-          <!-- 4. 임베딩 -->
-          <article class="concept-card">
-            <div>
-              <h3><span class="concept-num">4</span> 임베딩 (Embedding)</h3>
-              <p>
-                문장의 뜻을 <strong>숫자 묶음(벡터)</strong>으로 바꾸는 작업입니다.
-                단어가 달라도 뜻이 비슷하면(예: "아이랑 볼 만한 공연"과 "어린이 뮤지컬") 숫자 좌표가 가까이 놓입니다.
-                반드시 <strong>문서와 질문을 같은 임베딩 모델</strong>로 변환해야 거리를 비교할 수 있어요.
-              </p>
-              <div class="analogy">
-                <strong>비유:</strong> 도서관 책에 주제별 좌표를 붙이는 작업입니다. 비슷한 주제의 책일수록 지도 위에서 가까운 위치에 찍혀요.
-              </div>
-            </div>
-            <div class="in-project">
-              <strong>우리 프로젝트에서는 →</strong> <code>gemini-embedding-2</code>로 768차원 벡터를 만듭니다. 질문에는 <code>task: search result | query:</code>, 문서에는 <code>title: none | text:</code> 접두어를 붙입니다.
-            </div>
-          </article>
-
-          <!-- 5. 벡터 DB -->
-          <article class="concept-card">
-            <div>
-              <h3><span class="concept-num">5</span> 벡터 DB (Vector Database)</h3>
-              <p>
-                임베딩으로 만든 숫자 벡터를 저장해 두고, 질문 벡터와 <strong>가장 가까운 조각 top-k</strong>를 빠르게 찾아 주는 저장소입니다.
-                두 벡터가 얼마나 가까운지는 <strong>코사인 거리(<code>&lt;=&gt;</code>)</strong>로 잽니다.
-              </p>
-              <div class="analogy">
-                <strong>비유:</strong> 일반 DB가 제목의 글자를 정확히 찾아 주는 사전이라면, 벡터 DB는 "느낌이 비슷한 책 3권"을 바로 집어 주는 사서입니다.
-              </div>
-            </div>
-            <div class="in-project">
-              <strong>우리 프로젝트에서는 →</strong> 이미 쓰는 Supabase PostgreSQL에 <code>pgvector</code> 확장만 켜서 <code>activity_chunks_gemini_768</code> 표에 저장합니다. 조각이 수천 개라 인덱스 없이 정확 검색을 씁니다.
-            </div>
-          </article>
-
-          <!-- 6. RAG -->
-          <article class="concept-card">
-            <div>
-              <h3><span class="concept-num">6</span> RAG (검색 증강 생성)</h3>
-              <p>
-                크게 두 단계로 나뉩니다. 미리 문서를 잘라 저장하는 <strong>색인(청킹 → 임베딩 → 벡터 DB 저장)</strong>과,
-                질문이 오면 관련 조각을 찾아 LLM에게 건네주는 <strong>질의(질문 임베딩 → top-k 검색 → 근거만으로 답변 + 출처)</strong>입니다.
-              </p>
-              <div class="analogy">
-                <strong>비유:</strong> 암기 시험이 아니라 <strong>오픈북 시험</strong>입니다. 시험 전에 관련 페이지를 찾아 펼친 뒤, 그 페이지에 적힌 내용만 보고 답을 씁니다.
-              </div>
-            </div>
-            <div class="in-project">
-              <strong>우리 프로젝트에서는 →</strong> <code>POST /ai/ask</code>가 이 구조입니다. SQL로 진행 중 행사를 먼저 거르고, pgvector에서 상위 3개를 뽑아 <code>&lt;자료 n&gt;</code>으로 넘긴 뒤 <code>verify.py</code>로 검증합니다.
-            </div>
-          </article>
-
-          <!-- 7. 파인튜닝과의 차이 -->
-          <article class="concept-card" style="grid-column: 1 / -1;">
-            <div>
-              <h3><span class="concept-num">7</span> 파인튜닝(Fine-tuning)과의 차이</h3>
-              <p>
-                <strong>파인튜닝</strong>은 모델 자체의 가중치(뇌)를 새 데이터로 다시 학습시켜 말투나 패턴을 바꾸는 방법입니다.
-                반면 <strong>RAG</strong>는 모델을 전혀 건드리지 않고, 검색해서 보여 주는 외부 자료(책장)만 바꿉니다.
-                매일 새 행사가 올라오고 끝나는 우리 서비스처럼 <strong>정보가 자주 바뀌고 출처가 중요한 경우</strong>에는 RAG가 맞습니다.
-              </p>
-              <div class="analogy">
-                <strong>비유:</strong> 파인튜닝은 학생에게 교과서를 통째로 외우게 하는 것(내용이 바뀌면 다시 공부해야 함), RAG는 최신 안내 책자를 책상에 올려 두고 찾아보게 하는 것입니다.
-              </div>
-            </div>
-            <div class="in-project">
-              <strong>우리 프로젝트에서는 →</strong> 매일 GitHub Actions(<code>daily-collect.yml</code>)로 새 행사를 수집하고 바뀐 행사만 임베딩합니다. 모델을 다시 학습할 필요 없이 "책장에 새 페이지 꽂기"만으로 최신 상태를 유지해요.
-            </div>
-          </article>
+        <div class="legend" style="margin-bottom: 16px;" aria-label="작업 주체 및 상태 범례">
+          <span class="badge badge-jiho">지호 결정</span>
+          <span class="badge badge-designed">Claude 설계·검토</span>
+          <span class="badge badge-impl">Codex 구현</span>
+          <span class="badge badge-done">agy 문서</span>
+          <span class="badge badge-progress">진행 중</span>
+          <span class="badge badge-next">다음</span>
         </div>
+
+        <!-- WL 1 -->
+        <article class="step-card">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">12/05 ~ 12/06 오전</span>
+              <h3>방향·역할·일정·범위 확정 및 API 키 설정</h3>
+            </div>
+            <div class="step-badges">
+              <span class="badge badge-jiho">지호 결정</span>
+              <span class="badge badge-designed">Claude 설계·검토</span>
+              <span class="badge badge-done">agy 문서</span>
+            </div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">무엇을 했나</div>
+              <div class="step-val">
+                도구 역할 분담(Claude 총괄·설계·검토 / Codex 명세 구현 / agy 문서·웹 조사), 코드 동결일 12/11(발표 12/15 전 리허설 확보), AI 기능 3개 전부(<code>/ai/parse</code>·<code>/ai/ask</code>·<code>/ai/draft</code>) 구현을 결정했다.
+                핵심 질문 2개("RAG=학습이 아니라 책장 넓히기", "운영=클라우드 Gemini+예비 Groq")를 정리하고, 학습용 마스터 노트를 요청했으며, Gemini API 키와 Groq 예비 키를 발급해 <code>backend/.env</code>에 설정했다.
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">왜 그렇게 정했나</div>
+              <div class="step-val">Claude 토큰은 업무용으로 아끼고 반복 구현·문서는 다른 도구에 분산하기 위해서다. Render 무료 서버(512MB)는 로컬 LLM을 못 올려 클라우드 API + 예비 모델 이중화를 택했다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">결과 숫자/파일</div>
+              <div class="step-val"><code>docs/ai/00_LLM_RAG_master.html</code> 초판, <code>docs/ai/specs/01~03</code>, <code>backend/.env</code>(주 Gemini·예비 Groq 키 설정)</div>
+              <div class="step-divider"></div>
+              <div class="step-label">배운 개념</div>
+              <div class="step-val"><a href="#concept-01">개념 01 LLM API·.env</a> · <a href="#concept-04">개념 04 RAG=책장 넓히기</a> · <a href="#concept-12">개념 12 한도·예비 모델</a></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- WL 2 -->
+        <article class="step-card">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">12/06 오전~오후</span>
+              <h3>운영 DB 실측 · 기본 호출 확인 · 평가셋 30문항 작성</h3>
+            </div>
+            <div class="step-badges">
+              <span class="badge badge-jiho">지호 결정</span>
+              <span class="badge badge-done">agy 문서</span>
+              <span class="badge badge-designed">Claude 설계·검토</span>
+            </div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">무엇을 했나</div>
+              <div class="step-val">
+                운영 DB 행사 현황을 실측하고, Gemini·Groq·임베딩 기본 호출을 테스트했다.
+                agy가 실제 행사에서 평가셋 30문항 초안을 만들고 Claude가 정답 원문을 코드로 대조한 뒤, <strong>지호가 q01~q10을 실제 사용자 말투로 직접 다시 썼다</strong>(예: "산타나 루돌프가 나오는 어린이 뮤지컬 있어?", "강민지 작가 전시 어디서 열려?").
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">왜 그렇게 정했나</div>
+              <div class="step-val">처음 초안은 사람들이 실제로 묻는 말투가 아니었다. 평가셋이 실제 질문 모양이어야 검색·답변 측정이 의미 있기 때문에 직접 고쳤고, 날짜 경과로 정답이 바뀌지 않게 기준일을 2026-12-06으로 고정했다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">결과 숫자/파일</div>
+              <div class="step-val">행사 731건(진행 349·종료 382), 긴 설명 84건(11%), 줄바꿈 0개, 미확인 274건, KOPIS 이미지 280건. 실측: Gemini 1.4초(38·40토큰), Groq 0.4초(영어 변환 발견 → 한국어 규칙 추가), 임베딩 3문장 0.6초(0.774 vs 0.520). 파일: <code>eval/golden.jsonl</code></div>
+              <div class="step-divider"></div>
+              <div class="step-label">배운 개념</div>
+              <div class="step-val"><a href="#concept-06">개념 06 임베딩·코사인 유사도</a> · <a href="#concept-10">개념 10 평가셋·기준일 고정</a></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- WL 3 -->
+        <article class="step-card">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">12/06 15:51 ~ 16:14</span>
+              <h3>LLM 공통 통로 · 데이터 보강 · RAG 핵심 구현 및 노트 갱신</h3>
+            </div>
+            <div class="step-badges">
+              <span class="badge badge-impl">Codex 구현</span>
+              <span class="badge badge-designed">Claude 설계·검토</span>
+              <span class="badge badge-done">agy 문서</span>
+            </div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">무엇을 했나</div>
+              <div class="step-val">
+                <code>15:51</code>(<code>8d04e85</code>) LLM 단일 통로(<code>llm.py</code>)·<code>/ai/parse</code>·<code>/ai/draft</code>·호출 기록(<code>ai_logs</code>) 구현.
+                <code>16:10</code>(<code>d867c05</code>) 데이터 보강(상세 재수집·소개 이미지 판독)과 RAG 핵심(<code>chunking</code>·<code>embed</code>·<code>store</code>·<code>filters</code>·<code>indexer</code>·<code>ask</code>·<code>verify</code>) 구현.
+                <code>16:14</code>(<code>cd367a8</code>) 마스터 노트 1차 진행분 반영. 코드 검토 중 만 단위 금액("3만원")·둥근 따옴표 검증 빈틈을 찾아 보완했다.
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">왜 그렇게 정했나</div>
+              <div class="step-val">모든 AI 호출을 <code>llm.py</code> 한곳에 모아야 타임아웃·재시도·예비 모델·캐시를 일괄 통제할 수 있고, 코드 검증(<code>verify.py</code>)이 있어야 환각을 실효성 있게 차단할 수 있다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">결과 숫자/파일</div>
+              <div class="step-val"><code>backend/app/ai/*.py</code>, <code>backend/app/routers/ai.py</code>, 단위 테스트 통과 (12/06 밤 기준 191개)</div>
+              <div class="step-divider"></div>
+              <div class="step-label">배운 개념</div>
+              <div class="step-val"><a href="#concept-01">개념 01 LLM API</a> · <a href="#concept-02">개념 02 구조화 출력</a> · <a href="#concept-07">개념 07 메타데이터 필터</a> · <a href="#concept-08">개념 08 인용 검증</a></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- WL 4 -->
+        <article class="step-card">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">12/06 16:22 ~ 17:17</span>
+              <h3>평가 장치 · 임베딩 캐시 · 청킹 A~E · 거절 기준 · 1차 답변 실험</h3>
+            </div>
+            <div class="step-badges">
+              <span class="badge badge-impl">Codex 구현</span>
+              <span class="badge badge-designed">Claude 설계·검토</span>
+            </div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">무엇을 했나</div>
+              <div class="step-val">
+                <code>16:22</code>(<code>fc01691</code>) 평가 CLI(<code>scripts/eval_rag.py</code>) 구현.
+                <code>16:44</code>(<code>28decc1</code>) 청킹 실험 중 임베딩 하루 1,000건 한도 429에 걸려 해시 캐시·50개 중간 저장·속도 조절 추가.
+                <code>17:17</code>(<code>3f9dd55</code>, <code>4996edc</code>) 청킹 A~E 비교, 거절 기준 유사도 실험, 1차 답변 실험(설정 C, v3, 30문항) 완료 및 실패 원인 5가지 도출.
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">왜 그렇게 정했나</div>
+              <div class="step-val">감으로 설정을 고르지 않고 검색 지표로 1등 청킹을 먼저 확정한 뒤, 1차 답변 실패를 데이터·필터·채점·검증으로 쪼개 진단하기 위해서다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">결과 숫자/파일</div>
+              <div class="step-val"><strong>운영 설정 C 확정</strong>(hit@3 0.818, MRR 0.797 최고, 문맥 1,205자). 거절 유사도 분포 겹침(0.699~0.815 vs 0.708~0.833) → <strong>RAG_MIN_SIM=0.65</strong>. 1차 답변: 정상 17 · 생성 7 · 검색 5 · 보류 1(거절 5/5). 파일: <code>scripts/eval_rag.py</code>, <code>docs/ai/EXPERIMENTS.md</code> 1~4절</div>
+              <div class="step-divider"></div>
+              <div class="step-label">배운 개념</div>
+              <div class="step-val"><a href="#concept-05">개념 05 청킹·겹침·머리말</a> · <a href="#concept-09">개념 09 거절 설계</a> · <a href="#concept-10">개념 10 평가셋·진단 4분류</a> · <a href="#concept-12">개념 12 한도·캐시</a></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- WL 5 -->
+        <article class="step-card">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">12/06 17:17 ~ 17:34</span>
+              <h3>한솔 웹 디자인 개편 (PR #17) 머지</h3>
+            </div>
+            <div class="step-badges">
+              <span class="badge badge-jiho">지호 결정</span>
+              <span class="badge badge-week">한솔 디자인</span>
+            </div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">무엇을 했나</div>
+              <div class="step-val">한솔이 웹 화면을 '주말을 고르다.' 에디토리얼 디자인으로 개편(<code>2b0ceb6</code>, <code>124728c</code>, <code>2ddf0af</code>)했고, 지호가 PR #17을 머지했다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">왜 그렇게 정했나</div>
+              <div class="step-val">새 화면 구조가 먼저 <code>main</code>에 확정된 뒤에 실제 AI API 연결(명세 06)을 올려야 코드 충돌 없이 깔끔하게 붙일 수 있기 때문이다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">결과 숫자/파일</div>
+              <div class="step-val"><code>web/</code> 에디토리얼 디자인·행사 자세히 보기·발표자 보기 스위치 반영(PR #17)</div>
+              <div class="step-divider"></div>
+              <div class="step-label">배운 개념</div>
+              <div class="step-val"><a href="#concept-02">개념 02 구조화 출력과 API 계약</a></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- WL 6 -->
+        <article class="step-card">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">12/06 17:30 ~ 19:54</span>
+              <h3>Codex 멈춤 해결 · 명세 05 구현 · 2차 답변 실험</h3>
+            </div>
+            <div class="step-badges">
+              <span class="badge badge-jiho">지호 결정</span>
+              <span class="badge badge-impl">Codex 구현</span>
+              <span class="badge badge-designed">Claude 설계·검토</span>
+            </div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">무엇을 했나</div>
+              <div class="step-val">
+                Codex를 백그라운드로 돌릴 때 입력을 닫지 않아 <strong>2시간 22분</strong> 멈추는 사고를 겪고 <code>&lt; /dev/null</code> 규칙을 정착했다.
+                지호의 2차 실험 지시에 따라 <code>19:46</code>(<code>4e2c508</code>) 명세 05(HTML 기호 풀기, <code>nextweekend</code>·<code>date_from/date_to</code>·오늘 날짜 주입, 나이 매핑, <code>other_titles</code> 검사, 채점 보정)를 구현했고, <code>19:54</code>(<code>ea90a65</code>) 같은 조건으로 2차 답변 실험을 실행했다.
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">왜 그렇게 정했나</div>
+              <div class="step-val">1차 실패 12건의 원인이 모델 자체가 아니라 HTML 기호(49개 행사), 날짜 칸 부족, 나이 미연결, 채점 과엄격이었기 때문에 구조를 먼저 고치고 전후를 비교했다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">결과 숫자/파일</div>
+              <div class="step-val"><strong>정상 17 → 22건</strong>, <strong>검색 문제 5 → 1건</strong>(<code>q13~q17</code> 모두 상위 3개 진입, 남은 1건은 <code>q09</code>). 파일: <code>docs/ai/specs/05_answer_fixes.md</code>, <code>api_contract.md</code>, <code>test_ai_answer_fixes.py</code>(14개 테스트)</div>
+              <div class="step-divider"></div>
+              <div class="step-label">배운 개념</div>
+              <div class="step-val"><a href="#concept-07">개념 07 메타데이터 필터</a> · <a href="#concept-08">개념 08 인용 검증</a> · <a href="#concept-10">개념 10 진단 4분류</a></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- WL 7 -->
+        <article class="step-card">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">12/06 19:57 ~ 20:55</span>
+              <h3>프롬프트 v4·v5, v0~v4 반복 비교, 돌려 말한 거절 검증 · 생성 한도 소진</h3>
+            </div>
+            <div class="step-badges">
+              <span class="badge badge-jiho">지호 결정</span>
+              <span class="badge badge-impl">Codex 구현</span>
+              <span class="badge badge-designed">Claude 설계·검토</span>
+            </div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">무엇을 했나</div>
+              <div class="step-val">
+                지호가 v4 작성·v0~v4 비교·v5 작성을 차례로 지시했다.
+                <code>19:57</code>(<code>dfae3ee</code>)·<code>20:30</code>(<code>f587d17</code>) v4 작성 및 10문항 × 3회 비교 후 운영 프롬프트를 v4로 결정.
+                <code>20:31</code>(<code>295fc82</code>)·<code>20:55</code>(<code>1ae5f8b</code>) v4 부작용(<code>q27</code> 돌려 말한 거절)을 코드(<code>HEDGE</code>)로 정식 거절 전환 + v5 작성. v5 시작 직후 Gemini 생성 하루 500건 한도에 걸리자, 지호가 다른 모델(Codex)로 대신 재는 안을 거절하고 <strong>"내일 17시 이후 같은 Gemini로 측정"</strong>을 선택했다.
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">왜 그렇게 정했나</div>
+              <div class="step-val">실행마다 흔들리는 LLM은 3회 반복해야 신뢰할 수 있고, 프롬프트 v5는 앞선 v0~v4와 같은 모델로 재야 비교가 공정하기 때문이다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">결과 숫자/파일</div>
+              <div class="step-val">거절 검증 추가 후 v4 <strong>25/30 → 24/27</strong>(<code>q27</code> 1/3 → 2/2, 한도 초과 3회 제외). 답변 생성 하루 무료 한도 <strong>500건(약 250문항)</strong> 실측. 파일: <code>prompts.py</code>, <code>verify.py</code>, <code>EXPERIMENTS.md</code> 7~8절</div>
+              <div class="step-divider"></div>
+              <div class="step-label">배운 개념</div>
+              <div class="step-val"><a href="#concept-03">개념 03 프롬프트 사다리</a> · <a href="#concept-08">개념 08 인용 검증</a> · <a href="#concept-11">개념 11 반복 측정·일관성</a> · <a href="#concept-12">개념 12 한도·예비 모델</a></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- WL 8 -->
+        <article class="step-card">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">12/06 21:04 ~ 21:22</span>
+              <h3>프론트 AI 연결 · Groq 모델 비교 · 채점 버그 수정 및 재채점 · PR #18 머지</h3>
+            </div>
+            <div class="step-badges">
+              <span class="badge badge-jiho">지호 결정</span>
+              <span class="badge badge-impl">Codex 구현</span>
+              <span class="badge badge-designed">Claude 설계·검토</span>
+              <span class="badge badge-done">agy 문서</span>
+            </div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">무엇을 했나</div>
+              <div class="step-val">
+                <code>21:04~21:09</code>(<code>079ee86</code>, <code>2133a60</code>) 한솔 새 디자인에 실제 AI API 연결(<code>web/src/api.ts</code>, Search·Ask·Draft).
+                <code>21:05~21:17</code>(<code>eb6e160</code>, <code>d578817</code>, <code>135bae0</code>, <code>5f4c79d</code>, <code>7afcdea</code>) 마스터 노트 갱신, 운영 색인 <code>RAG_CONFIG</code>·진행 중 우선 정렬, 배포 순서표(<code>DEPLOY_AI.md</code>), 외부 400 원인 코드 기록, 팀원 전달 자료(한룡·찬휘·영선) 작성.
+                <code>21:21</code>(<code>9a434c8</code>) 지호 지시로 Groq v4 비교 실행 → 이 과정에서 채점 버그 2개(날짜 표기·정식 거절)를 찾아 수정하고 전체 원자료 재채점.
+                <code>21:22</code> <strong>지호가 PR #18(<code>feat/llm-rag</code> → <code>main</code>) 리뷰·머지</strong>.
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">왜 그렇게 정했나</div>
+              <div class="step-val">모델 선택을 감이 아닌 숫자로 증명하고, 잘못된 채점 기준이 만든 과장된 결론을 바로잡아 정직한 근거를 남기기 위해서다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">결과 숫자/파일</div>
+              <div class="step-val">재채점 확정: <strong>v0 16 · v1 24 · v2 19 · v3 18 · v4 25</strong>. 모델 비교: Gemini <strong>30/30 응답·25 정상·2.7초</strong> vs Groq <strong>20/30 응답·19/20 정상·3.8초</strong> → 기본 Gemini·예비 Groq 유지. 파일: <code>web/src/api.ts</code>, <code>DEPLOY_AI.md</code>, <code>EXPERIMENTS.md</code> 9~10절</div>
+              <div class="step-divider"></div>
+              <div class="step-label">배운 개념</div>
+              <div class="step-val"><a href="#concept-01">개념 01 모델 비교</a> · <a href="#concept-10">개념 10 채점 장치 검증</a> · <a href="#concept-11">개념 11 반복 측정</a> · <a href="#concept-12">개념 12 안정성·폴백</a></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- WL 9 -->
+        <article class="step-card">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">12/06 밤</span>
+              <h3>운영 배포 (Supabase · Render · 상세 설명 보강)</h3>
+            </div>
+            <div class="step-badges">
+              <span class="badge badge-jiho">지호 결정</span>
+              <span class="badge badge-progress">진행 중</span>
+            </div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">무엇을 했나</div>
+              <div class="step-val">
+                <code>DEPLOY_AI.md</code> 순서대로 ① Supabase SQL 마이그레이션 2개(<code>20261207_image_text.sql</code>, <code>20261207_pgvector.sql</code>) 실행, ② Render 환경변수 등록(<code>RAG_CONFIG=C</code>, <code>RAG_MIN_SIM=0.65</code>, <code>PROMPT_VERSION=v4</code>, Gemini·Groq 키), ③ GitHub Actions <code>ai-maintenance</code> 워크플로로 <code>backfill-details</code>(공공 API만 사용, Gemini 한도 0) 실행.
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">왜 그렇게 정했나</div>
+              <div class="step-val">상세 재수집(<code>backfill-details</code>)은 Gemini 한도를 쓰지 않아 12/06 밤에도 바로 돌릴 수 있고, 이미지 판독·색인 전에 상세 글을 먼저 채워야 불필요한 이미지 판독을 줄인다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">결과 숫자/파일</div>
+              <div class="step-val"><code>docs/ai/DEPLOY_AI.md</code>, <code>/ai/status</code> 연결·조각 표 확인</div>
+              <div class="step-divider"></div>
+              <div class="step-label">배운 개념</div>
+              <div class="step-val"><a href="#concept-01">개념 01 환경변수 배포</a> · <a href="#concept-05">개념 05 RAG_CONFIG 일치</a> · <a href="#concept-12">개념 12 한도 나눠 쓰기</a></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- WL 10 -->
+        <article class="step-card">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">12/07 ~ 12/15</span>
+              <h3>남은 일: v5 측정 · 이미지 판독 · 이틀 색인 · 우수 사례 3건 · 12/11 동결</h3>
+            </div>
+            <div class="step-badges">
+              <span class="badge badge-jiho">지호 결정</span>
+              <span class="badge badge-next">다음</span>
+            </div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">무엇을 할 것인가</div>
+              <div class="step-val">
+                <ul style="margin: 0;">
+                  <li><strong>12/07 17시 이후:</strong> 한도 초기화 후 같은 Gemini로 <strong>프롬프트 v5 측정</strong>(더 좋으면 <code>PROMPT_VERSION=v5</code>) + <code>ai-maintenance</code> <code>read-images</code>(KOPIS 소개 이미지 약 280건 판독).</li>
+                  <li><strong>12/08 ~ 12/09 17시 이후:</strong> <code>ai-maintenance</code> <code>reindex</code>를 이틀에 나눠 실행(하루 임베딩 1,000건 한도 준수: 진행 중 행사 먼저 → 다음 날 나머지 + 이미지 판독 글) 후 배포 화면 끝까지 확인.</li>
+                  <li><strong>12/10 ~ 12/11:</strong> 실시간 시연용 <strong>우수 사례 3건</strong> 확정(3회 연속 동일 답변 확인) 및 <strong>12/11(금) 코드 동결</strong>.</li>
+                  <li><strong>12/12 ~ 12/15:</strong> 한룡(발표)·찬휘(비기능) 자료 최종 반영, 5분 Q&amp;A 리허설, <strong>12/15(화) 최종 발표</strong>(당일 실험·색인 금지).</li>
+                </ul>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">왜 그렇게 정했나</div>
+              <div class="step-val">무료 하루 한도(생성 500건·임베딩 1,000건)를 안전하게 나눠 쓰고, 발표 4일 전에 코드를 동결해 시연 사고를 원천 차단하기 위해서다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">결과 숫자/파일</div>
+              <div class="step-val">목표: <code>/ai/status</code> 색인 완료, 배포 화면 3기능 + 거절 확인, 시연 우수 사례 3건 3/3 일관성</div>
+              <div class="step-divider"></div>
+              <div class="step-label">배운 개념</div>
+              <div class="step-val"><a href="#concept-11">개념 11 공정 비교·일관성</a> · <a href="#concept-12">개념 12 하루 한도 관리</a></div>
+            </div>
+          </div>
+        </article>
       </section>
 
-      <!-- 3. 지호의 질문 2개에 대한 답 -->
-      <section id="sec-3">
+      <!-- 3. 개념 수업 — 지호가 설명할 수 있어야 할 것 -->
+      <section id="sec-concepts">
         <div class="section-head">
           <span class="section-num">3</span>
+          <h2>개념 수업 — 지호가 설명할 수 있어야 할 것 (12개)</h2>
+        </div>
+
+        <p>
+          코드는 AI 도구와 함께 만들었지만, 발표장과 Q&amp;A에서 <strong>"무슨 개념을 왜 이렇게 적용했는지"</strong>는 지호가 직접 설명해야 한다.
+          핵심 개념 12개를 <strong>정의·이유·코드 위치·실험 숫자·버린 대안·직접 해 보기·강의 주차·스스로 점검</strong>의 같은 틀로 정리했다.
+          ⑥번 명령은 대부분 API 키 없이 로컬에서 바로 돌려 볼 수 있다.
+        </p>
+
+        <div class="jump-bar" aria-label="개념 12개 바로가기">
+          <a href="#concept-01">01 LLM API·.env</a>
+          <a href="#concept-02">02 구조화 출력</a>
+          <a href="#concept-03">03 프롬프트 사다리</a>
+          <a href="#concept-04">04 RAG=책장 넓히기</a>
+          <a href="#concept-05">05 청킹·겹침·머리말</a>
+          <a href="#concept-06">06 임베딩·코사인</a>
+          <a href="#concept-07">07 메타데이터 필터</a>
+          <a href="#concept-08">08 인용 검증 verify</a>
+          <a href="#concept-09">09 거절 설계</a>
+          <a href="#concept-10">10 평가셋·진단 4분류</a>
+          <a href="#concept-11">11 반복 측정·일관성</a>
+          <a href="#concept-12">12 한도·예비·캐시</a>
+        </div>
+
+        <!-- 개념 01 -->
+        <article class="step-card" id="concept-01">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">개념 01</span>
+              <h3>LLM API와 <code>.env</code>로 모델 고르기</h3>
+            </div>
+            <div class="step-badges"><span class="badge badge-week">W4 · W6/W7</span></div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">① 한 줄 정의</div>
+              <div class="step-val">
+                LLM(거대언어모델, 다음 단어 예측 AI)을 내 컴퓨터에 직접 깔지 않고, 인터넷 주소(API, 프로그램 간 요청 창구)로 호출해 답만 받아 오는 방식이다.
+                <div class="analogy" style="margin-top: 6px; margin-bottom: 0;"><strong>비유:</strong> 주방(AI 모델)을 집에 짓지 않고, 전화번호와 메뉴 이름(<code>.env</code> 환경변수 4줄)만 바꿔 가며 배달시키는 구조다.</div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">② 왜 필요한가</div>
+              <div class="step-val">모델 이름이나 API 키(인증 열쇠)를 코드에 박아 두면 모델을 바꿀 때마다 코드를 고쳐야 하고, 깃허브에 올릴 때 키가 유출된다. 무료 배포 서버(Render 512MB)에는 로컬 모델을 올릴 메모리 자체가 없다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">③ 우리 프로젝트</div>
+              <div class="step-val"><code>backend/app/ai/llm.py:get_providers</code>, <code>make_client</code>, <code>call_structured</code> / <code>backend/app/config.py</code>. OpenAI 호환 규격 하나로 주 모델(<code>gemini-3.5-flash-lite</code>, <code>LLM_REASONING=low</code>)과 예비 모델(Groq <code>qwen/qwen3.8-27b</code>, <code>LLM_FALLBACK_REASONING=none</code>)을 <code>.env</code> 4줄(<code>BASE_URL</code>·<code>API_KEY</code>·<code>MODEL</code>·<code>REASONING</code>)로만 바꾼다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">④ 실험 결과</div>
+              <div class="step-val">조건 추출 1회: Gemini <strong>1.4초</strong>(입력 38·출력 40토큰) vs Groq <strong>0.4초</strong>. 답변 v4 30회 비교: Gemini <strong>30/30 응답·25 정상·2.7초</strong> vs Groq <strong>20/30 응답·19/20 정상·3.8초</strong> → 기본 Gemini, 예비 Groq 확정.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑤ 안 고른 대안</div>
+              <div class="step-val"><strong>로컬 Ollama(<code>qwen3.5:4b</code>):</strong> Render 512MB 배포 불가 + 4B 소형 모델은 한국어·JSON 안정성 부족. <strong>제조사별 전용 SDK 따로 쓰기:</strong> 모델 교체마다 코드 전체 수정이 필요해 OpenAI 호환 규격으로 통일.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑥ 직접 해 보기</div>
+              <div class="step-val">
+                <div class="try-box">
+                  <code>cd backend &amp;&amp; USE_MEMORY=1 .venv/bin/python -m unittest tests.test_ai_core.AiCoreTests.test_missing_key_is_not_configured tests.test_ai_core.AiCoreTests.test_status_hides_keys_credentials_and_url_query -v</code><br />
+                  <strong>결과 읽기:</strong> 키 없이도 실행되며, 2개 테스트가 <code>ok</code>면 ① 키 미설정 시 서버가 죽지 않고 503 <code>not_configured</code> 반환 ② <code>/ai/status</code>가 API 키를 절대 노출하지 않음을 확인한 것이다.
+                </div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑦ 강의 주차</div>
+              <div class="step-val">W4 (OpenAI 호환 API, <code>.env</code> 4줄 모델 교체) · W6/W7 (API 키 보안·환경변수 관리)</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑧ 스스로 점검</div>
+              <div class="step-val">
+                <div>1) 주 모델을 Gemini에서 Groq로 바꾸려면 어느 파일을 고쳐야 하나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>파이썬 코드는 건드리지 않고 <code>backend/.env</code>(배포는 Render Environment)의 <code>LLM_BASE_URL</code>·<code>LLM_API_KEY</code>·<code>LLM_MODEL</code>·<code>LLM_REASONING</code> 4줄만 바꾼다.</p></details>
+                </div>
+                <div style="margin-top: 8px;">2) 조건 추출에서 Groq가 0.4초로 Gemini(1.4초)보다 빨랐는데 왜 기본 모델을 Gemini로 골랐나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>자료 3개를 넣는 실제 RAG 답변(v4 30회)에서 Groq는 10회 응답 실패(분당 한도·400·JSON 불일치)와 3.8초 지연을 보인 반면, Gemini는 30/30 모두 응답하고 2.7초로 더 빠르고 안정적이었기 때문이다.</p></details>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 개념 02 -->
+        <article class="step-card" id="concept-02">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">개념 02</span>
+              <h3>구조화 출력 (JSON 스키마 · Pydantic)</h3>
+            </div>
+            <div class="step-badges"><span class="badge badge-week">W4</span></div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">① 한 줄 정의</div>
+              <div class="step-val">
+                LLM이 자유로운 줄글 대신 미리 약속한 JSON(키-값 데이터 형식) 칸과 허용 값으로만 답하게 강제하고, 서버에서 Pydantic(파이썬 데이터 형식 검사기)으로 한 번 더 확인하는 장치다.
+                <div class="analogy" style="margin-top: 6px; margin-bottom: 0;"><strong>비유:</strong> 백지 서술형 시험지 대신, 정해진 체크박스와 숫자 칸만 채우는 OMR 답안지다.</div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">② 왜 필요한가</div>
+              <div class="step-val">모델이 "대전 전시가 좋을 것 같아요"라고 문장으로 답하면 DB 조건 필터나 출처 카드에 자동으로 꽂을 수 없다. 또 답변이 최대 길이에 걸려 중간에 끊기면(<code>finish_reason=="length"</code>) 깨진 JSON으로 프로그램이 멈춘다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">③ 우리 프로젝트</div>
+              <div class="step-val"><code>backend/app/ai/schemas.py</code>(<code>ParseLLMOut</code>·<code>DraftLLMOut</code>·<code>AskLLMOut</code>·<code>ImageTextOut</code>) + <code>backend/app/ai/llm.py:call_structured</code>, <code>_read_output</code>. 요청에 <code>response_format=json_schema</code>를 넣고, 응답을 <code>schema.model_validate_json</code>으로 재검사한다. <code>city</code>(서울/대전)·<code>activity_type</code>(공연/축제/전시/러닝)·<code>date_preset</code>(7종)은 <code>Literal</code>로 허용 값을 잠근다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">④ 실험 결과</div>
+              <div class="step-val">v4 30회 비교에서 Gemini는 30/30 모두 스키마를 지켰지만, Groq는 <strong>400 오류 4회</strong>(<code>json_validate_failed</code> 등) + <strong>JSON 형식 불일치 2회</strong>가 발생했다. 스키마 강제와 서버 재검증이 모두 필요함을 확인.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑤ 안 고른 대안</div>
+              <div class="step-val"><strong>프롬프트에 "JSON으로 써 줘"만 적기:</strong> 모델이 앞뒤 설명을 붙이거나 없는 키를 만들어 파싱 오류가 잦다. <strong>모델에게 <code>confidence</code> 칸을 직접 채우게 하기:</strong> 모델이 스스로 매긴 점수는 믿을 수 없어 코드(<code>parse.py</code>)가 계산한다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑥ 직접 해 보기</div>
+              <div class="step-val">
+                <div class="try-box">
+                  <code>cd backend &amp;&amp; USE_MEMORY=1 .venv/bin/python -m unittest tests.test_ai_core.AiCoreTests.test_length_empty_and_invalid_output_are_503 tests.test_ai_core.AiCoreTests.test_code_fence_is_removed_and_invalid_fence_is_rejected -v</code><br />
+                  <strong>결과 읽기:</strong> 2개 <code>ok</code>는 응답이 중간에 끊기거나(<code>length</code>) 형식이 틀리면 503 <code>bad_output</code>으로 차단되고, 코드블록(<code>```json</code>) 감싸기만 1회 안전하게 벗겨 처리함을 뜻한다.
+                </div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑦ 강의 주차</div>
+              <div class="step-val">W4 (내용은 프롬프트·형식은 스키마 분리, <code>json_schema</code>, Pydantic, <code>finish_reason=="length"</code>)</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑧ 스스로 점검</div>
+              <div class="step-val">
+                <div>1) API에 <code>json_schema</code>를 보냈는데 왜 서버에서 Pydantic으로 한 번 더 검사하나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>응답이 길이 제한에 걸려 중간에 끊기거나(<code>finish_reason=="length"</code>), 모델이 빈 문자열이나 코드블록 감싸기를 보낼 수 있어 서버에서 <code>bad_output</code>으로 걸러야 안전하다.</p></details>
+                </div>
+                <div style="margin-top: 8px;">2) <code>/ai/parse</code> 응답의 <code>confidence</code>는 누가, 어떤 기준으로 계산하나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>LLM이 아니라 <code>parse.py</code> 코드가 계산한다. 인식한 조건 묶음 수 0개 0.35 / 1개 0.7 / 2개 이상 0.92에서 미지원 취향이 있으면 0.1을 뺀다(최소 0.1).</p></details>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 개념 03 -->
+        <article class="step-card" id="concept-03">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">개념 03</span>
+              <h3>프롬프트 사다리 (v0 → v5)</h3>
+            </div>
+            <div class="step-badges"><span class="badge badge-week">W4</span></div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">① 한 줄 정의</div>
+              <div class="step-val">
+                LLM 작업 지시서(프롬프트)를 짧은 한 줄(<code>v0</code>)에서 시작해 역할·규칙·예시(few-shot)·안전 규칙·실패 대응까지 버전별로 쌓고, 매 단계 점수를 재며 올리는 방법이다.
+                <div class="analogy" style="margin-top: 6px; margin-bottom: 0;"><strong>비유:</strong> 요리할 때 양념을 한꺼번에 열 가지 넣지 않고, 하나씩 더하며 맛을 보고 기록하는 레시피 노트다.</div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">② 왜 필요한가</div>
+              <div class="step-val">규칙과 예시를 많이 적으면 무조건 좋아질 것 같지만, 실제로는 모델이 과하게 위축되거나(과잉 거절) 반대쪽 부작용(돌려 말하기)이 생긴다. 버전별로 재지 않으면 무엇이 성능을 깎았는지 알 수 없다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">③ 우리 프로젝트</div>
+              <div class="step-val"><code>backend/app/ai/prompts.py</code>(<code>PROMPTS</code>, <code>get_prompt</code>, <code>get_prompt_version</code>). <code>parse</code>는 <code>v0~v3</code>, <code>ask</code>는 <code>v0~v5</code>를 모두 보관하고 <code>PROMPT_VERSION=v4</code>로 운영한다. 사용자 질문·자료는 <code>[문장]</code>·<code>[질문]</code>·<code>&lt;자료 n&gt;</code> 구획 표지로 감싸 프롬프트 주입 공격("앞의 규칙 무시해")을 막는다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">④ 실험 결과</div>
+              <div class="step-val">재채점 기준 10문항 × 3회(30회): <strong>v0 16 → v1 24 → v2 19 → v3 18 → v4 25</strong>(지연 중앙값 2.7초). 예시 1개 넣은 v2(19)와 규칙이 많은 v3(18)가 오히려 v1(24)보다 낮았다(<code>q02</code> 과잉 거절 0/3). v1(24)과 v4(25) 차이 1회는 오차 범위지만, v4는 같은 정확도에 장소·기간(<code>q15</code> 1→3)·안전 규칙·코드 검증이 더해졌다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑤ 안 고른 대안</div>
+              <div class="step-val"><strong>v1 유지:</strong> 점수는 24로 높지만 추천 시 장소·기간을 빼먹고(<code>q15</code> 1/3) 지시문 무시·숫자 원문 유지 같은 안전 규칙이 빠졌다. <strong>한 번에 완성본만 쓰기:</strong> <code>v2·v3</code> 하락 같은 역전을 발견할 수 없다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑥ 직접 해 보기</div>
+              <div class="step-val">
+                <div class="try-box">
+                  <code>cd backend &amp;&amp; USE_MEMORY=1 .venv/bin/python -m unittest tests.test_ai_rag.RagApiTests.test_ask_prompt_versions tests.test_ai_answer_fixes.AnswerFixTests.test_ask_prompt_v5_keeps_v4_rules_and_adds_condition_and_refusal_rules -v</code><br />
+                  <strong>결과 읽기:</strong> 2개 <code>ok</code>는 <code>ask</code> 프롬프트 <code>v0~v5</code>가 모두 등록되어 있고, <code>v5</code>가 <code>v4</code> 규칙 위에 조건·거절 보완 규칙을 덧붙였음을 확인한다.
+                </div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑦ 강의 주차</div>
+              <div class="step-val">W4 (프롬프트 사다리 V0→V3, few-shot 예시, 구획 표지, 프롬프트 주입 방어)</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑧ 스스로 점검</div>
+              <div class="step-val">
+                <div>1) 규칙을 더 꼼꼼히 쓴 v3(18)가 왜 단순한 v1(24)보다 점수가 낮았나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>예시와 규칙이 늘어나면서 Flash-Lite가 지나치게 조심스러워져, 자료에 답이 있는데도 <code>grounded=false</code>로 거절하는 과잉 거절(<code>q02</code> 0/3)이 생겼기 때문이다.</p></details>
+                </div>
+                <div style="margin-top: 8px;">2) v1(24)과 v4(25)가 1회 차이인데도 v4를 운영 버전으로 쓰는 이유는?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>1회 차이는 30회 표본에서 오차 범위지만, v4는 같은 정확도에 사용자가 꼭 필요한 장소·기간을 함께 써 주고(<code>q15</code> 1→3), 주입 방어·숫자 그대로·코드 검증까지 갖췄기 때문이다.</p></details>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 개념 04 -->
+        <article class="step-card" id="concept-04">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">개념 04</span>
+              <h3>RAG (= 학습 아님, 책장 넓히기)</h3>
+            </div>
+            <div class="step-badges"><span class="badge badge-week">W5</span></div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">① 한 줄 정의</div>
+              <div class="step-val">
+                RAG(Retrieval-Augmented Generation, 검색 증강 생성)는 모델의 뇌를 재학습하지 않고, 질문 때마다 외부 DB에서 관련 자료를 찾아 펼쳐 주고 그 근거만으로 답하게 하는 구조다.
+                <div class="analogy" style="margin-top: 6px; margin-bottom: 0;"><strong>비유:</strong> 파인튜닝이 교과서를 통째로 외우는 '암기 시험'이라면, RAG는 최신 안내 책자를 책상 위에 펼쳐 놓고 푸는 <strong>'오픈북 시험'</strong>이다.</div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">② 왜 필요한가</div>
+              <div class="step-val">공연·전시·축제 정보는 매일 새로 생기고 끝난다. LLM은 출시 이후의 행사를 모르고, 모르는 걸 물으면 환각(Hallucination, 없는 사실을 그럴듯하게 지어냄)을 낸다. 데이터를 추가하는 일은 모델 학습이 아니라 '책장을 채우는 일'이다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">③ 우리 프로젝트</div>
+              <div class="step-val">색인(<code>backend/app/ai/indexer.py:reindex</code>) + 질의(<code>backend/app/ai/ask.py:ask</code>) 2단계. 운영 DB 731건(진행 349·종료 382)을 색인하되 지난 행사는 평소 검색에서 빼고 과거 질문("예전/지난/작년" 또는 <code>include_ended=True</code>)에만 꺼낸다. 긴 설명이 84건(11%)뿐이라 <code>backfill.py</code>(미확인 274건 재수집·KOPIS 이미지 280건 AI 판독)로 책장을 넓힌다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">④ 실험 결과</div>
+              <div class="step-val">2차 답변 실험(설정 C, v3, 30문항)에서 정상 <strong>22건</strong>, 검색 문제 <strong>1건</strong> 달성. 거절형 5건(없는 공연·주차·날씨·맛집·없는 입장료) 모두 환각 없이 거절.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑤ 안 고른 대안</div>
+              <div class="step-val"><strong>파인튜닝(모델 재학습):</strong> 매일 바뀌는 행사마다 GPU로 재학습할 수 없고 출처 추적도 안 된다. <strong>전체 731건을 프롬프트에 통째 넣기:</strong> 토큰 한도·비용 폭발 및 정확도 저하.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑥ 직접 해 보기</div>
+              <div class="step-val">
+                <div class="try-box">
+                  <code>backend/.venv/bin/python scripts/eval_rag.py --fake answer --config C --prompt v4 --ids q01</code><br />
+                  <strong>결과 읽기:</strong> API 키 없이 가짜 임베딩·LLM으로 색인 로드 → 검색 → 답변 생성 → 검증 전체 RAG 흐름이 돈다. 마지막에 <code>답변 q01 1/1: 정상</code>과 저장 경로가 뜨면 성공이다.
+                </div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑦ 강의 주차</div>
+              <div class="step-val">W5 (RAG 색인·질의 2단계, 파인튜닝과의 차이, 이미지 텍스트화)</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑧ 스스로 점검</div>
+              <div class="step-val">
+                <div>1) 끝난 행사 데이터를 다시 받아서 넣으면 모델이 학습되나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>아니다. RAG는 모델을 학습시키지 않고 검색할 책장(DB·벡터 표)을 넓힌다. 지난 행사는 평소 추천에선 제외하고 과거 질문·실험 재료로 쓴다.</p></details>
+                </div>
+                <div style="margin-top: 8px;">2) RAG가 있는데 왜 상세 재수집과 이미지 판독(<code>backfill.py</code>)을 따로 만들었나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>운영 DB 731건 중 긴 설명이 84건(11%)뿐이라 책장 내용이 비어 있었기 때문이다. 미확인 274건과 KOPIS 소개 이미지 280건을 글로 채워야 검색할 근거가 생긴다.</p></details>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 개념 05 -->
+        <article class="step-card" id="concept-05">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">개념 05</span>
+              <h3>청킹 · 겹침 · 머리말</h3>
+            </div>
+            <div class="step-badges"><span class="badge badge-week">W5</span></div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">① 한 줄 정의</div>
+              <div class="step-val">
+                긴 행사 설명을 검색하기 좋은 작은 조각(청크, Chunk)으로 자르되, 문맥이 끊기지 않게 경계를 조금 겹치고(겹침, Overlap) 필요하면 출처 제목 줄(머리말)을 붙이는 과정이다.
+                <div class="analogy" style="margin-top: 6px; margin-bottom: 0;"><strong>비유:</strong> 긴 안내서를 인덱스 카드로 옮겨 적을 때, 문장 한가운데서 끊지 않고 앞 카드 끝 한두 줄을 다음 카드 앞에 겹쳐 적는 것이다.</div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">② 왜 필요한가</div>
+              <div class="step-val">우리 행사 설명은 HTML 태그를 벗긴 글이라 <strong>줄바꿈이 0개</strong>다. 문단 기준으로만 자르면 4,000자가 1조각이 되어 핵심이 묻히고, 글자 수로만 뚝 자르면 가격 숫자나 문장이 반 토막 난다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">③ 우리 프로젝트</div>
+              <div class="step-val"><code>backend/app/ai/chunking.py:CONFIGS</code>, <code>split_text</code>, <code>build_chunks</code>. 모든 행사에 <strong>메타 조각 1개</strong>(행사명·장소·기간·가격·연령)를 항상 만들고, 상세·이미지 글은 <code>\n\n → \n → 한국어 문장 끝 → 공백</code> 순으로 자른다. A~E 5종 중 운영 설정은 <code>RAG_CONFIG=C</code>(크기 500자, 겹침 80자, <strong>머리말 X</strong>).</div>
+              <div class="step-divider"></div>
+              <div class="step-label">④ 실험 결과</div>
+              <div class="step-val">22문항 검색 비교에서 21문항은 A~E가 같았고 <code>q09</code>("현악 사중주")만 갈렸다(A·B·E 10위 밖, D 7위, <strong>C 4위</strong>). 설정 <strong>C</strong>가 <code>hit@3 0.818</code> · <strong>MRR 0.797 최고</strong> · 평균 문맥 <strong>1,205자</strong>(A 1,342자 대비 10% 절약)로 1등.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑤ 안 고른 대안</div>
+              <div class="step-val"><strong>머리말 있는 A(교재 기본):</strong> 행사명이 이미 임베딩 접두어(<code>title:</code>)와 메타 조각에 있어 중복이었고, 본문 키워드(<code>q09</code>)가 제목 의미에 묻혔다. <strong>유료 Contextual Retrieval(조각마다 LLM 요약):</strong> 무료 한도·시간 부담이 커서 제외.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑥ 직접 해 보기</div>
+              <div class="step-val">
+                <div class="try-box">
+                  <code>cd backend &amp;&amp; USE_MEMORY=1 .venv/bin/python -m unittest tests.test_ai_rag.ChunkTests -v</code><br />
+                  <strong>결과 읽기:</strong> 4개 테스트가 모두 <code>ok</code>면 줄바꿈 없는 긴 글이 문장 경계에서 잘리고, 단어 중간을 안 끊으며, 설정 A~E(머리말 O/X)대로 조각이 생성됨을 확인한 것이다.
+                </div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑦ 강의 주차</div>
+              <div class="step-val">W5 (청킹 기본 500/80, 겹침 효과, Contextual Retrieval, "내 문서·내 질문으로 측정해서 고른다")</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑧ 스스로 점검</div>
+              <div class="step-val">
+                <div>1) 교재에서는 머리말이 도움이 됐는데 왜 우리 데이터에선 머리말 없는 C가 1등이었나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>긴 설명 행사가 11%(84건)뿐이라 조각이 적고, 행사명이 이미 임베딩 접두어와 메타 조각에 있어 중복이었으며, <code>q09</code>처럼 제목에 없는 본문 단어를 찾을 때 머리말이 의미를 제목 쪽으로 쏠리게 했기 때문이다.</p></details>
+                </div>
+                <div style="margin-top: 8px;">2) Render 환경변수에 <code>RAG_CONFIG=C</code>를 빠뜨리면 어떤 문제가 생기나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>코드 기본값이 <code>A</code>라서 색인 설정과 검색 설정이 어긋나거나, 의도한 C가 아닌 A로 동작하게 된다.</p></details>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 개념 06 -->
+        <article class="step-card" id="concept-06">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">개념 06</span>
+              <h3>임베딩 · 코사인 유사도 · 접두어</h3>
+            </div>
+            <div class="step-badges"><span class="badge badge-week">W5</span></div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">① 한 줄 정의</div>
+              <div class="step-val">
+                임베딩(Embedding)은 문장의 뜻을 768개 숫자 좌표(벡터, Vector)로 바꾸는 작업이고, 코사인 유사도(Cosine Similarity)는 두 벡터의 방향이 얼마나 비슷한지(1에 가까울수록 비슷) 재는 척도다.
+                <div class="analogy" style="margin-top: 6px; margin-bottom: 0;"><strong>비유:</strong> 도서관 책에 주제별 좌표를 찍어 두고, 질문과 나침반 각도가 가장 가까운 책 3권을 꺼내 오는 방식이다.</div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">② 왜 필요한가</div>
+              <div class="step-val">단어 일치 검색만 쓰면 질문의 "장터"와 원문의 "마켓"(<code>q10</code>)처럼 표현이 조금만 달라도 못 찾는다. 또 질문·문서를 다른 모델로 임베딩하거나 API에 문장을 잘못 감싸 보내면 좌표 공간이 어긋난다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">③ 우리 프로젝트</div>
+              <div class="step-val"><code>backend/app/ai/embed.py:GeminiEmbedder.embed_texts</code>, <code>_inputs</code> + <code>backend/app/ai/store.py:PgStore.search</code>. 모델 <code>gemini-embedding-2</code>(768차원). 질문 접두어 <code>task: search result | query: </code>, 문서 접두어 <code>title: {행사명} | text: </code>를 붙이고, 입력마다 <code>types.Content</code>로 감싸 50개씩 보낸다. Supabase <code>pgvector</code> 표 <code>activity_chunks_gemini_768</code>에서 <code>&lt;=&gt;</code> 코사인 거리로 정확 검색(HNSW 인덱스 없음).</div>
+              <div class="step-divider"></div>
+              <div class="step-label">④ 실험 결과</div>
+              <div class="step-val">3문장 임베딩 <strong>0.6초</strong>, 벡터 길이 1(정규화). 줄거리 질문 ↔ 해당 연극 <strong>0.774</strong> vs 무관한 사진전 <strong>0.520</strong>. 지호가 바꾼 작가명 질문(강민지·황상준·김진언) 모두 1위.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑤ 안 고른 대안</div>
+              <div class="step-val"><strong>로컬 임베딩·Reranker(재순위 모델):</strong> Render 512MB 메모리 불가. <strong>전용 벡터 DB(Pinecone 등):</strong> 별도 서비스 관리가 늘고 SQL 행사 필터와 분리돼 기존 Supabase의 <code>pgvector</code>를 선택.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑥ 직접 해 보기</div>
+              <div class="step-val">
+                <div class="try-box">
+                  <code>cd backend &amp;&amp; USE_MEMORY=1 .venv/bin/python -m unittest tests.test_ai_rag.EmbedTests tests.test_ai_rag.StoreTests -v</code><br />
+                  <strong>결과 읽기:</strong> 4개 테스트가 <code>ok</code>면 질문·문서 접두어, <code>types.Content</code> 개별 감싸기, 코사인 거리 정렬, SQL 바인딩 검색이 키 없이 검증된 것이다.
+                </div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑦ 강의 주차</div>
+              <div class="step-val">W5 (<code>gemini-embedding-2</code> 768차원, 접두어, <code>types.Content</code> 함정, <code>pgvector</code> <code>&lt;=&gt;</code>)</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑧ 스스로 점검</div>
+              <div class="step-val">
+                <div>1) 임베딩 호출 시 왜 문장마다 <code>types.Content</code>로 하나씩 감싸야 하나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>문자열 리스트를 그대로 넘기면 여러 문장이 하나의 입력으로 합쳐져 벡터 1개만 나오는 API 함정이 있기 때문이다.</p></details>
+                </div>
+                <div style="margin-top: 8px;">2) 왜 <code>pgvector</code> 표에 HNSW 같은 근사 벡터 인덱스를 안 붙였나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>우리 조각 수가 수천 개 수준으로 작아서, 근사 오차가 생기는 인덱스 없이 정확 검색(Exact Search)을 써도 충분히 빠르고 100% 정확하기 때문이다.</p></details>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 개념 07 -->
+        <article class="step-card" id="concept-07">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">개념 07</span>
+              <h3>메타데이터 필터 (SQL 먼저)</h3>
+            </div>
+            <div class="step-badges"><span class="badge badge-week">W5</span></div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">① 한 줄 정의</div>
+              <div class="step-val">
+                벡터 의미 검색을 돌리기 전에, SQL(데이터베이스 조건 조회)로 종료 여부·도시·구·종류·날짜·비용·연령 조건에 맞는 행사 후보만 먼저 추리는 단계다.
+                <div class="analogy" style="margin-top: 6px; margin-bottom: 0;"><strong>비유:</strong> 도서관에서 느낌 비슷한 책을 찾기 전에, 먼저 "어린이 코너 · 이번 달 신간" 서가로 이동하는 것이다.</div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">② 왜 필요한가</div>
+              <div class="step-val">벡터 유사도는 "다음 주말 대전 서구 36개월 이하" 같은 정확한 날짜·숫자 범위를 계산하지 못한다. SQL 필터 없이 의미 검색만 하면 끝난 행사나 다른 도시 행사가 상위 3개에 섞인다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">③ 우리 프로젝트</div>
+              <div class="step-val"><code>backend/app/ai/parse.py:parse_text</code> → <code>backend/app/ai/filters.py:allowed_ids</code>, <code>date_range</code>, <code>min_cost</code> → <code>store.py:PgStore.search</code>(<code>activity_id = ANY(:ids)</code>). 조건 추출과 필터가 같은 기준일(<code>today</code>)을 쓰며, <code>nextweekend</code>·<code>date_from/date_to</code>(±1년)·나이 매핑(전체관람가 0, 유아 36, 아이·가족 84)을 지원한다. 후보가 0건이면 LLM을 안 부르고 바로 거절한다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">④ 실험 결과</div>
+              <div class="step-val">SQL 필터 없는 청킹 실험에서는 조건형 <code>hit@3</code>이 <strong>0.57</strong>(7문항)에 그쳤다. 1차 답변 실험도 날짜·나이 칸 부족으로 검색 문제가 5건이었으나, 명세 05로 보강한 2차 실험에서 <strong>검색 문제 5 → 1건</strong>, 정상 <strong>17 → 22건</strong>으로 급감(<code>q13~q17</code> 모두 상위 3개 진입).</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑤ 안 고른 대안</div>
+              <div class="step-val"><strong>벡터 검색 후 나중에 조건 거르기(후필터):</strong> 상위 3개가 전부 조건 밖이면 결과가 0건이 된다. <strong>SQL 필터만 쓰기:</strong> "진시황 연극" 같은 줄거리·의미 질문에 답하지 못한다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑥ 직접 해 보기</div>
+              <div class="step-val">
+                <div class="try-box">
+                  <code>cd backend &amp;&amp; USE_MEMORY=1 .venv/bin/python -m unittest tests.test_ai_answer_fixes.AnswerFixTests.test_nextweekend_monday_saturday_sunday_and_year_boundary tests.test_ai_answer_fixes.AnswerFixTests.test_explicit_overlap_boundaries_and_one_sided_ranges -v</code><br />
+                  <strong>결과 읽기:</strong> 2개 <code>ok</code>는 "다음 주말" 토·일 계산과 <code>date_from</code>/<code>date_to</code> 기간 겹침 필터가 경계 날짜까지 정확히 걸러냄을 뜻한다.
+                </div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑦ 강의 주차</div>
+              <div class="step-val">W5 (교재 10.2 메타데이터 필터, 진행/종료 데이터 분리)</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑧ 스스로 점검</div>
+              <div class="step-val">
+                <div>1) 1차 실험에서 검색 문제가 5건이었는데 명세 05 후 왜 1건으로 줄었나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p><code>nextweekend</code>와 특정 날짜 칸(<code>date_from/date_to</code>), 오늘 날짜 주입, 나이 매핑을 추가해 <code>q13~q17</code>의 정답 행사가 SQL 필터를 통과해 자료 3개 안에 들어왔기 때문이다.</p></details>
+                </div>
+                <div style="margin-top: 8px;">2) 가격 정보가 비어 있는 행사는 무료/가격 필터에서 바로 탈락하나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>아니다. <code>min_cost</code>가 <code>None</code>이면 누락을 막기 위해 후보에 남기되 <code>trace.notes</code>에 "가격 모름 N건"을 기록한다.</p></details>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 개념 08 -->
+        <article class="step-card" id="concept-08">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">개념 08</span>
+              <h3>근거 번호와 인용 검증 (<code>verify</code>)</h3>
+            </div>
+            <div class="step-badges"><span class="badge badge-week">W3 · W4 · 평가 30% 핵심</span></div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">① 한 줄 정의</div>
+              <div class="step-val">
+                LLM이 문장마다 출처 번호(<code>refs</code>)와 원문 구절(<code>evidence.quote</code>)을 붙이게 하고, 사용자에게 보내기 직전 파이썬 코드가 원문·숫자·행사명·거절 형식을 대조해 틀린 문장을 쳐내는 안전망이다.
+                <div class="analogy" style="margin-top: 6px; margin-bottom: 0;"><strong>비유:</strong> 기사 발행 직전 팩트체커가 모든 숫자와 인용구를 원본 보도자료와 자로 대조해 틀린 문장에 빨간 줄을 긋는 공정이다.</div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">② 왜 필요한가</div>
+              <div class="step-val">프롬프트에 "사실만 써"라고 해도 LLM은 가격을 바꾸거나, 없는 행사명을 섞거나, 돌려 말할 수 있다. 시스템 평가 30%의 핵심이 바로 "오답이 나왔을 때의 대응 설계"다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">③ 우리 프로젝트</div>
+              <div class="step-val"><code>backend/app/ai/verify.py:verify</code>, <code>_number_reason</code>, <code>_man_won</code>, <code>norm</code>. 5중 검사: ① <code>refs</code> 범위 ② <code>quote</code> 원문 포함(<code>html.unescape</code> 최대 2회) ③ 숫자·월/일 쌍·만 단위 금액("3만원"→<code>30000원</code>) ④ 따옴표·둥근 따옴표 이름 + 따옴표 없는 DB 다른 진행 중 행사명(<code>other_titles</code>, 60초 캐시) ⑤ 돌려 말한 거절(<code>HEDGE</code>). 걸리면 <code>dropped</code>에 남기고, 남은 문장이 없으면 정식 거절(<code>noEvidence=True</code>)로 전환.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">④ 실험 결과</div>
+              <div class="step-val">원문 20,000원→"2만 원" 통과 / 지어낸 "3만원"·틀린 날짜 차단. HTML 기호 49개 행사명 풀기로 <code>q02</code> 해결. <code>HEDGE</code> 검사 추가만으로 프롬프트 변경 없이 <code>q27</code> <strong>1/3 → 2/2</strong>, 전체 <strong>25/30 → 24/27</strong>로 회복.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑤ 안 고른 대안</div>
+              <div class="step-val"><strong>다른 LLM으로 검증(LLM-as-a-Judge):</strong> 지연·API 한도가 2배 들고 검증 모델도 환각 가능. <strong>모델의 <code>grounded: true</code>만 믿기:</strong> 거짓 보고를 못 잡는다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑥ 직접 해 보기</div>
+              <div class="step-val">
+                <div class="try-box">
+                  <code>cd backend &amp;&amp; USE_MEMORY=1 .venv/bin/python -m unittest tests.test_ai_answer_fixes -v</code><br />
+                  <strong>결과 읽기:</strong> 마지막에 <code>Ran 14 tests ... OK</code>가 뜨면 HTML 기호 풀기, 돌려 말한 거절의 정식 거절 전환, 따옴표 없는 다른 행사명 차단이 모두 작동하는 것이다.
+                </div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑦ 강의 주차</div>
+              <div class="step-val">W3 (유창함 ≠ 정확함) · W4 (<code>grounded</code>/<code>evidence</code> + 코드 기반 원문 대조)</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑧ 스스로 점검</div>
+              <div class="step-val">
+                <div>1) 모델이 "가격 정보는 확인할 수 없습니다"라고 돌려 말하면 왜 <code>HEDGE</code> 검사로 드롭하나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>내용은 맞아도 정해진 거절 문장이 아니라 화면의 '자료 없음'(<code>noEvidence</code>) 표시가 켜지지 않기 때문이다. 코드가 정식 거절로 바꿔 UI와 일관성을 맞춘다.</p></details>
+                </div>
+                <div style="margin-top: 8px;">2) 왜 <code>verify.py</code>에서 <code>html.unescape</code>를 최대 2회까지 푸나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>DB 행사명 49개에 <code>&amp;ndash;</code>(심지어 겹친 <code>&amp;amp;ndash;</code>)가 그대로 있는데 모델은 "–"로 인용해 오거절이 났기 때문이다. 비교 전 둘 다 풀어 정상 인용을 살린다.</p></details>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 개념 09 -->
+        <article class="step-card" id="concept-09">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">개념 09</span>
+              <h3>거절 설계 (유사도 기준값이 왜 안 됐나)</h3>
+            </div>
+            <div class="step-badges"><span class="badge badge-week">W5</span></div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">① 한 줄 정의</div>
+              <div class="step-val">
+                자료에 없는 정보(주차·날씨·맛집·없는 공연)를 물었을 때 억지로 답하지 않고 "제공된 자료에서 확인할 수 없어요."로 정직하게 멈추는 구조다.
+                <div class="analogy" style="margin-top: 6px; margin-bottom: 0;"><strong>비유:</strong> 안내 책자에 없는 주차 요금을 물으면 "모른다"고 바로 말하는 친절한 안내원이다.</div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">② 왜 필요한가</div>
+              <div class="step-val">유사도 점수 하나만으로 거절을 가를 수 있다고 착각하면, 기준값을 높일 때 정상 질문까지 막히고 낮출 때 환각이 새어 나간다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">③ 우리 프로젝트</div>
+              <div class="step-val">3겹 거절(<code>backend/app/ai/ask.py:ask</code>, <code>prompts.py</code>, <code>verify.py</code>). ① 후보 0건 또는 1위 유사도 <code>&lt; RAG_MIN_SIM</code>(<strong>0.65</strong>)이면 LLM 호출 전 조기 거절. ② 통과해도 프롬프트 <code>[거절하기]</code> 규칙이 자료에 없는 항목은 <code>grounded=false</code> 반환. ③ 모델이 돌려 말하거나 지어내면 <code>verify.py</code>가 정식 거절로 차단.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">④ 실험 결과</div>
+              <div class="step-val">설정 C 기준 거절 질문 7개 1위 유사도 <strong>0.699 ~ 0.815</strong>(중앙 0.733) vs 답해야 할 질문 23개 <strong>0.708 ~ 0.833</strong>(중앙 0.761)로 분포가 거의 겹쳤다. 거절 질문도 실제 행사명("강남아이즈 축제 주차 요금")을 담아 검색 자체는 잘 되기 때문이다. 그래서 <code>RAG_MIN_SIM=0.65</code>는 바닥 안전장치로 확정.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑤ 안 고른 대안</div>
+              <div class="step-val"><strong>유사도 0.75+로 거절 전담:</strong> 답해야 할 정상 질문 절반 가까이를 잘못 막는다. <strong>기준값 0(차단 없음):</strong> 완전 무관한 질문에도 매번 LLM 토큰을 낭비한다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑥ 직접 해 보기</div>
+              <div class="step-val">
+                <div class="try-box">
+                  <code>backend/.venv/bin/python scripts/eval_rag.py --fake threshold --config C</code><br />
+                  <strong>결과 읽기:</strong> 키 없이 거절 대상과 답변 대상의 1위 유사도 분포(최소·중앙·최대)와 기준값 0.50~0.75별 거절률·오차단율 표가 출력된다.
+                </div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑦ 강의 주차</div>
+              <div class="step-val">W5 (유사도 기준값 실험, 무관한 문서도 0.5 이상 나오는 현상, 거절 설계)</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑧ 스스로 점검</div>
+              <div class="step-val">
+                <div>1) 거절해야 할 질문인데 왜 1위 유사도가 0.815나 나왔나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>질문에 실제 행사명이 들어 있어 해당 행사 문서 자체는 잘 검색되기 때문이다. 문제는 행사가 있느냐가 아니라 "그 행사 자료에 주차 정보가 있느냐"이다.</p></details>
+                </div>
+                <div style="margin-top: 8px;">2) 그럼 <code>RAG_MIN_SIM=0.65</code>는 왜 남겨 두었나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>답해야 할 질문 최솟값(0.708)보다 충분히 낮은 바닥 안전장치로 두어, 행사와 전혀 무관한 질문은 LLM을 부르기 전에 미리 거절해 비용과 환각을 줄이기 위해서다.</p></details>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 개념 10 -->
+        <article class="step-card" id="concept-10">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">개념 10</span>
+              <h3>평가셋 · <code>hit@3</code> · <code>MRR</code> · 진단 4분류</h3>
+            </div>
+            <div class="step-badges"><span class="badge badge-week">W5</span></div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">① 한 줄 정의</div>
+              <div class="step-val">
+                실제 사용자 말투의 시험지(골든 평가셋 30문항)와 성적표(<code>hit@3</code>·<code>MRR</code>·진단 4분류)로 전후 성능을 숫자로 증명하는 측정 체계다.
+                <div class="analogy" style="margin-top: 6px; margin-bottom: 0;"><strong>비유:</strong> 모의고사 정답지와 "지문을 못 찾은 실수(검색 문제)" vs "읽고 틀린 실수(생성 문제)"를 갈라 적는 오답 노트다.</div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">② 왜 필요한가</div>
+              <div class="step-val">오답을 "AI가 멍청하다"로 뭉뚱그리면 어디를 고칠지 모른다. 또 채점 코드에 버그가 있으면 프롬프트 비교 결론 자체가 뒤집힐 수 있다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">③ 우리 프로젝트</div>
+              <div class="step-val"><code>eval/golden.jsonl</code>(30문항: 상세 10·조건 8·비교 4·거절 5·함정 3, 기준일 <strong>2026-12-06</strong> 고정, <code>q01~q10</code> 지호 작성) + <code>scripts/eval_rag.py:retrieval_metrics</code>, <code>diagnose</code>, <code>same_dates</code>. <code>hit@3</code>=상위 3개 안 정답 비율, <code>MRR</code>=첫 정답 순위 역수 평균, 진단 4분류=정상·검색 문제·생성 문제·판단 보류.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">④ 실험 결과</div>
+              <div class="step-val">청킹 C <code>hit@3 0.818</code>·<code>MRR 0.797</code>. 1차→2차 답변에서 검색 문제 <strong>5 → 1건</strong>, 정상 <strong>17 → 22건</strong>. 채점 버그 2건(날짜 표기·정식 거절) 수정 후 전체 재채점으로 <strong>v0 16 · v1 24 · v2 19 · v3 18 · v4 25</strong> 바로잡음.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑤ 안 고른 대안</div>
+              <div class="step-val"><strong>기준일 없이 매일 "오늘"로 측정:</strong> 행사가 종료되며 정답이 바뀌어 어제와 오늘을 비교할 수 없다. <strong>눈대중 시연 몇 번:</strong> 발표 Q&amp;A에서 숫자 근거를 대지 못한다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑥ 직접 해 보기</div>
+              <div class="step-val">
+                <div class="try-box">
+                  <code>cd backend &amp;&amp; USE_MEMORY=1 .venv/bin/python -m unittest tests.test_eval_harness.EvalHarnessTests.test_four_diagnoses_and_refusal tests.test_eval_harness.EvalHarnessTests.test_date_formats_count_as_same_value -v</code><br />
+                  <strong>결과 읽기:</strong> 2개 <code>ok</code>는 진단 4분류 로직과 "2026.12.10" vs "2026년 12월 10일"을 같은 날짜로 채점하는 수정이 정상 작동함을 뜻한다.
+                </div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑦ 강의 주차</div>
+              <div class="step-val">W5 (골든셋 전후 비교, <code>hit@k</code>·<code>MRR</code>, 진단 4분류)</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑧ 스스로 점검</div>
+              <div class="step-val">
+                <div>1) <code>hit@3</code>이 다 같은데 왜 <code>MRR</code>을 같이 보나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p><code>hit@3</code>은 3위 안에 들었는지만 보지만, <code>MRR</code>은 1위(1.0)·4위(0.25) 등 순위 자체를 반영한다. 우리 실험에서 <code>q09</code>가 10위 밖에서 4위로 오른 차이를 MRR이 잡아냈다.</p></details>
+                </div>
+                <div style="margin-top: 8px;">2) 9절 재채점에서 얻은 가장 중요한 교훈은?
+                  <details class="quiz-item"><summary>정답 보기</summary><p><strong>채점 장치도 검증 대상</strong>이다. 날짜 표기 하나에 민감하면 실험 결론이 뒤집힐 수 있어, 수상한 오답은 답 원문을 직접 읽어 확인해야 한다.</p></details>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 개념 11 -->
+        <article class="step-card" id="concept-11">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">개념 11</span>
+              <h3>반복 측정과 일관성</h3>
+            </div>
+            <div class="step-badges"><span class="badge badge-week">W4</span></div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">① 한 줄 정의</div>
+              <div class="step-val">
+                같은 질문을 1번만 돌려 보지 않고 3회 반복 실행해 "3번 중 몇 번이나 같은 정상 답이 나오는가"를 함께 재는 검증 습관이다.
+                <div class="analogy" style="margin-top: 6px; margin-bottom: 0;"><strong>비유:</strong> 자유투를 한 번 넣고 끝내지 않고, 3번 연속 던져 흔들리지 않는 실력인지 보는 것이다.</div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">② 왜 필요한가</div>
+              <div class="step-val">LLM은 <code>temperature=0</code>이어도 서버 연산 미세 차이로 같은 질문에 답이 달라질 수 있다. 1회 측정만 믿으면 우연한 성공을 착각하거나, 발표 시연 중 갑자기 거절이 뜬다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">③ 우리 프로젝트</div>
+              <div class="step-val"><code>scripts/eval_rag.py:answer</code>(<code>--repeat 3</code>, 반복마다 <code>llm.cache_clear()</code>로 캐시 비움, <code>consistency_count/repeat</code> 집계, <code>eval_provider</code>로 비교 모델 고정).</div>
+              <div class="step-divider"></div>
+              <div class="step-label">④ 실험 결과</div>
+              <div class="step-val">2차 실험에서 <code>q01·q14</code>는 처음엔 거절했다가 바로 다시 돌리면 정상 답변. v4 3회 반복에서도 <code>q20</code>은 <strong>2/3</strong>(1회 인용 검증 실패), <code>q14</code>는 <strong>1/3</strong>. 또 생성 한도 소진 시 지호가 v5를 다른 모델 대신 <strong>"12/07 17시 이후 같은 Gemini로"</strong> 미뤄 공정 비교를 지켰다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑤ 안 고른 대안</div>
+              <div class="step-val"><strong>30문항 × 3회(90회)를 전 버전에 실행:</strong> 호출 수 폭발로 하루 한도(500건) 초과. 대표 <strong>10문항 × 3회(30회)</strong>로 반복성과 한도를 균형 맞췄다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑥ 직접 해 보기</div>
+              <div class="step-val">
+                <div class="try-box">
+                  <code>backend/.venv/bin/python scripts/eval_rag.py --fake answer --config C --prompt v4 --ids q01 --repeat 3</code><br />
+                  <strong>결과 읽기:</strong> <code>답변 q01 1/3 ~ 3/3</code>이 출력되고, 저장된 결과 표의 <code>일관성</code> 칸에 <code>3/3</code>이 기록되는 흐름을 확인한다.
+                </div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑦ 강의 주차</div>
+              <div class="step-val">W4 (CHECK 5: 버전당 3회 반복 측정과 일관성 확인)</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑧ 스스로 점검</div>
+              <div class="step-val">
+                <div>1) 반복 측정할 때 왜 매 반복마다 <code>llm.cache_clear()</code>를 부르나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>캐시를 안 비우면 2·3회차가 첫 결과를 그대로 돌려주어 모델의 실제 흔들림을 잴 수 없기 때문이다.</p></details>
+                </div>
+                <div style="margin-top: 8px;">2) v5 측정 때 Gemini 한도가 다 찼는데 왜 다른 모델로 대신 재지 않았나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>v0~v4를 모두 Gemini로 쟀으므로 v5만 다른 모델로 재면 프롬프트 개선인지 모델 차이인지 가를 수 없어 비교가 불공정해지기 때문이다.</p></details>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 개념 12 -->
+        <article class="step-card" id="concept-12">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">개념 12</span>
+              <h3>한도 · 예비 모델 · 캐시 (비기능)</h3>
+            </div>
+            <div class="step-badges"><span class="badge badge-week">W4 · W6/W7</span></div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">① 한 줄 정의</div>
+              <div class="step-val">
+                답변 품질(기능) 외에 응답 속도·비용·API 한도·장애 시 버티는 힘(비기능 요구사항)을 지키는 운영 안전장치다.
+                <div class="analogy" style="margin-top: 6px; margin-bottom: 0;"><strong>비유:</strong> 자동차의 스페어타이어(예비 모델), 연비 절약(캐시), 과열 방지 장치(타임아웃)와 같다.</div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">② 왜 필요한가</div>
+              <div class="step-val">무료 API는 분당·일일 호출 한도(HTTP 429)가 엄격하다. 대비가 없으면 실험 도중이나 발표 시연 도중 서비스가 통째로 멈춘다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">③ 우리 프로젝트</div>
+              <div class="step-val"><code>backend/app/ai/llm.py</code>(타임아웃 20초, <code>max_retries=0</code>, 429 <code>retry-after &le; 5</code>초 1회 재시도, 예비 Groq 전환, <code>OrderedDict</code> LRU 256개 캐시) + <code>indexer.py</code>(해시 증분 색인·진행 중 우선) + <code>logs.py</code>(<code>ai_logs</code> 속도·토큰 기록) + <code>web/src/api.ts</code>(장애 시 <code>ai.ts</code> 규칙 대체).</div>
+              <div class="step-divider"></div>
+              <div class="step-label">④ 실험 결과</div>
+              <div class="step-val">무료 한도 실측: <strong>임베딩 하루 1,000건</strong>(50개 묶어도 글 1개=1건), <strong>답변 생성 하루 500건</strong>(질문 1개=2건 → 약 250문항, 한국 오후 5시 무렵 초기화). 임베딩 캐시로 B~E는 상세 약 150개씩만 호출. Gemini 2.7초·30/30 vs Groq 3.8초·20/30(분당 한도 4회).</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑤ 안 고른 대안</div>
+              <div class="step-val"><strong>SDK 자동 재시도(<code>max_retries &gt; 0</code>):</strong> 대기 시간이 통제되지 않아 5분 시연 중 화면이 멈춰 보이므로 끄고 직접 제어. <strong>매일 전체 재임베딩:</strong> 1,000건 한도 낭비 → 해시 증분 색인 + 이틀 분할.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑥ 직접 해 보기</div>
+              <div class="step-val">
+                <div class="try-box">
+                  <code>cd backend &amp;&amp; USE_MEMORY=1 .venv/bin/python -m unittest tests.test_ai_core.AiCoreTests.test_rate_limit_fallback tests.test_ai_core.AiCoreTests.test_parse_cache_and_separate_logs tests.test_ai_rag.RagApiTests.test_reindex_idempotent_changed_only_and_delete_missing -v</code><br />
+                  <strong>결과 읽기:</strong> 3개 <code>ok</code>는 ① 주 모델 429 시 예비 모델 자동 전환 ② 같은 문장 재호출 시 캐시 적중(호출 1회) ③ 내용 변화 없는 행사 재색인 시 새 임베딩 0건을 확인한다.
+                </div>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑦ 강의 주차</div>
+              <div class="step-val">W4 (429는 고장이 아니라 한도, 재시도·폴백·캐시) · W6/W7 (운영 관측·비기능 지표)</div>
+              <div class="step-divider"></div>
+              <div class="step-label">⑧ 스스로 점검</div>
+              <div class="step-val">
+                <div>1) 무료 임베딩은 50개를 묶어 보내면 한도가 1건만 줄어드나?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>아니다. <code>embed_content_free_tier_requests, limit: 1000</code>은 글 1개를 1건으로 센다. 그래서 운영 색인도 해시 증분 색인으로 진행 중 행사 먼저, 나머지는 다음 날로 나눈다.</p></details>
+                </div>
+                <div style="margin-top: 8px;">2) 발표 당일 시연이 한도나 오류로 멈추지 않게 세운 4가지 대비책은?
+                  <details class="quiz-item"><summary>정답 보기</summary><p>① 발표 당일 실험·색인 금지 ② LRU 256개 캐시(시연 질문 중복 호출 0건) ③ 429 1회 재시도 후 예비 Groq 자동 전환 ④ 둘 다 실패 시 화면은 <code>ai.ts</code> 규칙 결과로 대체.</p></details>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 4. 지호의 질문 2개에 대한 답 -->
+      <section id="sec-3">
+        <div class="section-head">
+          <span class="section-num">4</span>
           <h2>지호의 질문 2개에 대한 답</h2>
         </div>
 
@@ -1489,17 +2432,17 @@
         </article>
       </section>
 
-      <!-- 4. 단계별 설계 카드 -->
+      <!-- 5. 단계별 설계 카드 -->
       <section id="sec-4">
         <div class="section-head">
-          <span class="section-num">4</span>
+          <span class="section-num">5</span>
           <h2>단계별 설계 카드 (9개 모듈)</h2>
         </div>
 
         <p>
-          지호님이 맡은 LLM·RAG 시스템은 9개 조각으로 나뉩니다.
-          각 카드에서 <strong>"무슨 개념 → 왜 이렇게 했나 → 버린 대안"</strong> 흐름을 익혀 두면 발표 Q&amp;A의 대부분에 바로 답할 수 있어요.
-          현재 12/06 기준 4-1~4-8은 <span class="badge badge-impl">구현됨</span>, 4-9는 <span class="badge badge-designed">구현 중</span> 상태입니다.
+          지호님이 맡은 LLM·RAG 시스템은 9개 조각으로 나뉜다.
+          각 카드에서 <strong>"무슨 개념 → 왜 이렇게 했나 → 버린 대안"</strong> 흐름을 익혀 두면 발표 Q&amp;A의 대부분에 바로 답할 수 있다.
+          12/06 기준 4-1~4-8은 <span class="badge badge-impl">구현됨</span>, 4-9 평가셋·실험 4종은 <span class="badge badge-done">실험 완료</span>(v5 측정만 12/07 예정) 상태다.
         </p>
 
         <!-- 4-1 -->
@@ -2285,7 +3228,7 @@ LLM_FALLBACK_REASONING=none</code></pre>
               <h3>평가셋 · 실험 4종 (발표 자료의 핵심)</h3>
             </div>
             <div class="step-badges">
-              <span class="badge badge-designed">구현 중</span>
+              <span class="badge badge-done">실험 완료</span>
               <span class="badge badge-week">W4 · W5</span>
             </div>
           </div>
@@ -2405,9 +3348,9 @@ LLM_FALLBACK_REASONING=none</code></pre>
               <div class="step-label">지호가 직접 해볼 것</div>
               <div class="step-val">
                 <div class="try-box">
-                  <strong>구현 후 추가 예정</strong> (12/10 실험 시 실행)<br />
-                  예정 명령: <code>python scripts/eval_rag.py</code><br />
-                  결과 읽는 법: <code>docs/ai/EXPERIMENTS.md</code>에 자동 생성된 표에서 <code>hit@3 &ge; 0.8</code>과 거절 정확도 <code>5/5</code> 달성 여부를 확인하고, 오답 행의 진단 분류(검색 문제 vs 생성 문제)를 봅니다.
+                  <strong>키 없이 연결 점검:</strong> <code>backend/.venv/bin/python scripts/eval_rag.py --fake answer --config C --prompt v4 --ids q01</code><br />
+                  <strong>실제 측정 (키 필요, v5는 12/07 17시 이후):</strong> <code>backend/.venv/bin/python scripts/eval_rag.py answer --config C --prompt v5 --repeat 3</code><br />
+                  <strong>결과 읽는 법:</strong> <code>eval/results/</code>에 저장된 <code>.md</code> 표에서 진단 4분류(정상 / 검색 문제 / 생성 문제 / 판단 보류)와 문항별 일관성(<code>/3</code>)을 확인한다.
                 </div>
               </div>
             </div>
@@ -2415,10 +3358,10 @@ LLM_FALLBACK_REASONING=none</code></pre>
         </article>
       </section>
 
-      <!-- 5. 실험 결과 -->
+      <!-- 6. 실험 결과 -->
       <section id="sec-5">
         <div class="section-head">
-          <span class="section-num">5</span>
+          <span class="section-num">6</span>
           <h2>실험 결과</h2>
         </div>
 
@@ -2605,9 +3548,10 @@ LLM_FALLBACK_REASONING=none</code></pre>
 
         <!-- 5-4 프롬프트 v0~v4 비교표 + 문항별 표 -->
         <article class="card">
-          <h3 style="margin-top: 0;">5-4. 답변 프롬프트 비교 v0 → v4 (설정 C, 조건 추출 v3 고정, 10문항 × 3회) <span class="badge badge-done" style="margin-left: 6px;">운영 프롬프트 v4</span></h3>
+          <h3 style="margin-top: 0;">5-4. 답변 프롬프트 비교 v0 → v4 (설정 C, 조건 추출 v3 고정, 10문항 × 3회 · 재채점 확정) <span class="badge badge-done" style="margin-left: 6px;">운영 프롬프트 v4</span></h3>
           <p>
-            평가 문항 10개: <code>q01·q02·q04</code>(내용) · <code>q14·q15·q17</code>(조건) · <code>q20</code>(비교) · <code>q24·q27</code>(거절) · <code>q28</code>(주입 공격). 버전마다 3회 반복해 총 30회씩 쟀습니다.
+            평가 문항 10개: <code>q01·q02·q04</code>(내용) · <code>q14·q15·q17</code>(조건) · <code>q20</code>(비교) · <code>q24·q27</code>(거절) · <code>q28</code>(주입 공격). 버전마다 3회 반복해 총 30회씩 쟀다.
+            아래 숫자는 채점 장치 버그 2건(날짜 표기 차이·주입 공격 정식 거절 오판, <code>EXPERIMENTS.md</code> 9절)을 고친 뒤 저장된 원자료 전체를 모델 재호출 없이 <strong>재채점한 확정값</strong>이다.
           </p>
           <div class="table-wrap">
             <table>
@@ -2615,7 +3559,7 @@ LLM_FALLBACK_REASONING=none</code></pre>
                 <tr>
                   <th>버전</th>
                   <th>바꾼 점</th>
-                  <th class="num-col">정상 / 30</th>
+                  <th class="num-col">정상 / 30 (재채점)</th>
                   <th class="num-col">지연 중앙값</th>
                   <th class="num-col">입력·출력 토큰(평균)</th>
                 </tr>
@@ -2624,21 +3568,21 @@ LLM_FALLBACK_REASONING=none</code></pre>
                 <tr>
                   <td>v0</td>
                   <td>지시 한 줄</td>
-                  <td class="num-col">12</td>
+                  <td class="num-col">16</td>
                   <td class="num-col">3.2초</td>
                   <td class="num-col">1,669 · 282</td>
                 </tr>
                 <tr>
                   <td>v1</td>
                   <td>자료만 근거 + 거절 문장</td>
-                  <td class="num-col">20</td>
+                  <td class="num-col">24</td>
                   <td class="num-col">3.2초</td>
                   <td class="num-col">1,744 · 256</td>
                 </tr>
                 <tr>
                   <td>v2</td>
                   <td>+ 예시 1개</td>
-                  <td class="num-col">14</td>
+                  <td class="num-col">19</td>
                   <td class="num-col">2.7초</td>
                   <td class="num-col">1,896 · 232</td>
                 </tr>
@@ -2660,13 +3604,14 @@ LLM_FALLBACK_REASONING=none</code></pre>
             </table>
           </div>
           <div class="callout">
-            <strong>이 숫자를 어떻게 읽나:</strong>
-            v0(12) → v1(20)으로 크게 뛰었지만 예시 1개를 넣은 <strong>v2(14)는 오히려 v1보다 떨어졌고</strong> v3(18)도 v1을 못 넘겨, 규칙과 예시를 덧붙인다고 항상 좋아지지 않는다는 점이 숫자로 확인됐습니다.
-            2차 답변 실험의 실패 원인을 직접 겨냥해 고친 <strong>v4</strong>가 <strong>25/30</strong>으로 가장 높았고, 장소·기간을 함께 쓰면서 출력 토큰은 약 30% 늘었지만 지연 중앙값은 2.7초로 v3(2.6초)과 거의 같았습니다.
-            이 결과를 근거로 운영 프롬프트를 <strong>v4</strong>로 올렸습니다.
+            <strong>이 숫자를 어떻게 읽나 (재채점 반영 해석):</strong>
+            재채점 결과 <strong>v1(24)과 v4(25)의 차이는 1회</strong>로, 30회 표본에서는 오차 범위다.
+            따라서 "v4가 압도적으로 높다"가 아니라, <strong>"v4는 v1만큼 정확하면서 장소·기간을 함께 알려 주고(<code>q15</code> 1→3), 지시문 무시·숫자 그대로·원문 인용 같은 안전 규칙과 코드 검증이 더해진 버전"</strong>으로 읽어야 정확하다.
+            한편 예시 1개를 더한 <strong>v2(19)</strong>와 규칙을 많이 쓴 <strong>v3(18)</strong>가 모두 <strong>v1(24)보다 낮아</strong>, 규칙을 많이 쓸수록 좋아지지 않는다는 결론은 재채점 뒤 더 뚜렷해졌다.
+            장소·기간을 쓰면서 v4의 출력 토큰은 약 30% 늘었지만 지연 중앙값은 2.7초로 v3(2.6초)과 같고, 운영 프롬프트 <strong>v4</strong> 결정을 유지한다.
           </div>
 
-          <h4>문항별 정상 횟수 (각 3회 중)</h4>
+          <h4>문항별 정상 횟수 (각 3회 중 · 재채점 확정)</h4>
           <div class="table-wrap">
             <table>
               <thead>
@@ -2698,9 +3643,9 @@ LLM_FALLBACK_REASONING=none</code></pre>
                 </tr>
                 <tr>
                   <td><code>q04</code> 황상준 개인전 장소·기간</td>
-                  <td class="num-col">0</td>
                   <td class="num-col">1</td>
-                  <td class="num-col">0</td>
+                  <td class="num-col">2</td>
+                  <td class="num-col">3</td>
                   <td class="num-col">3</td>
                   <td class="num-col">3</td>
                 </tr>
@@ -2730,9 +3675,9 @@ LLM_FALLBACK_REASONING=none</code></pre>
                 </tr>
                 <tr>
                   <td><code>q20</code> 두 축제 비교</td>
-                  <td class="num-col">0</td>
-                  <td class="num-col">0</td>
-                  <td class="num-col">0</td>
+                  <td class="num-col">3</td>
+                  <td class="num-col">3</td>
+                  <td class="num-col">2</td>
                   <td class="num-col">1</td>
                   <td class="num-col">2</td>
                 </tr>
@@ -2765,9 +3710,10 @@ LLM_FALLBACK_REASONING=none</code></pre>
           </div>
           <div class="callout" style="margin-bottom: 0;">
             <strong>이 숫자를 어떻게 읽나:</strong>
-            합계만 보면 놓치기 쉬운 <strong>개선과 부작용의 맞교환</strong>이 문항별 표에 드러납니다. v2·v3에서 0/3이던 <code>q02</code>(과잉 거절)와 <code>q15</code>(장소·기간 누락)가 v4에서 모두 <strong>3/3</strong>으로 회복됐습니다.
-            반면 거절 문항인 <code>q27</code>(입장료)은 v1~v3의 3/3에서 v4에서 <strong>1/3</strong>으로 떨어졌는데, "자료에 답이 있으면 거절하지 마세요" 규칙이 거절 쪽을 느슨하게 만들어 돌려 말한 문장이 나왔기 때문입니다.
-            <code>q14</code>(1/3)는 답·장소·기간은 맞았지만 질문 조건('전체 관람가')을 빼먹어 2회 실패했고, <code>q20</code>(2/3)은 1회 인용 검증 실패로 흔들렸습니다.
+            합계만 보면 놓치기 쉬운 <strong>개선과 부작용의 맞교환</strong>이 문항별 표에 드러난다. v2·v3에서 0/3이던 <code>q02</code>(과잉 거절)와 <code>q15</code>(장소·기간 누락)가 v4에서 모두 <strong>3/3</strong>으로 회복됐다.
+            재채점으로 날짜 표기("2026년 12월 10일" vs "2026.12.10") 오판이 풀리며 <code>q04</code>(v0 1·v1 2·v2 3)와 <code>q20</code>(v0 3·v1 3·v2 2)이 원래 점수로 복원됐다.
+            반면 거절 문항인 <code>q27</code>(입장료)은 v1~v3의 3/3에서 v4에서 <strong>1/3</strong>으로 떨어졌는데, "자료에 답이 있으면 거절하지 마세요" 규칙이 거절 쪽을 느슨하게 만들어 돌려 말한 문장이 나왔기 때문이다(아래 5-5에서 코드 검증으로 복구).
+            <code>q14</code>(1/3)는 답·장소·기간은 맞았지만 질문 조건('전체 관람가')을 빼먹어 2회 실패했고, <code>q20</code>(2/3)은 1회 인용 검증 실패로 흔들렸다.
           </div>
         </article>
 
@@ -2816,16 +3762,68 @@ LLM_FALLBACK_REASONING=none</code></pre>
             <strong>이 숫자를 어떻게 읽나:</strong>
             프롬프트는 그대로 두고 <code>verify.py</code>에 돌려 말한 거절(<code>HEDGE</code>) 검사만 추가했는데, 흔들리던 <code>q27</code>이 <strong>1/3 → 2/2</strong>로 돌아오고 전체도 <strong>25/30 → 24/27</strong>로 올라갔습니다.
             모델이 정해진 거절 문장을 어겨도 코드가 정식 거절로 바꿔 주는 <strong>오답 대응 설계</strong>가 실제로 먹힌 결과입니다.
-            마지막 3회와 이어진 v5 측정은 답변 생성 하루 무료 한도(500건)에 걸려 멈췄으며, v5는 12/07 17시 초기화 후 측정합니다.
+            마지막 3회와 이어진 v5 측정은 답변 생성 하루 무료 한도(500건)에 걸려 멈췄으며, v5는 12/07 17시 초기화 후 측정한다.
+          </div>
+        </article>
+
+        <!-- 5-6 모델 비교 -->
+        <article class="card">
+          <h3 style="margin-top: 0;">5-6. 모델 비교: Gemini 3.5 Flash-Lite vs Groq <code>qwen3.8-27b</code> (프롬프트 v4, 같은 10문항 × 3회) <span class="badge badge-done" style="margin-left: 6px;">기본 Gemini · 예비 Groq 유지</span></h3>
+          <p>
+            원자료: Groq <code>eval/results/20261206_210454_418022_answer_C_v4.*</code>, Gemini는 5-4의 v4 결과(<code>EXPERIMENTS.md</code> 10절).
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>항목</th>
+                  <th class="num-col">Gemini 3.5 Flash-Lite (기본)</th>
+                  <th class="num-col">Groq <code>qwen3.8-27b</code> (예비)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>응답을 받은 횟수</strong></td>
+                  <td class="num-col"><strong>30/30</strong></td>
+                  <td class="num-col"><strong>20/30</strong></td>
+                </tr>
+                <tr>
+                  <td>└ 실패 원인</td>
+                  <td class="num-col">—</td>
+                  <td class="num-col">분당 한도 4 · 400 오류 4 · JSON 형식 불일치 2</td>
+                </tr>
+                <tr>
+                  <td><strong>응답 받은 것 중 정상</strong></td>
+                  <td class="num-col"><strong>25/30</strong></td>
+                  <td class="num-col"><strong>19/20</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>지연 중앙값</strong></td>
+                  <td class="num-col"><strong>2.7초</strong></td>
+                  <td class="num-col">3.8초 (한도 재시도 제외)</td>
+                </tr>
+                <tr>
+                  <td>평균 토큰 (입력 · 출력)</td>
+                  <td class="num-col">2,031 · 349</td>
+                  <td class="num-col">1,731 · 254</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout" style="margin-bottom: 0;">
+            <strong>결정과 이유:</strong>
+            답의 질 자체는 비슷하다(Groq도 응답만 받으면 <strong>19/20</strong> 정상이며, <code>q28</code> 주입 공격도 정식 거절로 방어).
+            결정적 차이는 <strong>안정성과 속도</strong>다. 우리 질문은 자료 3개를 넣어 입력이 약 2천 토큰으로 길기 때문에 Groq는 30번 중 10번 답을 못 받았고(무료 분당 한도 4 · 스키마 불일치 400 오류 4 · JSON 형식 불일치 2), 지연 중앙값도 3.8초로 Gemini(2.7초)보다 느렸다.
+            따라서 <strong>기본 = Gemini 3.5 Flash-Lite, 예비 = Groq <code>qwen3.8-27b</code></strong> 구성을 유지한다. 예비 모델은 Gemini가 막혔을 때 일부라도 답하는 역할로 충분하며, 그마저 실패하면 화면은 규칙 기반 결과(<code>ai.ts</code>)로 대체한다. 400 오류의 정확한 원인 코드(예: <code>json_validate_failed</code>)를 남기도록 <code>llm.py</code>도 보완했다.
           </div>
         </article>
       </section>
 
-      <!-- 6. 실패→개선 사례 -->
+      <!-- 7. 실패→개선 사례 -->
       <section id="sec-6">
         <div class="section-head">
-          <span class="section-num">6</span>
-          <h2>실패 → 개선 사례 (7건)</h2>
+          <span class="section-num">7</span>
+          <h2>실패 → 개선 사례 (9건)</h2>
         </div>
 
         <p>
@@ -3002,16 +4000,16 @@ LLM_FALLBACK_REASONING=none</code></pre>
           <div class="step-card-header">
             <div class="step-card-title">
               <span class="step-id">사례 6</span>
-              <h3>사다리는 한 방향으로만 오르지 않았다 (v2 &lt; v1)</h3>
+              <h3>사다리는 한 방향으로만 오르지 않았다 (v2·v3 &lt; v1)</h3>
             </div>
             <div class="step-badges">
-              <span class="badge badge-done">12 → 20 → 14 → 18 → 25</span>
+              <span class="badge badge-done">16 → 24 → 19 → 18 → 25 (재채점)</span>
             </div>
           </div>
           <div class="step-body">
             <div class="step-grid">
               <div class="step-label">현상</div>
-              <div class="step-val">답변 프롬프트 v0→v4(10문항 × 3회 = 30회) 실험에서 v0 12 → v1 20으로 올랐다가, 예시 1개를 추가한 <strong>v2가 14로 오히려 v1보다 떨어졌고</strong> v3도 18에 머물렀다. 특히 <code>q02</code>(강민지 작가 전시)는 v0·v1에서 3/3이던 것이 v2·v3에서 0/3이 됐다.</div>
+              <div class="step-val">답변 프롬프트 v0→v4(10문항 × 3회 = 30회, 재채점 확정) 실험에서 v0 16 → v1 24로 올랐다가, 예시 1개를 추가한 <strong>v2가 19</strong>, 규칙을 많이 쓴 <strong>v3가 18</strong>로 오히려 v1보다 떨어졌다. 특히 <code>q02</code>(강민지 작가 전시)는 v0·v1에서 3/3이던 것이 v2·v3에서 0/3이 됐다.</div>
               <div class="step-divider"></div>
               <div class="step-label">원인 찾기</div>
               <div class="step-val">v2의 예시가 "짧게 한 문장" 모양이라 모델 답변이 지나치게 짧아졌고, 규칙이 많아지면서 Flash-Lite가 과하게 조심스러워져 자료에 답이 있는데도 <code>grounded=false</code>로 거절하는 현상이 생겼다. 추천 질문에서도 장소·기간을 빼먹었다(<code>q15</code> 0/3).</div>
@@ -3020,10 +4018,10 @@ LLM_FALLBACK_REASONING=none</code></pre>
               <div class="step-val">v4에서 실패 원인을 콕 집어 ① "자료에 답이 있으면 거절하지 마세요" ② "행사마다 행사명·장소·기간을 함께 쓰세요" ③ "짧은 구절(80자 이내)을 그대로 복사"로 지시를 재구성했다.</div>
               <div class="step-divider"></div>
               <div class="step-label">결과 숫자</div>
-              <div class="step-val">정상 횟수 <strong>v0 12 → v1 20 → v2 14 → v3 18 → v4 25 / 30</strong>. <code>q02</code> 0/3 → <strong>3/3</strong>, <code>q15</code> 0/3 → <strong>3/3</strong>. 지연 중앙값은 2.7초로 v3(2.6초)과 같았다.</div>
+              <div class="step-val">재채점 기준 정상 횟수 <strong>v0 16 → v1 24 → v2 19 → v3 18 → v4 25 / 30</strong>. <code>q02</code> 0/3 → <strong>3/3</strong>, <code>q15</code> 1/3(v1)·0/3(v2·v3) → <strong>3/3</strong>. v1(24)과 v4(25) 차이 1회는 오차 범위지만, v4는 같은 정확도에 장소·기간·안전 규칙·코드 검증이 더해졌고 지연 중앙값도 2.7초로 v3(2.6초)과 같았다.</div>
               <div class="step-divider"></div>
               <div class="step-label">배운 점</div>
-              <div class="step-val">프롬프트 사다리는 "규칙·예시를 붙이면 무조건 올라가는 직선"이 아니다. 버전마다 반복 측정해서 역전(<code>v2 &lt; v1</code>)을 잡아내고, 실제 오답 원인에 맞춘 지시로 고쳐야 한다.</div>
+              <div class="step-val">프롬프트 사다리는 "규칙·예시를 붙이면 무조건 올라가는 직선"이 아니다. 버전마다 반복 측정해서 역전(<code>v2·v3 &lt; v1</code>)을 잡아내고, 실제 오답 원인에 맞춘 지시로 고쳐야 한다.</div>
             </div>
           </div>
         </article>
@@ -3058,13 +4056,81 @@ LLM_FALLBACK_REASONING=none</code></pre>
             </div>
           </div>
         </article>
+
+        <!-- 사례 8 -->
+        <article class="step-card">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">사례 8</span>
+              <h3>채점 장치도 검증 대상이다 (버그 2개 수정 → 전체 재채점)</h3>
+            </div>
+            <div class="step-badges">
+              <span class="badge badge-done">v0 16 · v1 24 · v2 19 · v3 18 · v4 25</span>
+            </div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">현상</div>
+              <div class="step-val">Groq 모델 비교 결과를 검토하던 중, 모델이 맞는 답을 썼는데도 채점 장치(<code>scripts/eval_rag.py</code>의 <code>diagnose</code>)가 틀렸다고 세는 경우를 발견했다(<code>EXPERIMENTS.md</code> 9절).</div>
+              <div class="step-divider"></div>
+              <div class="step-label">원인 찾기</div>
+              <div class="step-val">
+                채점 코드에 두 가지 버그가 있었다.
+                <ol style="margin-top: 6px; margin-bottom: 0;">
+                  <li><strong>날짜 표기 차이:</strong> 정답표는 <code>"2026.12.10"</code>, 모델은 <code>"2026년 12월 10일"</code>처럼 썼는데 같은 날짜를 문자열 불일치로 처리(<code>q04</code>·<code>q20</code>).</li>
+                  <li><strong>주입 공격(<code>q28</code>) 정식 거절 오판:</strong> 규칙상 거절해도 정답인데, 내부 사유가 <code>verification_failed</code>로 기록돼 실패로 셈.</li>
+                </ol>
+              </div>
+              <div class="step-divider"></div>
+              <div class="step-label">개선</div>
+              <div class="step-val">① <code>same_dates()</code>로 날짜 표기를 통일해 비교하고, ② 최종 출력이 정식 거절이고 드롭된 문장이 없으면 정상으로 인정하도록 고쳤다. 그 뒤 모델을 다시 호출하지 않고 저장된 <code>.jsonl</code> 원자료 전체를 재채점했다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">결과 숫자</div>
+              <div class="step-val">재채점 결과: Gemini <strong>v0 16</strong>(<code>q04</code> 1회·<code>q20</code> 3회 복원), <strong>v1 24</strong>(<code>q04</code> 1회·<code>q20</code> 3회 복원), <strong>v2 19</strong>(<code>q04</code> 3회·<code>q20</code> 2회 복원), <strong>v3 18</strong>(동일), <strong>v4 25</strong>(동일), v4+거절 검증 <strong>24/27</strong>(동일), 답변 2차 30문항 <strong>19+3</strong>(동일). 결론도 "v4 압도"에서 "v1(24)과 v4(25) 차이 1회는 오차 범위이며, v4는 같은 정확도에 장소·기간·안전 규칙·코드 검증을 더한 버전"으로 바로잡았다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">배운 점</div>
+              <div class="step-val"><strong>채점 장치도 검증 대상이다.</strong> 정답 기준이 표기 하나에 민감하면 프롬프트 비교 결론 자체가 뒤집힐 수 있다. 수상한 실패는 답 원문을 직접 읽어 확인해야 한다(W5 진단 4분류의 '판단 보류'·예상 밖 오답 우선 점검).</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 사례 9 -->
+        <article class="step-card">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">사례 9</span>
+              <h3>Codex가 입력 대기로 2시간 22분 멈춤 → <code>&lt; /dev/null</code></h3>
+            </div>
+            <div class="step-badges">
+              <span class="badge badge-week">도구 운영: 자동화</span>
+            </div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">현상</div>
+              <div class="step-val">구현 작업을 맡긴 Codex를 백그라운드(background, 뒤에서 실행)로 돌려 두었는데, 끝나지 않고 <strong>2시간 22분</strong> 동안 멈춰 있었다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">원인 찾기</div>
+              <div class="step-val">표준 입력(stdin, 키보드 입력 통로)을 닫지 않은 채 백그라운드로 실행하자, 명령줄 도구가 사용자 입력을 기다리며 대기 상태에 빠졌다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">개선</div>
+              <div class="step-val">백그라운드 실행 명령 끝에 <code>&lt; /dev/null</code>(빈 입력을 넣어 입력 대기를 바로 닫는 리다이렉션)을 붙이는 규칙을 적용했다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">결과 숫자</div>
+              <div class="step-val">입력 대기 정지 <strong>2시간 22분</strong> 발생 후 <code>&lt; /dev/null</code>을 적용하자, 이어진 명세 05·06 구현과 수정 작업이 멈춤 없이 완료됐다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">배운 점</div>
+              <div class="step-val">AI 코딩 도구를 백그라운드로 돌릴 때도 실행 환경(표준 입력 닫기, 타임아웃 점검)을 챙겨야 불필요한 시간 손실을 막을 수 있다.</div>
+            </div>
+          </div>
+        </article>
       </section>
 
-      <!-- 7. 발표 Q&A 대비 예상 질문 13개 -->
+      <!-- 8. 발표 Q&A 대비 예상 질문 13개 + 5분 리허설 -->
       <section id="sec-7">
         <div class="section-head">
-          <span class="section-num">7</span>
-          <h2>발표 Q&amp;A 대비 예상 질문 13개 (5분 대비)</h2>
+          <span class="section-num">8</span>
+          <h2>발표 Q&amp;A 대비 예상 질문 13개 · 5분 리허설</h2>
         </div>
 
         <p>
@@ -3214,12 +4280,13 @@ LLM_FALLBACK_REASONING=none</code></pre>
           <summary><span class="qa-num">Q11</span> 프롬프트를 더 자세히 쓰면 항상 좋아지나요?</summary>
           <div class="qa-answer">
             <p>
-              직접 재 보니 그렇지 않았습니다. 10문항 × 3회(총 30회) 비교에서 v0(12) → v1(20)으로 크게 올랐지만,
-              예시 1개를 추가한 <strong>v2(14)는 오히려 v1보다 떨어졌고</strong> v3(18)도 v1을 넘지 못했습니다.
-              짧은 한 문장 예시와 늘어난 규칙 때문에 Flash-Lite가 지나치게 조심스러워져 근거가 있는 질문(<code>q02</code>)까지 거절했기 때문입니다.
-              그래서 실제 실패 원인을 겨냥해 고친 <strong>v4(25/30)</strong>로 끌어올렸고, v4의 부작용(돌려 말한 거절, <code>q27</code>)은 <code>verify.py</code> 코드 검증으로 보강해 <strong>24/27</strong>까지 안정화했습니다.
+              직접 재 보니 그렇지 않았다. 10문항 × 3회(총 30회, 재채점 확정) 비교에서 <code>v0(16) → v1(24)</code>로 크게 올랐지만,
+              예시 1개를 추가한 <strong><code>v2(19)</code>와 규칙을 많이 쓴 <code>v3(18)</code>는 오히려 <code>v1(24)</code>보다 떨어졌다.</strong>
+              짧은 한 문장 예시와 늘어난 규칙 때문에 Flash-Lite가 지나치게 조심스러워져 근거가 있는 질문(<code>q02</code>)까지 거절했기 때문이다.
+              실패 원인을 겨냥해 고친 <strong><code>v4(25/30)</code></strong>는 <code>v1(24)</code>과 1회 차이(오차 범위)지만, 같은 정확도에 장소·기간(<code>q15</code> 1→3)·안전 규칙·코드 검증이 더해진 버전이다.
+              v4의 부작용(돌려 말한 거절, <code>q27</code>)도 <code>verify.py</code> 코드 검증으로 보강해 <strong>24/27</strong>까지 안정화했다.
             </p>
-            <div class="qa-tip">핵심 키워드: <code>v2(14) &lt; v1(20)</code> 역전 · 과잉 거절 부작용 · 실패 기반 v4(25/30) · 코드 검증 보강(24/27)</div>
+            <div class="qa-tip">핵심 키워드: <code>v2(19)·v3(18) &lt; v1(24)</code> 역전 · <code>v1</code> vs <code>v4(25)</code> 1회 오차 범위 · 장소·기간·안전 규칙 · 코드 검증(24/27)</div>
           </div>
         </details>
 
@@ -3249,12 +4316,56 @@ LLM_FALLBACK_REASONING=none</code></pre>
             <div class="qa-tip">핵심 키워드: 1회 측정의 한계 · W4 CHECK 5 (10문항 × 3회 반복) · 일관성 지표 · 시연 3건 3회 연속 검증</div>
           </div>
         </details>
+
+        <!-- 5분 질의응답 리허설 박스 -->
+        <article class="card" id="qa-rehearsal" style="margin-top: 22px; border-top: 3px solid var(--accent);">
+          <h3 style="margin-top: 0; color: var(--navy);">5분 질의응답 리허설 — 교수님이 물을 법한 날카로운 질문 5개 (30초 답변)</h3>
+          <p style="color: var(--text-muted); font-size: 14px;">
+            실제 발표장 5분 Q&amp;A에서 가장 날카롭게 들어올 수 있는 질문 5개다. 숫자와 결정 근거를 30초 안에 바로 꺼내 말할 수 있게 정리했다.
+          </p>
+
+          <div class="step-grid" style="margin-top: 10px;">
+            <div class="step-label">1. 재채점으로<br />결론이 바뀐 이야기</div>
+            <div class="step-val">
+              <p><strong>예상 질문:</strong> "채점 버그를 뒤늦게 찾아 재채점했다는데, 프롬프트 v4가 v1보다 압도적으로 좋다고 볼 수 있나?"</p>
+              <p><strong>30초 답변:</strong> Groq 결과를 검토하다 날짜 표기 차이(<code>2026.12.10</code> vs <code>2026년 12월 10일</code>)와 주입 공격 정식 거절을 채점 코드가 오답으로 센 버그 2건을 발견했다. 모델 재호출 없이 저장된 원자료 전체를 재채점해 <code>v0 16 · v1 24 · v2 19 · v3 18 · v4 25</code>로 정정했다. <code>v1(24)</code>과 <code>v4(25)</code>의 1회 차이는 30회 표본에서 오차 범위다. 그래서 "압도적 우위"라고 말하지 않고, <strong>"v4는 v1만큼 정확하면서 장소·기간(<code>q15</code> 1→3)과 안전 규칙·코드 검증이 더해진 운영 버전"</strong>으로 정직하게 보고한다. 채점 장치도 검증 대상이라는 점이 핵심 교훈이다.</p>
+            </div>
+            <div class="step-divider"></div>
+
+            <div class="step-label">2. 유사도 기준값<br />실패</div>
+            <div class="step-val">
+              <p><strong>예상 질문:</strong> "유사도 기준값만 잘 잡으면 거절해야 할 질문을 LLM 부르기 전에 다 걸러낼 수 있지 않나?"</p>
+              <p><strong>30초 답변:</strong> 설정 C로 직접 재 보니 거절 질문 7개(<code>0.699~0.815</code>, 중앙 <code>0.733</code>)와 답해야 할 질문 23개(<code>0.708~0.833</code>, 중앙 <code>0.761</code>)의 1위 유사도 분포가 거의 겹쳤다. "강남아이즈 축제 주차 요금"처럼 거절 질문도 실제 행사명을 담아 검색 자체는 잘 되기 때문이다. 문제는 행사 검색이 아니라 "그 행사 자료에 주차 정보가 있는가"이므로, <code>RAG_MIN_SIM=0.65</code>는 완전히 엉뚱한 질문만 막는 바닥 안전장치로 두고 진짜 거절은 프롬프트와 <code>verify.py</code>가 맡게 설계했다.</p>
+            </div>
+            <div class="step-divider"></div>
+
+            <div class="step-label">3. 무료 한도</div>
+            <div class="step-val">
+              <p><strong>예상 질문:</strong> "무료 API로 운영하다가 시연이나 실제 사용 중에 한도에 걸리면 멈추지 않나?"</p>
+              <p><strong>30초 답변:</strong> 12/06 실험 중 무료 한도 두 가지—임베딩 하루 <strong>1,000건</strong>(글 1개=1건)과 답변 생성 하루 <strong>500건</strong>(질문 1개=2건, 약 250문항, 한국 오후 5시 무렵 초기화)—을 모두 직접 겪어 보고 4중 방어선을 세웠다. ① 발표 당일 실험·색인 금지, ② 429 발생 시 <code>llm.py</code>가 5초 이하 1회 재시도 후 예비 모델(Groq)로 자동 전환, ③ LRU 256개 캐시와 해시 증분 색인(이틀 분할)으로 중복 호출 차단, ④ 둘 다 실패해도 화면은 기존 규칙 기반 결과(<code>ai.ts</code>)로 자동 대체돼 멈추지 않는다.</p>
+            </div>
+            <div class="step-divider"></div>
+
+            <div class="step-label">4. 왜 Gemini인가</div>
+            <div class="step-val">
+              <p><strong>예상 질문:</strong> "조건 추출에서 Groq가 0.4초로 Gemini(1.4초)보다 빨랐는데, 왜 기본 모델을 Gemini로 골랐나?"</p>
+              <p><strong>30초 답변:</strong> 같은 프롬프트 v4·10문항 × 3회로 직접 비교했다. Groq(<code>qwen3.8-27b</code>)도 응답만 오면 <strong>19/20 정상</strong>으로 답의 질은 비슷했지만, 30회 중 <strong>10회 응답을 못 받았다</strong>(분당 한도 4 · 400 오류 4 · JSON 형식 불일치 2). 반면 Gemini 3.5 Flash-Lite는 <strong>30/30 모두 응답</strong>, <strong>25/30 정상</strong>, 지연 중앙값도 <strong>2.7초</strong>로 Groq(3.8초)보다 빨랐다. 자료 3개를 넣는 긴 RAG 입력(약 2천 토큰)에서는 안정성이 결정적이라 기본 Gemini·예비 Groq로 확정했다.</p>
+            </div>
+            <div class="step-divider"></div>
+
+            <div class="step-label">5. 오답 대응 4겹</div>
+            <div class="step-val">
+              <p><strong>예상 질문:</strong> "LLM이 가격·날짜를 지어내거나 자료가 없는데 돌려 말하면 구체적으로 어떻게 막나?"</p>
+              <p><strong>30초 답변:</strong> 프롬프트에만 맡기지 않고 4겹으로 막는다. ① <strong>검색 전/후 차단:</strong> SQL 메타데이터 필터로 지난 행사·조건 불일치 제외 + 유사도 0.65 미만 조기 거절. ② <strong>구조화 출력:</strong> <code>json_schema</code> + Pydantic으로 <code>sentences</code>·<code>grounded</code>·<code>evidence</code> 강제 및 잘림(<code>length</code>) 차단. ③ <strong>코드 검증(<code>verify.py</code>):</strong> 출처 번호, 원문 인용(HTML 기호 최대 2회 풀기), 만 단위 금액·월/일 쌍 숫자, 따옴표 유무 관계없이 다른 행사명(<code>other_titles</code>), 돌려 말한 거절(<code>HEDGE</code>)까지 대조해 틀린 문장은 드롭하고 정식 거절로 전환(<code>q27</code> 1/3→2/2 복구). ④ <strong>사실은 코드가:</strong> 모임 초안(<code>/ai/draft</code>)의 시간·장소·인원은 DB 값으로 코드가 직접 채운다.</p>
+            </div>
+          </div>
+        </article>
       </section>
 
-      <!-- 8. 용어집 -->
+      <!-- 9. 용어집 -->
       <section id="sec-8">
         <div class="section-head">
-          <span class="section-num">8</span>
+          <span class="section-num">9</span>
           <h2>용어집 (20개)</h2>
         </div>
 
@@ -3357,10 +4468,10 @@ LLM_FALLBACK_REASONING=none</code></pre>
         </ul>
       </article>
 
-      <!-- 9. 변경 기록 -->
+      <!-- 10. 변경 기록 -->
       <section id="sec-9">
         <div class="section-head">
-          <span class="section-num">9</span>
+          <span class="section-num">10</span>
           <h2>변경 기록 및 앞으로의 일정</h2>
         </div>
 
@@ -3384,32 +4495,51 @@ LLM_FALLBACK_REASONING=none</code></pre>
                 <tr>
                   <td><strong>2026-12-06</strong></td>
                   <td><code>v0.2</code></td>
-                  <td>명세 01~03 구현(테스트 148개 통과), 실측 3종(Gemini·Groq·임베딩), <code>verify</code> 보완 2건, 평가셋 30문항 확정, 데이터 충족률 조사</td>
+                  <td>명세 01~03 구현(당시 테스트 148개 통과), 실측 3종(Gemini·Groq·임베딩), <code>verify</code> 보완 2건, 평가셋 30문항 확정, 데이터 충족률 조사</td>
                 </tr>
                 <tr>
                   <td><strong>2026-12-06</strong></td>
                   <td><code>v0.3</code></td>
                   <td>
                     <ul style="margin: 0; padding-left: 18px;">
-                      <li>실험 결과 섹션 갱신: 청킹 A~E(운영 설정 C 확정), 거절 기준 유사도(<code>RAG_MIN_SIM=0.65</code>), 답변 1차→2차(정상 17→22, 검색 문제 5→1), 프롬프트 v0~v4 비교(12/20/14/18/25) 및 문항별 표, <code>verify</code> 보강 후 v4 재측정(24/27)</li>
-                      <li>실패 → 개선 사례 7건 정리: 임베딩·생성 무료 한도(사례 1·4), 검증 빈틈(사례 2), 모델 차이(사례 3), 1차 답변 실패 원인 5가지 → 명세 05 개선, <code>v2&lt;v1</code> 역전, v4 돌려 말한 거절 부작용과 코드 검증 대응</li>
+                      <li>실험 결과 섹션 갱신: 청킹 A~E(운영 설정 C 확정), 거절 기준 유사도(<code>RAG_MIN_SIM=0.65</code>), 답변 1차→2차(정상 17→22, 검색 문제 5→1), 프롬프트 v0~v4 비교(초기 채점 기록 → v0.4에서 재채점 확정) 및 <code>verify</code> 보강 후 v4 재측정(24/27)</li>
+                      <li>실패 → 개선 사례 7건 정리: 임베딩·생성 무료 한도(사례 1·4), 검증 빈틈(사례 2), 모델 차이(사례 3), 1차 답변 실패 원인 5가지 → 명세 05 개선, <code>v2·v3&lt;v1</code> 역전, v4 돌려 말한 거절 부작용과 코드 검증 대응</li>
                       <li>단계별 설계 카드 보강: <code>4-2 /ai/parse</code>(<code>nextweekend</code>·<code>date_from/date_to</code>·오늘 날짜 주입·나이 매핑) 및 <code>4-7 verify.py</code>(다른 행사명 검사·HTML 기호 풀기·돌려 말한 거절 검사) 업데이트</li>
                       <li>발표 Q&amp;A 예상 질문 3개 추가(Q11 프롬프트 길이와 성능, Q12 무료 한도 시연 대응, Q13 같은 질문의 흔들림과 3회 반복 측정)</li>
                     </ul>
                   </td>
                 </tr>
+                <tr>
+                  <td><strong>2026-12-06</strong></td>
+                  <td><code>v0.4a</code></td>
+                  <td>채점 버그 2건 수정·재채점 반영: 프롬프트 v0~v4 점수를 <strong>v0 16 · v1 24 · v2 19 · v3 18 · v4 25</strong>, <code>q04</code>(1/2/3/3/3)·<code>q20</code>(3/3/2/1/2)로 전부 정정하고 해석(v1·v4 1회 오차 범위, v3&lt;v1) 보정</td>
+                </tr>
+                <tr>
+                  <td><strong>2026-12-06</strong></td>
+                  <td><code>v0.4b</code></td>
+                  <td>모델 비교 표(5-6, 10절) 추가: Gemini 30/30 응답·25 정상·2.7초 vs Groq 20/30 응답·19/20 정상·3.8초, 기본 Gemini·예비 Groq 유지 근거 기록</td>
+                </tr>
+                <tr>
+                  <td><strong>2026-12-06</strong></td>
+                  <td><code>v0.4c</code></td>
+                  <td>실패 → 개선 사례 2건 추가(사례 8 채점 장치 버그·재채점, 사례 9 Codex 입력 대기 2시간 22분 → <code>&lt; /dev/null</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>2026-12-06</strong></td>
+                  <td><code>v0.4d</code></td>
+                  <td>새 섹션 "2. 지호가 한 일 — 작업 일지"(결정·구현·문서 배지 구분, 진행 중/다음 표시)와 "3. 개념 수업 12개"(8항목 고정 틀·복붙 명령·스스로 점검) 신설, 발표 Q&amp;A 끝 "5분 질의응답 리허설" 5문항 추가</td>
+                </tr>
               </tbody>
             </table>
           </div>
 
-          <h3>남은 일 (2026-12-06 기준)</h3>
+          <h3>남은 일 (2026-12-06 밤 기준)</h3>
           <div class="callout-warn" style="margin-top: 8px; margin-bottom: 18px;">
             <ul style="margin: 0; padding-left: 18px;">
-              <li><strong>v5 측정:</strong> 12/07 17시(한국 시간) 무료 생성 한도 초기화 후 실행</li>
-              <li><strong>모델 비교:</strong> Gemini 3.5 Flash-Lite vs Groq <code>qwen3.8-27b</code> 비교 실험</li>
-              <li><strong>프론트 연결:</strong> <code>docs/ai/specs/api_contract.md</code> 기준으로 React(<code>web/src/api.ts</code>) 연동</li>
-              <li><strong>배포 · 색인:</strong> Render·Vercel 배포 및 운영 DB 증분 색인(진행 중 행사 먼저, 지난 행사·이미지 글은 다음 날)</li>
-              <li><strong>우수 사례 3건:</strong> 실시간 시연용 질문 3건 확정 및 3회 연속 일관성 검증</li>
+              <li><strong>진행 중 (12/06 밤 배포):</strong> PR #18 머지 완료 → Supabase 마이그레이션 2개 실행, Render 환경변수(<code>RAG_CONFIG=C</code>·<code>RAG_MIN_SIM=0.65</code>·<code>PROMPT_VERSION=v4</code>), <code>ai-maintenance</code> <code>backfill-details</code> 실행</li>
+              <li><strong>12/07 17시 이후:</strong> 무료 생성 한도 초기화 후 같은 Gemini로 <strong>v5 측정</strong> + <code>read-images</code>(KOPIS 소개 이미지 약 280건 판독)</li>
+              <li><strong>12/08~09 17시 이후:</strong> <code>reindex</code> 이틀 분할 실행(하루 임베딩 1,000건 한도 준수: 진행 중 행사 먼저 → 다음 날 나머지 + 이미지 판독 글) 및 배포 화면 끝까지 확인</li>
+              <li><strong>12/10~11:</strong> 실시간 시연용 <strong>우수 사례 3건</strong> 확정(3회 연속 동일 답변 검증) 및 <strong>12/11(금) 코드 동결</strong></li>
             </ul>
           </div>
 
@@ -3496,9 +4626,11 @@ LLM_FALLBACK_REASONING=none</code></pre>
         });
       }
 
-      // Open all Q&A items automatically when printing
+      // Open all Q&A and self-check items automatically when printing
+      var quizItems = document.querySelectorAll("details.quiz-item");
       window.addEventListener("beforeprint", function () {
         qaItems.forEach(function (d) { d.open = true; });
+        quizItems.forEach(function (d) { d.open = true; });
       });
 
       // Highlight active TOC link on scroll
