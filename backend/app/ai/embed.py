@@ -52,7 +52,7 @@ class GeminiEmbedder:
                             continue
                         code = "rate_limit" if exc.code == 429 else "upstream"
                         # 원인 파악용으로 상태코드와 사유만 남긴다 (키 값은 오류 문구에 없다).
-                        reason = str(getattr(exc, "status", "") or "")
+                        reason = " ".join(str(x) for x in (getattr(exc, "status", ""), (getattr(exc, "message", "") or "")[:160]) if x)
                         raise LLMError(code, f"임베딩 요청을 처리하지 못했어요 (상태코드 {exc.code}{', ' + reason if reason else ''}).") from None
                     except Exception as exc:
                         raise LLMError("upstream", f"임베딩 서버에 연결하지 못했어요 ({type(exc).__name__}).") from None
