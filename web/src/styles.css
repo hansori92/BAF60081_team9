@@ -320,3 +320,48 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .ev-thanks { display: block; margin-top: 4px; font-size: 12px; color: var(--ok); }
 #results { scroll-margin-top: 90px; }
 .searchbar .btn:disabled { opacity: 0.55; }
+
+/* 발표자 보기: 꺼져 있으면 발표용 설명(JSON·Trace·유사도·API 이름)을 숨긴다 */
+.app:not(.presenter) .dev-only { display: none !important; }
+.presenter-toggle { padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid var(--hair); font-weight: 800; }
+.tech { font-weight: 600; font-size: 0.8em; opacity: 0.75; }
+
+/* 카드: 포스터·제목을 누르면 자세히 보기 */
+.thumb-btn { display: block; width: 100%; padding: 0; border: 0; cursor: pointer; }
+.title-btn { all: unset; cursor: pointer; }
+.title-btn:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.title-btn:focus-visible { outline: 2.5px solid var(--blue); outline-offset: 2px; }
+
+/* 첫 화면 둘러보기 */
+.browse { margin-top: 8px; }
+.browse-row { margin-top: 48px; }
+.browse-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; padding-bottom: 12px; margin-bottom: 18px; border-bottom: 2px solid var(--line); }
+.browse-head h2 { font-weight: 900; font-size: clamp(28px, 3.4vw, 44px); letter-spacing: -0.06em; line-height: 1.1; }
+.browse-head h2 em { font-style: normal; color: var(--blue); }
+.more-link { background: none; border: 0; padding: 4px 0; font-weight: 800; font-size: 15px; cursor: pointer; border-bottom: 2px solid var(--ink); }
+.more-link:hover { color: var(--blue); border-color: var(--blue); }
+.browse-foot { margin: 48px 0 0; padding-top: 14px; border-top: 1px solid var(--hair); font-size: 13px; color: var(--muted); }
+
+/* 자세히 보기 패널 */
+.drawer-bg { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.45); display: flex; justify-content: flex-end; animation: fade 0.2s ease-out; }
+.drawer { position: relative; width: min(560px, 100%); height: 100%; background: var(--bg); display: flex; flex-direction: column; overflow-y: auto; animation: slide 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes fade { from { opacity: 0; } }
+@keyframes slide { from { transform: translateX(40px); opacity: 0; } }
+.drawer-close { position: absolute; top: 14px; right: 14px; z-index: 2; width: 44px; height: 44px; border: 0; background: var(--ink); color: #fff; font-size: 16px; cursor: pointer; }
+.drawer-close:hover { background: var(--blue); }
+.drawer-poster { position: relative; flex: none; height: min(62vh, 560px); background: var(--soft); overflow: hidden; }
+.drawer-poster img { width: 100%; height: 100%; object-fit: contain; display: block; background: var(--soft); }
+.drawer-body { padding: 22px 28px 8px; display: flex; flex-direction: column; gap: 10px; }
+.drawer-body h2 { font-weight: 900; font-size: clamp(26px, 3vw, 34px); line-height: 1.2; letter-spacing: -0.05em; overflow-wrap: anywhere; }
+.facts { display: grid; grid-template-columns: 64px 1fr; gap: 8px 12px; margin: 8px 0 0; padding: 14px 0; border-top: 2px solid var(--line); border-bottom: 1px solid var(--hair); font-size: 14.5px; }
+.facts dt { font-weight: 800; color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.drawer-info { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.drawer-info li { font-size: 12.5px; padding: 3px 9px; background: var(--soft); }
+.drawer-long h3 { font-size: 14px; font-weight: 900; margin: 10px 0 4px; }
+.drawer-long p { margin: 0; font-size: 14px; line-height: 1.75; color: #333; white-space: pre-line; overflow-wrap: anywhere; }
+.drawer-long p.clamp { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.drawer-actions { position: sticky; bottom: 0; margin-top: auto; display: flex; gap: 8px; padding: 16px 28px 20px; background: var(--bg); border-top: 2px solid var(--line); }
+.drawer-actions .btn { flex: 1; min-height: 54px; font-size: 16px; }
+.drawer-actions .btn-ghost { min-height: 54px; }
+@media (max-width: 560px) { .drawer-body { padding: 18px 18px 8px; } .drawer-actions { padding: 12px 18px 16px; } .drawer-poster { height: 46vh; } }

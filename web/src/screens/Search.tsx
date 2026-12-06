@@ -4,8 +4,7 @@ import { parseQuery, toSchemaJson, wait } from "../ai";
 import { DATE_LABEL, applyConditions, fmtAgeCond, relaxOptions } from "../filters";
 import { ActivityCard, Curation, ErrorBox, Proto, StepLoader, type ErrorKind } from "../components";
 import { PREFS, PREF_LABEL, rankByPrefs, summarize } from "../prefs";
-
-const CATS = ["공연", "전시", "축제"];
+import Browse, { CATS, todayLine } from "./Browse";
 const EXAMPLES = ["이번 주말 서울 공연", "이번 주말 아이랑 갈 만한 곳", "아이랑 볼 90분 이하 공연", "주차 편한 실내 데이트"];
 const STEPS = ["문장 이해하기", "조건에 맞는 행사 찾기", "결과 정리하기"];
 const PAGE = 12;
@@ -26,7 +25,7 @@ function countRecognized(c: Conditions) {
   ].filter(Boolean).length;
 }
 
-export default function Search({ items, demo, onDraft }: { items: Activity[]; demo: DemoMode; onDraft: (a: Activity) => void }) {
+export default function Search({ items, demo, onDraft, onOpen }: { items: Activity[]; demo: DemoMode; onDraft: (a: Activity) => void; onOpen: (a: Activity) => void }) {
   const [q, setQ] = useState("");
   const [phase, setPhase] = useState<Phase>("idle");
   const [step, setStep] = useState(0);
@@ -130,7 +129,7 @@ export default function Search({ items, demo, onDraft }: { items: Activity[]; de
     <section>
       <div className="hero hero-home">
         <div className="hero-copy">
-        <p className="eyebrow">공연 · 축제 · 전시 동행</p>
+        <p className="eyebrow">{todayLine(items)}</p>
         <h1>
           주말을
           <br />
@@ -162,9 +161,9 @@ export default function Search({ items, demo, onDraft }: { items: Activity[]; de
             </button>
           ))}
         </div>
-        <p className="disclosure">질문은 외부 AI 모델로 보내지고, AI는 틀릴 수 있어요. 이름·연락처 같은 개인정보는 적지 마세요. (지금 프로토타입은 규칙으로 흉내 내서 어디에도 보내지 않아요)</p>
+        <p className="disclosure">질문은 외부 AI 모델로 보내지고, AI는 틀릴 수 있어요. 이름·연락처 같은 개인정보는 적지 마세요. <span className="dev-only">(지금 프로토타입은 규칙으로 흉내 내서 어디에도 보내지 않아요)</span></p>
         </div>
-        <Curation items={items} onPick={onDraft} />
+        <Curation items={items} onOpen={onOpen} />
       </div>
 
       <nav className="cats" aria-label="유형으로 바로 찾기">
@@ -177,20 +176,7 @@ export default function Search({ items, demo, onDraft }: { items: Activity[]; de
       </nav>
       <div id="results" />
 
-      {phase === "idle" && (
-        <div className="state hint">
-          <div className="state-ico">💬</div>
-          <div>
-            <h3>무엇을 하고 싶은지 한 줄로 적어 보세요</h3>
-            <p>
-              지금 볼 수 있는 활동 <b>{applyConditions(items, {}).length}건</b> (모은 자료 {items.length}건 중 끝나지 않은 것 · KOPIS · 한국관광공사 · 한국문화정보원). 조건을 직접 고르고 싶다면{" "}
-              <button className="link" onClick={manual}>
-                AI 없이 찾기
-              </button>
-            </p>
-          </div>
-        </div>
-      )}
+      {phase === "idle" && <Browse items={items} onOpen={onOpen} onDraft={onDraft} onMore={pickType} onManual={manual} />}
 
       {phase === "loading" && <StepLoader steps={STEPS} current={step} slow={slow} onCancel={manual} />}
 
@@ -227,7 +213,7 @@ export default function Search({ items, demo, onDraft }: { items: Activity[]; de
                 ✓ 인식 조건 {recCount}개 · 근거 행사 {results.length}건
               </span>
               {parsed.ignored.length > 0 && !edited && <span className="conf mid">⚠️ 미반영 {parsed.ignored.length}개</span>}
-              <button className="link" onClick={() => setShowJson((v) => !v)}>
+              <button className="link dev-only" onClick={() => setShowJson((v) => !v)}>
                 {showJson ? "스키마 JSON 닫기" : "AI 응답 JSON · 검증 보기"}
               </button>
             </div>
@@ -237,7 +223,7 @@ export default function Search({ items, demo, onDraft }: { items: Activity[]; de
             </p>
             <Ignored words={parsed.ignored} />
             {showJson && (
-              <div className="json-wrap">
+              <div className="json-wrap dev-only">
                 <p className="json-note">
                   💡 <b>4주차 구조화 출력(Pydantic) &amp; AI-UX 신뢰도 원칙</b>: 모델이 자체 출력한 <code>confidence({parsed.confidence})</code>는 실제 정답 확률이 아니므로, 화면 상단에는 <b>검증 가능한 사실(인식한 조건 {recCount}개 · 매칭 행사 {results.length}건)</b>로 표현합니다.
                 </p>
@@ -276,7 +262,7 @@ export default function Search({ items, demo, onDraft }: { items: Activity[]; de
               })}
               <div className="grid">
                 {results.slice(0, shown).map((a) => (
-                  <ActivityCard key={a.activity_id} a={a} onDraft={onDraft} prefs={cond.prefs} />
+                  <ActivityCard key={a.activity_id} a={a} onDraft={onDraft} onOpen={onOpen} prefs={cond.prefs} />
                 ))}
               </div>
               {shown < results.length && (

@@ -175,7 +175,9 @@ export default function Draft({ items, demo, activityId }: { items: Activity[]; 
               <div className="state-ico">🎉</div>
               <div>
                 <h3>모임을 만들었어요 (시연)</h3>
-                <p>프로토타입이라 실제로 저장하지는 않았어요. 실제 서비스에서는 여기서 POST /meetups 를 불러 모임을 만들고 내가 모임장으로 자동 참여해요.</p>
+                <p>
+                  프로토타입이라 실제로 저장하지는 않았어요.<span className="dev-only"> 실제 서비스에서는 여기서 POST /meetups 를 불러 모임을 만들고 내가 모임장으로 자동 참여해요.</span>
+                </p>
                 <button className="btn-ghost" onClick={() => setPhase("edit")}>
                   다시 고치기
                 </button>

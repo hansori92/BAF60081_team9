@@ -4,6 +4,7 @@ import { loadActivities, type LoadResult } from "./data";
 import Search from "./screens/Search";
 import Ask from "./screens/Ask";
 import Draft from "./screens/Draft";
+import { DetailPanel } from "./components";
 
 const TABS: [string, string][] = [
   ["search", "행사 찾기"],
@@ -42,6 +43,10 @@ export default function App() {
   const [data, setData] = useState<LoadResult | null>(null);
   const [demo, setDemo] = useState<DemoMode>("normal");
   const [panelOpen, setPanelOpen] = useState(false);
+  const [detail, setDetail] = useState<Activity | null>(null);
+  // 발표자 보기: JSON·Trace·유사도 같은 발표용 설명은 이걸 켤 때만 보인다 (다음에 열어도 유지)
+  const [presenter, setPresenter] = useState(() => localStorage.getItem("presenter") === "1");
+  useEffect(() => localStorage.setItem("presenter", presenter ? "1" : "0"), [presenter]);
 
   useEffect(() => {
     const onHash = () => {
@@ -58,10 +63,14 @@ export default function App() {
   };
   useEffect(reload, []);
 
-  const toDraft = (a: Activity) => (location.hash = `#draft-${a.activity_id}`);
+  const toDraft = (a: Activity) => {
+    setDetail(null);
+    location.hash = `#draft-${a.activity_id}`;
+  };
+  const open = (a: Activity) => setDetail(a);
 
   return (
-    <>
+    <div className={presenter ? "app presenter" : "app"}>
       <div className="util">
         <nav className="util-in quick-links" aria-label="프로젝트 바로가기">
           {EXT_LINKS.map(([href, label, title]) => (
@@ -75,7 +84,7 @@ export default function App() {
         <div className="top-in">
           <a className="brand" href="#search">
             <b>같이 갈래?</b>
-            <small>AI 프로토타입</small>
+            <small className="dev-only">AI 프로토타입</small>
           </a>
           <nav className="tabs" aria-label="AI 주요 기능 화면">
             {TABS.map(([k, label]) => (
@@ -102,11 +111,11 @@ export default function App() {
             <p>공공 데이터 불러오는 중… 서버가 잠들어 있으면 최대 15초 걸려요.</p>
           </div>
         ) : route.tab === "ask" ? (
-          <Ask items={data.items} demo={demo} onDraft={toDraft} />
+          <Ask items={data.items} demo={demo} onDraft={toDraft} onOpen={open} />
         ) : route.tab === "draft" ? (
           <Draft key={route.id ?? "pick"} items={data.items} demo={demo} activityId={route.id} />
         ) : (
-          <Search items={data.items} demo={demo} onDraft={toDraft} />
+          <Search items={data.items} demo={demo} onDraft={toDraft} onOpen={open} />
         )}
       </main>
 
@@ -133,6 +142,9 @@ export default function App() {
         {panelOpen && (
           <div className="demo-body">
             <p className="small muted">발표용: 다음 AI 요청에 이 상태를 강제로 보여 줘요.</p>
+            <label className="presenter-toggle">
+              <input type="checkbox" checked={presenter} onChange={(e) => setPresenter(e.target.checked)} /> 발표자 보기 (JSON·Trace·유사도 표시)
+            </label>
             {DEMO_OPTS.map(([k, label]) => (
               <label key={k}>
                 <input type="radio" name="demo" checked={demo === k} onChange={() => setDemo(k)} /> {label}
@@ -141,6 +153,7 @@ export default function App() {
           </div>
         )}
       </div>
-    </>
+      {detail && <DetailPanel a={detail} onClose={() => setDetail(null)} onDraft={toDraft} />}
+    </div>
   );
 }

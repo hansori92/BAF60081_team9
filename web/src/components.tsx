@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Activity, Pref } from "./types";
 import { SOURCE_LABEL, applyConditions, fmtAge, fmtCost, fmtPeriod, fmtRuntime } from "./filters";
-import { PREF_LABEL, evidenceFor } from "./prefs";
+import { PREF_LABEL, detailOf, evidenceFor } from "./prefs";
 
 type Shape = React.CSSProperties;
 
@@ -65,10 +65,10 @@ function pickCuration(items: Activity[]) {
   return out.slice(0, 3);
 }
 
-function CurationTile({ a, onPick }: { a: Activity; onPick: (a: Activity) => void }) {
+function CurationTile({ a, onOpen }: { a: Activity; onOpen: (a: Activity) => void }) {
   const [imgOk, setImgOk] = useState(true);
   return (
-    <button className="cur-tile" onClick={() => onPick(a)} aria-label={`${a.title}로 모임 초안 만들기`}>
+    <button className="cur-tile" onClick={() => onOpen(a)} aria-label={`${a.title} 자세히 보기`}>
       {imgOk && a.image_url ? <img src={a.image_url} alt="" onError={() => setImgOk(false)} /> : <Postcard seed={a.activity_id} />}
       <span className="cur-label">
         <small>
@@ -81,13 +81,13 @@ function CurationTile({ a, onPick }: { a: Activity; onPick: (a: Activity) => voi
   );
 }
 
-export function Curation({ items, onPick }: { items: Activity[]; onPick: (a: Activity) => void }) {
+export function Curation({ items, onOpen }: { items: Activity[]; onOpen: (a: Activity) => void }) {
   const picks = useMemo(() => pickCuration(items), [items]);
   return (
     <figure className="curation">
       <div className="cur-grid">
         {picks.length > 0
-          ? picks.map((a) => <CurationTile key={a.activity_id} a={a} onPick={onPick} />)
+          ? picks.map((a) => <CurationTile key={a.activity_id} a={a} onOpen={onOpen} />)
           : [0, 1, 2].map((i) => (
               <div key={i} className="cur-tile" aria-hidden="true">
                 <Postcard seed={i} />
@@ -96,29 +96,46 @@ export function Curation({ items, onPick }: { items: Activity[]; onPick: (a: Act
       </div>
       <figcaption>
         이번 주의 큐레이션
-        <span>공공 데이터 속 이번 주 행사 · 포스터를 누르면 모임 초안으로 가요</span>
+        <span>공공 데이터 속 이번 주 행사 · 포스터를 누르면 자세히 볼 수 있어요</span>
       </figcaption>
     </figure>
   );
 }
 
-export function ActivityCard({ a, onDraft, refNo, prefs }: { a: Activity; onDraft?: (a: Activity) => void; refNo?: number; prefs?: Pref[] }) {
+export function ActivityCard({ a, onDraft, onOpen, refNo, prefs }: { a: Activity; onDraft?: (a: Activity) => void; onOpen?: (a: Activity) => void; refNo?: number; prefs?: Pref[] }) {
   const [imgOk, setImgOk] = useState(Boolean(a.image_url));
   const age = fmtAge(a);
   const runtime = fmtRuntime(a);
+  const thumbInner = (
+    <>
+      {imgOk && a.image_url ? <img src={a.image_url} alt="" loading="lazy" onError={() => setImgOk(false)} /> : <Postcard seed={a.activity_id} />}
+      {refNo && <span className="ref-no">[{refNo}]</span>}
+    </>
+  );
   return (
     <article className="card">
-      <div className="thumb">
-        {imgOk && a.image_url ? <img src={a.image_url} alt="" loading="lazy" onError={() => setImgOk(false)} /> : <Postcard seed={a.activity_id} />}
-        {refNo && <span className="ref-no">[{refNo}]</span>}
-      </div>
+      {onOpen ? (
+        <button className="thumb thumb-btn" onClick={() => onOpen(a)} aria-label={`${a.title} 자세히 보기`}>
+          {thumbInner}
+        </button>
+      ) : (
+        <div className="thumb">{thumbInner}</div>
+      )}
       <div className="card-body">
         <p className="kicker">
           {a.activity_type}
           {a.region ? ` · ${a.region}` : ""}
         </p>
         <div className="band thin" />
-        <h3>{a.title}</h3>
+        <h3>
+          {onOpen ? (
+            <button className="title-btn" onClick={() => onOpen(a)}>
+              {a.title}
+            </button>
+          ) : (
+            a.title
+          )}
+        </h3>
         {(age || runtime) && (
           <div className="card-tags">
             {age && <span className="tag">{age}</span>}
@@ -244,24 +261,134 @@ export function StepLoader({ steps, current, slow, onCancel }: { steps: string[]
   );
 }
 
+// 행사 자세히 보기: 오른쪽에서 열리는 패널. 포스터·기간·장소·가격·소개와 "같이 갈 사람 모으기"
+export function DetailPanel({ a, onClose, onDraft }: { a: Activity; onClose: () => void; onDraft: (a: Activity) => void }) {
+  const [imgOk, setImgOk] = useState(Boolean(a.image_url));
+  const [more, setMore] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    setImgOk(Boolean(a.image_url));
+    setMore(false);
+    const prev = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+      prev?.focus();
+    };
+  }, [a.activity_id]);
+
+  // description은 "사실 · 사실 · 출처: …" 모양이다
+  const facts = (a.description ?? "").split(" · ").map((f) => f.trim()).filter(Boolean);
+  const credit = facts.filter((f) => f.startsWith("출처"));
+  const info = facts.filter((f) => !f.startsWith("출처"));
+  const long = detailOf(a);
+  const age = fmtAge(a);
+  const runtime = fmtRuntime(a);
+  const mapUrl = `https://map.naver.com/p/search/${encodeURIComponent(a.place ?? a.title)}`;
+
+  return (
+    <div className="drawer-bg" onClick={onClose}>
+      <aside className="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" onClick={(e) => e.stopPropagation()}>
+        <button ref={closeRef} className="drawer-close" onClick={onClose} aria-label="닫기">
+          ✕
+        </button>
+        <div className="drawer-poster">
+          {imgOk && a.image_url ? <img src={a.image_url} alt={`${a.title} 포스터`} onError={() => setImgOk(false)} /> : <Postcard seed={a.activity_id} />}
+        </div>
+        <div className="drawer-body">
+          <p className="kicker">
+            {a.activity_type}
+            {a.region ? ` · ${a.region}` : ""}
+          </p>
+          <h2 id="drawer-title">{a.title}</h2>
+          <dl className="facts">
+            <dt>기간</dt>
+            <dd>{fmtPeriod(a)}</dd>
+            <dt>장소</dt>
+            <dd>{a.place ?? "장소 정보 없음"}</dd>
+            <dt>가격</dt>
+            <dd>{fmtCost(a)}</dd>
+            {age && (
+              <>
+                <dt>관람</dt>
+                <dd>{age}</dd>
+              </>
+            )}
+            {runtime && (
+              <>
+                <dt>시간</dt>
+                <dd>{runtime}</dd>
+              </>
+            )}
+          </dl>
+          {info.length > 0 && (
+            <ul className="drawer-info">
+              {info.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+          )}
+          {long && (
+            <div className="drawer-long">
+              <h3>소개</h3>
+              <p className={more ? "" : "clamp"}>{long}</p>
+              {long.length > 200 && (
+                <button className="link" onClick={() => setMore((v) => !v)}>
+                  {more ? "접기" : "더 보기"}
+                </button>
+              )}
+            </div>
+          )}
+          <p className="src">{credit.length ? credit.join(" · ") : `출처 ${SOURCE_LABEL[a.source] ?? a.source}`}</p>
+        </div>
+        <div className="drawer-actions">
+          <button className="btn" onClick={() => onDraft(a)}>
+            같이 갈 사람 모으기
+          </button>
+          {a.source_url && (
+            <a className="btn-ghost" href={a.source_url} target="_blank" rel="noreferrer">
+              원문 ↗
+            </a>
+          )}
+          {a.place && (
+            <a className="btn-ghost" href={mapUrl} target="_blank" rel="noreferrer">
+              지도 ↗
+            </a>
+          )}
+        </div>
+      </aside>
+    </div>
+  );
+}
+
 export type ErrorKind = "rate_limit" | "server_down";
 
 export function ErrorBox({ kind, onRetry, onFallback, fallbackLabel }: { kind: ErrorKind; onRetry: () => void; onFallback: () => void; fallbackLabel: string }) {
   const msg =
     kind === "rate_limit"
       ? {
-          title: "지금 AI 요청 한도에 도달했어요 (HTTP 429 · Rate Limit)",
+          title: "지금 AI 요청이 너무 많아요",
+          tech: "HTTP 429 · Rate Limit",
           body: "무료 등급 분당 요청 상한에 걸렸어요. 약 30~60초 뒤 다시 시도하거나, AI 없이 조건을 직접 골라 바로 찾을 수 있어요. 입력하신 질문은 지워지지 않고 그대로 남아 있어요.",
         }
       : {
-          title: "AI 서버에 연결하지 못했어요 (Connection / Cold Start)",
+          title: "AI 서버에 연결하지 못했어요",
+          tech: "Connection / Cold Start",
           body: "무료 클라우드 서버(Render)가 잠들어 있으면 깨어나는 데 최대 1분쯤 걸려요. 기다리는 동안 AI 없이 조건 필터로 바로 찾아볼 수 있어요.",
         };
   return (
     <div className="state error" role="alert">
       <div className="state-ico">{kind === "rate_limit" ? "⏳" : "🔌"}</div>
       <div>
-        <h3>{msg.title}</h3>
+        <h3>
+          {msg.title} <span className="dev-only tech">({msg.tech})</span>
+        </h3>
         <p>{msg.body}</p>
         <div className="row">
           <button className="btn" onClick={onRetry}>
@@ -277,5 +404,5 @@ export function ErrorBox({ kind, onRetry, onFallback, fallbackLabel }: { kind: E
 }
 
 export function Proto({ children }: { children: React.ReactNode }) {
-  return <p className="proto-note">🧪 {children}</p>;
+  return <p className="proto-note dev-only">🧪 {children}</p>;
 }
