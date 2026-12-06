@@ -21,6 +21,9 @@ def _inputs(texts, kind, titles):
 
 
 class GeminiEmbedder:
+    def __init__(self, progress=None):
+        self.progress = progress
+
     def embed_texts(self, texts, kind, titles=None):
         settings = get_settings()
         inputs = _inputs(texts, kind, titles)
@@ -41,6 +44,8 @@ class GeminiEmbedder:
                         break
                     except errors.APIError as exc:
                         if exc.code == 429 and attempt < 3:
+                            if self.progress:
+                                self.progress("임베딩 요청 제한: 20초 뒤 재시도해요.")
                             sleep(20)
                             continue
                         code = "rate_limit" if exc.code == 429 else "upstream"

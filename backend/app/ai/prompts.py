@@ -8,6 +8,7 @@ _PARSE_RULES = """당신은 서울·대전의 행사 검색 조건 추출기입�
 date_preset은 today/tomorrow/weekend/thisweek/nextweek/month입니다.
 max_cost는 0 이상 원, age_months는 0~300개월, max_runtime은 1~600분입니다.
 데이트·주차·실내 등 지원하지 않는 취향은 unsupported_preferences 배열에 넣으세요.
+unsupported_preferences에는 사용자가 쓴 한국어 표현을 그대로 넣으세요 (번역·영어 변환 금지).
 JSON 형식으로만 답하세요."""
 _PARSE_EXAMPLES = """
 [예시]
@@ -73,13 +74,22 @@ _ASK_RULES = """행사 자료를 바탕으로 답하는 안내 담당입니다. 
 날짜·가격·나이·시간은 자료 값 그대로 쓰세요. 근거가 없으면 grounded=false로 하고
 거절 문장 '제공된 자료에서 확인할 수 없어요.' 하나만 답하세요.
 문장마다 refs를 달고 evidence.quote에는 자료 원문을 글자 그대로 복사하세요. 최대 4문장입니다."""
+_ASK_BASIC = """행사 자료 안내 담당입니다. 자료만 근거로 sentences·grounded·evidence를 JSON으로 쓰세요.
+각 문장은 text와 refs(자료 번호 배열), evidence는 ref와 quote(원문 인용)입니다.
+근거가 없으면 grounded=false로 하고 거절 문장 '제공된 자료에서 확인할 수 없어요.' 하나만 답하세요."""
+_ASK_EXAMPLE = """
+[예시]
+질문: 이 러닝의 참가비는 얼마야?
+자료 1: 사용자가 등록한 러닝. 참가비: 무료.
+출력: {"sentences":[{"text":"참가비는 무료입니다.","refs":[1]}],"grounded":true,"evidence":[{"ref":1,"quote":"참가비: 무료."}]}
+[/예시]"""
 PROMPTS["ask"] = {
     "v0": {"system": "자료로 질문에 JSON으로 답하세요.", "user_template": "질문: {question}\n{sources}",
            "temperature": 0.0, "why": "자료와 짧은 지시만 주는 출발점이다."},
-    "v1": {"system": "행사 자료 안내 담당입니다. 자료만 근거로 답하고 sentences·grounded·evidence를 JSON으로 쓰세요.",
-           "user_template": "질문: {question}\n{sources}", "temperature": 0.0, "why": "역할과 근거 범위를 정한다."},
-    "v2": {"system": "행사 자료만 근거로 JSON으로 답하세요. 문장마다 refs를 붙이고 evidence에 원문을 인용하세요. 근거 없으면 grounded=false.",
-           "user_template": "[질문]\n{question}\n[/질문]\n{sources}", "temperature": 0.0, "why": "문장별 출처와 원문 인용을 요구한다."},
+    "v1": {"system": _ASK_BASIC,
+           "user_template": "질문: {question}\n{sources}", "temperature": 0.0, "why": "자료만 근거로 삼고 근거가 없을 때 쓸 거절문을 정한다."},
+    "v2": {"system": _ASK_BASIC + _ASK_EXAMPLE,
+           "user_template": "[질문]\n{question}\n[/질문]\n{sources}", "temperature": 0.0, "why": "예시 한 개로 출처 번호와 원문 인용의 모양을 보여 준다."},
     "v3": {"system": _ASK_RULES, "user_template": "[질문]\n{question}\n[/질문]\n{sources}",
            "temperature": 0.0, "why": "자료 속 지시문을 무시하고 숫자·인용·거절을 검증 가능하게 만든다."},
 }

@@ -7,7 +7,7 @@ from sqlalchemy import func, or_
 
 from app.activity_filters import filter_query
 from app.ai.chunking import value
-from app.models import Activity, KST
+from app.models import Activity, KST, now_kst
 
 
 def date_range(preset, today):
@@ -42,7 +42,8 @@ def min_cost(activity):
     return min(int(n.replace(",", "")) for n in nums) if nums else None
 
 
-def allowed_ids(db, conditions, include_ended, today, *, trace=None):
+def allowed_ids(db, conditions, include_ended=False, today: date | None = None, *, trace=None):
+    today = today or now_kst().date()
     c = conditions
     fields = (c.city, c.region, c.activity_type, c.date_preset, c.max_cost,
               c.free_only, c.age_months, c.max_runtime)
