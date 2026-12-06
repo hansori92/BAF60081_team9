@@ -35,7 +35,7 @@ Render → 서비스 → Environment. 비밀값은 `backend/.env`에서 복사.
 | RAG_TOP_K | 3 |
 | RAG_MIN_SIM | 0.65 (거절 기준 실험 결과) |
 | **PROMPT_VERSION** | **v4** (12/07 v5 측정 결과가 더 좋으면 v5로 바꿈) |
-저장하면 Render가 다시 배포한다. 확인: `https://baf60081-team9.onrender.com/ai/status` → 모델·예비 모델·조각 수(0) 표시.
+저장하면 Render가 다시 배포한다. 확인: `https://baf60081-team9-1.onrender.com/ai/status` → 모델·예비 모델·조각 수(0) 표시.
 
 ## 4. 자료 보강과 색인 (GitHub → Actions → ai-maintenance → Run workflow)
 | 날짜 | 작업(task) | limit × rounds | 한도 사용 |
