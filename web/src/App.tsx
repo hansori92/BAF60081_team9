@@ -4,10 +4,12 @@ import { loadActivities, type LoadResult } from "./data";
 import Search from "./screens/Search";
 import Ask from "./screens/Ask";
 import Draft from "./screens/Draft";
+import { DetailPanel } from "./components";
+import { MeetupContext, loadMeetups, type MeetupIndex } from "./meetups";
 
 const TABS: [string, string][] = [
-  ["search", "AI 검색"],
-  ["ask", "AI 동행 플래너"],
+  ["search", "행사 찾기"],
+  ["ask", "동행 플래너"],
   ["draft", "모임 초안"],
 ];
 
@@ -42,6 +44,14 @@ export default function App() {
   const [data, setData] = useState<LoadResult | null>(null);
   const [demo, setDemo] = useState<DemoMode>("normal");
   const [panelOpen, setPanelOpen] = useState(false);
+  const [detail, setDetail] = useState<Activity | null>(null);
+  const [meetups, setMeetups] = useState<MeetupIndex>(new Map());
+  useEffect(() => {
+    loadMeetups().then(setMeetups);
+  }, []);
+  // 발표자 보기: JSON·Trace·유사도 같은 발표용 설명은 이걸 켤 때만 보인다 (다음에 열어도 유지)
+  const [presenter, setPresenter] = useState(() => localStorage.getItem("presenter") === "1");
+  useEffect(() => localStorage.setItem("presenter", presenter ? "1" : "0"), [presenter]);
 
   useEffect(() => {
     const onHash = () => {
@@ -58,30 +68,34 @@ export default function App() {
   };
   useEffect(reload, []);
 
-  const toDraft = (a: Activity) => (location.hash = `#draft-${a.activity_id}`);
+  const toDraft = (a: Activity) => {
+    setDetail(null);
+    location.hash = `#draft-${a.activity_id}`;
+  };
+  const open = (a: Activity) => setDetail(a);
 
   return (
-    <>
+    <MeetupContext.Provider value={meetups}>
+    <div className={presenter ? "app presenter" : "app"}>
+      <div className="util">
+        <nav className="util-in quick-links" aria-label="프로젝트 바로가기">
+          {EXT_LINKS.map(([href, label, title]) => (
+            <a key={href} href={href} target="_blank" rel="noreferrer" title={title} className="ext-pill">
+              {label} ↗
+            </a>
+          ))}
+        </nav>
+      </div>
       <header className="top">
         <div className="top-in">
-          <div className="brand-wrap">
-            <a className="brand" href="#search">
-              <b>같이 갈래?</b>
-              <span className="en">let&apos;s go together.</span>
-              <small>AI 프로토타입</small>
-            </a>
-          </div>
+          <a className="brand" href="#search">
+            <b>같이 갈래?</b>
+            <small className="dev-only">AI 프로토타입</small>
+          </a>
           <nav className="tabs" aria-label="AI 주요 기능 화면">
             {TABS.map(([k, label]) => (
               <a key={k} href={`#${k}`} className={route.tab === k ? "on" : ""}>
                 {label}
-              </a>
-            ))}
-          </nav>
-          <nav className="quick-links" aria-label="프로젝트 바로가기">
-            {EXT_LINKS.map(([href, label, title]) => (
-              <a key={href} href={href} target="_blank" rel="noreferrer" title={title} className="ext-pill">
-                {label} ↗
               </a>
             ))}
           </nav>
@@ -97,17 +111,17 @@ export default function App() {
             </button>
           </div>
         )}
-        {!data ? (
+        {route.tab === "search" ? (
+          <Search items={data?.items ?? []} loading={!data} demo={demo} onDraft={toDraft} onOpen={open} />
+        ) : !data ? (
           <div className="boot" role="status">
             <div className="spinner" />
             <p>공공 데이터 불러오는 중… 서버가 잠들어 있으면 최대 15초 걸려요.</p>
           </div>
         ) : route.tab === "ask" ? (
-          <Ask items={data.items} demo={demo} onDraft={toDraft} />
-        ) : route.tab === "draft" ? (
-          <Draft key={route.id ?? "pick"} items={data.items} demo={demo} activityId={route.id} />
+          <Ask items={data.items} demo={demo} onDraft={toDraft} onOpen={open} />
         ) : (
-          <Search items={data.items} demo={demo} onDraft={toDraft} />
+          <Draft key={route.id ?? "pick"} items={data.items} demo={demo} activityId={route.id} onOpen={open} />
         )}
       </main>
 
@@ -134,6 +148,9 @@ export default function App() {
         {panelOpen && (
           <div className="demo-body">
             <p className="small muted">발표용: 다음 AI 요청에 이 상태를 강제로 보여 줘요.</p>
+            <label className="presenter-toggle">
+              <input type="checkbox" checked={presenter} onChange={(e) => setPresenter(e.target.checked)} /> 발표자 보기 (JSON·Trace·유사도 표시)
+            </label>
             {DEMO_OPTS.map(([k, label]) => (
               <label key={k}>
                 <input type="radio" name="demo" checked={demo === k} onChange={() => setDemo(k)} /> {label}
@@ -142,6 +159,8 @@ export default function App() {
           </div>
         )}
       </div>
-    </>
+      {detail && <DetailPanel a={detail} onClose={() => setDetail(null)} onDraft={toDraft} />}
+    </div>
+    </MeetupContext.Provider>
   );
 }

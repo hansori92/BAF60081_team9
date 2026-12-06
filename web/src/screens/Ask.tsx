@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import type { Activity, DemoMode } from "../types";
 import { answerWithRag, wait, type RagAnswer } from "../ai";
-import { ActivityCard, ErrorBox, Proto, StepLoader, type ErrorKind } from "../components";
+import { ErrorBox, SourceRow, Proto, StepLoader, type ErrorKind } from "../components";
 
 const EXAMPLES = ["이번 주말 종로구 공연 추천해줘", "서울에서 볼 만한 전시 있어?", "대전 공연 알려줘", "주식 투자는 어떻게 시작해?"];
 const STEPS = ["질문 이해하기", "행사 자료에서 근거 찾기", "근거로만 답변 쓰기", "답변과 출처 대조하기"];
@@ -9,7 +9,7 @@ const DOWN_REASONS = ["질문 조건과 다른 행사", "날짜·가격 정보 �
 
 type Turn = { q: string; a: RagAnswer; vote?: "up" | "down"; reason?: string; traceOpen?: boolean; copied?: boolean };
 
-export default function Ask({ items, demo, onDraft }: { items: Activity[]; demo: DemoMode; onDraft: (a: Activity) => void }) {
+export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[]; demo: DemoMode; onDraft: (a: Activity) => void; onOpen: (a: Activity) => void }) {
   const [q, setQ] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [loading, setLoading] = useState(false);
@@ -80,7 +80,7 @@ export default function Ask({ items, demo, onDraft }: { items: Activity[]; demo:
             <div className="state-ico">🧭</div>
             <div>
               <h3>이렇게 물어보세요 (클릭하면 바로 질문해요)</h3>
-              <p className="small muted">행사 추천 질문과 함께, 근거가 없는 질문("주식 투자는 어떻게 시작해?")에서 환각을 어떻게 차단하는지도 확인해 보세요.</p>
+              <p className="small muted">이번 주 행사 자료에서 근거를 찾아 답해요. <span className="dev-only">근거가 없는 질문("주식 투자는 어떻게 시작해?")에서 환각을 어떻게 차단하는지도 확인해 보세요.</span></p>
               <div className="row">
                 {EXAMPLES.map((ex) => (
                   <button key={ex} className="chip-ex" onClick={() => ask(ex)}>
@@ -98,17 +98,17 @@ export default function Ask({ items, demo, onDraft }: { items: Activity[]; demo:
             <div className={`bubble ai ${t.a.noEvidence ? "noev" : ""}`}>
               <div className="bubble-head">
                 {t.a.noEvidence ? (
-                  <span className="badge warn">⚠️ 근거 없음 · 답변 보류 (No-Evidence Abstain)</span>
+                  <span className="badge warn">⚠️ 근거 없음 · 답변 보류<span className="dev-only"> (No-Evidence Abstain)</span></span>
                 ) : (
                   <span className="badge ok">✓ 답변의 행사·날짜·가격이 모두 출처 카드에 있어요</span>
                 )}
-                <button className="trace-btn" onClick={() => updateTurn(ti, { traceOpen: !t.traceOpen })}>
+                <button className="trace-btn dev-only" onClick={() => updateTurn(ti, { traceOpen: !t.traceOpen })}>
                   {t.traceOpen ? "실행 단계(Trace) 접기 ▴" : "🔍 실행 단계(Trace) 보기 ▾"}
                 </button>
               </div>
 
               {t.traceOpen && (
-                <ol className="trace-box">
+                <ol className="trace-box dev-only">
                   <li>
                     <b>① 질문 조건 추출</b>: {Object.keys(t.a.parsed.conditions).length > 0 ? JSON.stringify(t.a.parsed.conditions) : "명시된 지역·유형 조건 없음"}
                   </li>
@@ -178,12 +178,13 @@ export default function Ask({ items, demo, onDraft }: { items: Activity[]; demo:
             </div>
             {t.a.sources.length > 0 && (
               <div className="sources">
-                <p className="small muted">검색된 근거 {t.a.sources.length}건 · 숫자는 질문과의 유사도(시연값) · 위 답변의 [1][2]를 누르면 해당 카드가 강조돼요</p>
-                <div className="grid">
+                <p className="small muted">
+                  근거 {t.a.sources.length}건 · 답변의 [1][2]를 누르면 해당 줄이 강조돼요<span className="dev-only"> · 숫자는 질문과의 유사도(시연값)</span>
+                </p>
+                <div className="src-list">
                   {t.a.sources.map(({ item, score }, i) => (
                     <div key={item.activity_id} id={`t${ti}-ref-${i + 1}`} className={`src-wrap ${hl === `t${ti}-ref-${i + 1}` ? "hl" : ""}`}>
-                      <span className="score">유사도 {score.toFixed(2)}</span>
-                      <ActivityCard a={item} refNo={i + 1} onDraft={onDraft} prefs={t.a.parsed.conditions.prefs} />
+                      <SourceRow a={item} refNo={i + 1} score={score} onOpen={onOpen} onDraft={onDraft} prefs={t.a.parsed.conditions.prefs} />
                     </div>
                   ))}
                 </div>
@@ -214,7 +215,7 @@ export default function Ask({ items, demo, onDraft }: { items: Activity[]; demo:
         </button>
       </form>
       <p className="disclosure">
-        🔒 <b>AI 고지 · 환각 방지</b>: AI 동행 플래너는 수집된 공공 데이터 근거로만 답하며, 실명·연락처 등 개인정보는 입력하지 마세요.
+        🔒 <b>AI 고지</b>: 동행 플래너는 수집된 공공 데이터 근거로만 답하며, 실명·연락처 등 개인정보는 입력하지 마세요.
       </p>
 
       <Proto>프로토타입: 실제 서비스는 행사 설명을 임베딩해 Supabase pgvector에서 찾고, LLM이 찾은 자료만으로 답해요. 지금은 키워드 점수로 흉내 냈어요.</Proto>
