@@ -26,7 +26,7 @@ Render → 백엔드 서비스 → **Environment** → Add Environment Variable
 
 ## 2. Swagger에서 수집하기
 
-1. Render 주소 뒤에 `/docs`를 붙여 연다. 지금 `frontend/config.js` 기준으로는 `https://baf60081-team9.onrender.com/docs` (서버가 잠들어 있으면 첫 화면까지 30초~1분)
+1. Render 주소 뒤에 `/docs`를 붙여 연다. 지금 `frontend/config.js` 기준으로는 `https://baf60081-team9-1.onrender.com/docs` (서버가 잠들어 있으면 첫 화면까지 30초~1분)
 2. **collect → POST /collect → Try it out**
 3. `x-collect-token`에 `COLLECT_TOKEN` 값 입력
 4. 처음에는 `dry_run`을 **true**로 두고 Execute → 저장하지 않고 무엇을 받는지만 본다

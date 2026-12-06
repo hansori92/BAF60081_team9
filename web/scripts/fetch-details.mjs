@@ -5,7 +5,7 @@
 // 실행: cd web && npm run data:details   (Render 서버가 잠들어 있으면 처음 1분쯤 걸린다)
 import { readFileSync, writeFileSync } from "node:fs";
 
-const API = process.env.API_BASE_URL ?? "https://baf60081-team9.onrender.com";
+const API = process.env.API_BASE_URL ?? "https://baf60081-team9-1.onrender.com";
 const CONCURRENCY = 4;
 
 async function getJson(url, tries = 3) {

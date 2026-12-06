@@ -18,6 +18,6 @@ jobs:
     steps:
       - name: GET /health
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 90 https://baf60081-team9.onrender.com/health)
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 90 https://baf60081-team9-1.onrender.com/health)
           echo "health -> HTTP $code"
           test "$code" = "200"

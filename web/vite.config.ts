@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => ({
     proxy: {
       "/api": {
         // 기본은 배포 서버. 로컬 백엔드로 볼 때: VITE_API_PROXY=http://127.0.0.1:8000 npm run dev
-        target: process.env.VITE_API_PROXY || "https://baf60081-team9.onrender.com",
+        target: process.env.VITE_API_PROXY || "https://baf60081-team9-1.onrender.com",
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ""),
       },
