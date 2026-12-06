@@ -103,7 +103,9 @@ function inCity(a: Activity, city: City) {
 }
 
 export function applyConditions(items: Activity[], c: Conditions, now = new Date()): Activity[] {
-  const range = c.date ? dateRange(c.date, now) : null;
+  const range: [Date, Date] | null = c.dateFrom || c.dateTo
+    ? [c.dateFrom ? new Date(`${c.dateFrom}T00:00:00`) : new Date(-8640000000000000), c.dateTo ? new Date(`${c.dateTo}T23:59:59.999`) : new Date(8640000000000000)]
+    : c.date ? dateRange(c.date, now) : null;
   return items.filter((a) => {
     if (isOver(a, now)) return false;
     if (c.city && !inCity(a, c.city)) return false;
@@ -136,7 +138,7 @@ export function relaxOptions(items: Activity[], c: Conditions): Relax[] {
   if (c.ageMonths !== undefined) tries.push({ label: "관람연령 조건 빼기", next: { ...c, ageMonths: undefined } });
   if (c.maxRuntime !== undefined) tries.push({ label: "러닝타임 조건 빼기", next: { ...c, maxRuntime: undefined } });
   if (c.date && c.date !== "month") tries.push({ label: `${DATE_LABEL[c.date]} → 이번 달`, next: { ...c, date: "month" } });
-  if (c.date) tries.push({ label: "날짜 조건 빼기", next: { ...c, date: undefined } });
+  if (c.date || c.dateFrom || c.dateTo) tries.push({ label: "날짜 조건 빼기", next: { ...c, date: undefined, dateFrom: undefined, dateTo: undefined } });
   if (c.region) tries.push({ label: `${c.region} → ${c.city ?? cityOf(c.region) ?? "전체"} 전체`, next: { ...c, region: undefined } });
   if (c.type) tries.push({ label: `${c.type} 말고 다른 유형도`, next: { ...c, type: undefined } });
   if (c.city && !c.region) {

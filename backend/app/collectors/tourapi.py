@@ -253,3 +253,13 @@ async def _get(client: httpx.AsyncClient, params: dict, url: str = BASE_URL) -> 
             raise CollectError(f"TourAPI 요청 실패 (HTTP {res.status_code}) {body.strip()[:80]} {hint}".strip())
         return body
     raise CollectError(problem)
+
+
+async def fetch_detail(client, key, external_id):
+    """외부 ID로 상세 한 건만 읽는다."""
+    from app.collectors.common import detail_fields
+    params = {"serviceKey": normalize_key(key), "MobileOS": "ETC", "MobileApp": "gachigalae", "_type": "json", "contentId": external_id.split(":", 1)[1]}
+    items, _ = parse_page(await _get(client, params, url=DETAIL_URL))
+    if not items:
+        raise CollectError("상세 자료가 없어요.")
+    return detail_fields(items[0].get("overview"), "overview")

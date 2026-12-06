@@ -2,10 +2,10 @@ import json
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import case, func, or_
+from sqlalchemy import case, func
 from sqlalchemy.orm import Session
 
-from app.collectors.common import AREAS, DAEJEON_LAT_MAX, SEOUL_LAT_MIN
+from app.activity_filters import filter_query
 from app.database import get_db
 from app.models import Activity, Like, Meetup, Participant, User, now_kst
 from app.schemas import (
@@ -57,28 +57,9 @@ def list_activities(
     offset: int = Query(0, ge=0, description="앞에서 몇 건 건너뛸지"),
     db: Session = Depends(get_db),
 ):
-    q = db.query(Activity)
-    if region:
-        q = q.filter(Activity.region == region)
-    if city:
-        if city not in AREAS:
-            raise HTTPException(status_code=422, detail=f"city는 {', '.join(AREAS)} 중 하나여야 해요.")
-        q = q.filter(Activity.region.in_(AREAS[city]["gu"]))
-        # 서울 북위 37.4~37.7, 대전 36.2~36.5. 좌표가 없는 행은 구 이름만 믿고 남긴다
-        lat_ok = Activity.lat >= SEOUL_LAT_MIN if city == "서울" else Activity.lat <= DAEJEON_LAT_MAX
-        q = q.filter(or_(Activity.lat.is_(None), lat_ok))
-    if activity_type:
-        q = q.filter(Activity.activity_type == activity_type)
-    # 기간이 있는 공연·축제는 기간이 조회 범위와 하루라도 겹치면 보여준다
+    q = filter_query(db.query(Activity), region=region, city=city, activity_type=activity_type,
+                     date_from=date_from, date_to=date_to, age_months=age_months, max_runtime=max_runtime)
     last_day = func.coalesce(Activity.ends_at, Activity.starts_at)
-    if date_from:
-        q = q.filter(last_day >= date_from)
-    if date_to:
-        q = q.filter(Activity.starts_at <= date_to)
-    if age_months is not None:
-        q = q.filter(Activity.min_age_months.isnot(None), Activity.min_age_months <= age_months)
-    if max_runtime is not None:
-        q = q.filter(Activity.runtime_min.isnot(None), Activity.runtime_min <= max_runtime)
     # 정렬: 지금 볼 수 있거나 곧 시작하는 것 먼저, 이미 끝난 것은 맨 뒤
     now = now_kst()
     is_over = case((last_day < now, 1), else_=0)
@@ -112,13 +93,15 @@ def get_activity(activity_id: int, db: Session = Depends(get_db)):
 
 
 def _detail_text(activity: Activity) -> ActivityDetailText | None:
-    if not (activity.detail_text or activity.intro_images or activity.detail_checked_at):
+    if not (activity.detail_text or activity.intro_images or activity.detail_checked_at or activity.image_text_at or activity.image_text):
         return None
     try:
         images = json.loads(activity.intro_images) if activity.intro_images else []
     except ValueError:
         images = []
     return ActivityDetailText(
+        image_text=activity.image_text,
+        image_text_model=activity.image_text_model,
         detail_text=activity.detail_text,
         detail_source=activity.detail_source,
         text_hash=activity.text_hash,

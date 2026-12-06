@@ -1,0 +1,82 @@
+# AI 자료 보강을 필요할 때 직접 실행한다.
+name: ai-maintenance
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 실행할 작업
+        type: choice
+        options: [backfill-details, read-images, reindex]
+        default: backfill-details
+      limit:
+        description: 한 라운드 최대 건수 (이미지 판독은 최대 50)
+        type: number
+        default: 40
+      rounds:
+        description: 반복 횟수
+        type: number
+        default: 5
+      dry_run:
+        description: 저장하지 않고 확인
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ai-maintenance
+  cancel-in-progress: false
+jobs:
+  maintain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      API_BASE: ${{ vars.API_BASE_URL || 'https://baf60081-team9.onrender.com' }}
+      COLLECT_TOKEN: ${{ secrets.COLLECT_TOKEN }}
+      TASK: ${{ inputs.task }}
+      LIMIT: ${{ inputs.limit }}
+      ROUNDS: ${{ inputs.rounds }}
+      DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+    steps:
+      - name: 서버 깨우기
+        run: |
+          test -n "$COLLECT_TOKEN"
+          for i in $(seq 1 12); do
+            if curl -fsS --max-time 30 "$API_BASE/health" > /dev/null; then
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1
+      - name: 자료 보강과 결과 표
+        run: |
+          [[ "$LIMIT" =~ ^[0-9]+$ && "$ROUNDS" =~ ^[0-9]+$ ]]
+          test "$LIMIT" -ge 1 && test "$LIMIT" -le 200
+          test "$ROUNDS" -ge 1 && test "$ROUNDS" -le 50
+          case "$TASK" in
+            backfill-details) path=collect/backfill-details ;;
+            read-images) path=collect/read-images; test "$LIMIT" -le 50 ;;
+            reindex) path=ai/reindex ;;
+            *) exit 1 ;;
+          esac
+          echo '| 라운드 | 확인 | 글 있음 | 이미지 있음 | 판독 | 판독불가 | 실패 | 남음 | 행사 | 조각 | 임베딩 | 동일 | 삭제 |' >> "$GITHUB_STEP_SUMMARY"
+          echo '|---|---|---|---|---|---|---|---|---|---|---|---|---|' >> "$GITHUB_STEP_SUMMARY"
+          for round in $(seq 1 "$ROUNDS"); do
+            # 색인 API에는 dry_run이 없으므로 저장 없이 확인할 때는 호출하지 않는다.
+            if [ "$TASK" = reindex ] && [ "$DRY_RUN" = true ]; then
+              echo '색인 dry_run: 저장 없이 종료했어요.' >> "$GITHUB_STEP_SUMMARY"
+              break
+            fi
+            extra=""
+            if [ "$TASK" = reindex ]; then extra="&offset=$(( (round-1)*LIMIT ))"; fi
+            code=$(curl -sS --max-time 600 -o result.json -w '%{http_code}' -X POST \
+              -H "x-collect-token: $COLLECT_TOKEN" \
+              "$API_BASE/$path?limit=$LIMIT&dry_run=$DRY_RUN$extra")
+            if [ "$TASK" = reindex ] && [ "$code" = 404 ]; then
+              echo '색인 API가 아직 배포되지 않았어요.' >> "$GITHUB_STEP_SUMMARY"
+              break
+            fi
+            test "$code" = 200 || { cat result.json; exit 1; }
+            jq -r --arg r "$round" '"| \($r) | \(.checked // "-") | \(.with_text // "-") | \(.with_images // "-") | \(.readable // "-") | \(.unreadable // "-") | \(.failed // "-") | \(.remaining // "-") | \(.activities // "-") | \(.chunks_total // "-") | \(.embedded // "-") | \(.skipped_same // "-") | \(.deleted // "-") |"' result.json >> "$GITHUB_STEP_SUMMARY"
+            if jq -e '.remaining == 0 or .stopped_by_rate_limit == true' result.json > /dev/null; then break; fi
+            if [ "$DRY_RUN" = true ]; then break; fi
+          done

@@ -26,7 +26,10 @@ npm run build      # 타입 검사 + dist/ 생성
 npm run build:html # 파일 하나짜리 HTML → dist-html/gachi-galae-prototype.html (단톡 첨부·서버 없이 열기)
 ```
 
-개발 서버는 `/api/...` 요청을 Render 백엔드로 넘긴다(`vite.config.ts`). 그래서 백엔드의 CORS 설정을 바꾸지 않아도 된다.
+백엔드를 먼저 켠다: `cd backend && USE_MEMORY=1 uvicorn app.main:app --reload --port 8000`
+다른 터미널에서 `cd web && npm run dev`를 실행한다.
+
+개발 서버는 `/api/...` 요청을 배포 서버(Render)로 넘긴다(`vite.config.ts`). 로컬 백엔드로 보려면 `VITE_API_PROXY=http://127.0.0.1:8000 npm run dev`. 그래서 백엔드의 CORS 설정을 바꾸지 않아도 된다.
 
 ## 배포 (Vercel, 처음 한 번)
 

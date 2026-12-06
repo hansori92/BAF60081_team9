@@ -343,6 +343,7 @@ class SchemaTests(unittest.TestCase):
             # 2026-11 상세 설명·관람 조건
             "activities.detail_text", "activities.detail_source", "activities.text_hash", "activities.min_age_months",
             "activities.runtime_min", "activities.intro_images", "activities.detail_checked_at",
+            "activities.image_text", "activities.image_text_model", "activities.image_text_at",
         })
         columns = {c["name"] for c in inspect(engine).get_columns("activities")}
         self.assertTrue({"ends_at", "external_id", "source_url", "image_url"} <= columns)

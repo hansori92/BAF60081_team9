@@ -28,6 +28,8 @@ export type Conditions = {
   region?: string;
   type?: string;
   date?: DatePreset;
+  dateFrom?: string; // API의 date_from (YYYY-MM-DD)
+  dateTo?: string; // API의 date_to (YYYY-MM-DD)
   maxCost?: number;
   free?: boolean;
   ageMonths?: number; // 이 나이(개월)인 사람도 볼 수 있는 행사만 (min_age_months <= ageMonths)

@@ -178,11 +178,19 @@ def gu_from_address(address: str | None, area: str) -> str | None:
     return first if first in info["gu"] else None
 
 
+def unescape_text(text: str) -> str:
+    """두 번 감싸인 HTML 기호까지 풀되 원문 태그는 지우지 않는다."""
+    for _ in range(2):
+        text = html.unescape(text)
+    return text
+
+
 def clip(value: str | None, column: str) -> str | None:
     """컬럼 길이에 맞게 자른다. 빈 문자열은 None."""
     if value is None:
         return None
-    value = " ".join(str(value).split())
+    value = unescape_text(str(value)) if column in {"title", "place"} else str(value)
+    value = " ".join(value.split())
     if not value:
         return None
     limit = MAX_LEN.get(column)

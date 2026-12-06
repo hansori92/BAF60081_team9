@@ -150,3 +150,42 @@ create table if not exists collect_runs (
   ok boolean default true,
   details text                          -- 옵션 + 출처·지역별 결과 (JSON 문자열)
 );
+
+-- AI 호출·캐시·오류·사용자 평가 기록. 백엔드 시작 시 없으면 자동으로 만든다.
+create table if not exists ai_logs (
+  id serial primary key,
+  created_at timestamp default now(),
+  endpoint varchar(32) not null,
+  prompt_version varchar(16) not null,
+  provider varchar(32),
+  model varchar(128),
+  latency_ms integer default 0,
+  prompt_tokens integer default 0,
+  completion_tokens integer default 0,
+  ok boolean not null,
+  error_code varchar(32),
+  cache_hit boolean default false,
+  fallback_used boolean default false,
+  grounded boolean,
+  dropped_count integer,
+  input_text varchar(300) not null,
+  feedback integer,
+  feedback_reason varchar(200)
+);
+
+-- 소개 이미지 판독 결과. 읽을 글이 없어도 확인 시각을 남긴다.
+ALTER TABLE activities ADD COLUMN IF NOT EXISTS image_text TEXT;
+ALTER TABLE activities ADD COLUMN IF NOT EXISTS image_text_model VARCHAR(64);
+ALTER TABLE activities ADD COLUMN IF NOT EXISTS image_text_at TIMESTAMP;
+
+-- 작은 자료집이라 HNSW 없이 정확한 코사인 거리로 검색한다.
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE TABLE IF NOT EXISTS activity_chunks_gemini_768 (
+    chunk_id text NOT NULL, config text NOT NULL,
+    activity_id integer NOT NULL REFERENCES activities(activity_id) ON DELETE CASCADE,
+    kind text NOT NULL, seq integer NOT NULL, content text NOT NULL, content_hash text NOT NULL,
+    embedding vector(768) NOT NULL, created_at timestamptz DEFAULT now(),
+    PRIMARY KEY (config, chunk_id)
+);
+CREATE INDEX IF NOT EXISTS activity_chunks_cfg_act ON activity_chunks_gemini_768 (config, activity_id);
+ALTER TABLE activity_chunks_gemini_768 ENABLE ROW LEVEL SECURITY;

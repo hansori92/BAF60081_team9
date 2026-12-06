@@ -61,3 +61,6 @@ htmlcov/
 
 # 텍스트 충족률 확인 결과 (scripts/check_text_coverage.py)
 text_coverage.csv
+
+# RAG 실험의 로컬 색인
+eval/index/

@@ -62,6 +62,10 @@ class Activity(Base):
     intro_images: Mapped[str | None] = mapped_column(Text)  # KOPIS 소개 이미지 주소 목록 (JSON 배열)
     detail_checked_at: Mapped[datetime | None] = mapped_column(DateTime)  # 상세를 마지막으로 확인한 때
 
+    image_text: Mapped[str | None] = mapped_column(Text)  # 소개 이미지에서 읽은 글
+    image_text_model: Mapped[str | None] = mapped_column(String(64))
+    image_text_at: Mapped[datetime | None] = mapped_column(DateTime)
+
     meetups = relationship("Meetup", back_populates="activity")
     likes = relationship("Like", back_populates="activity")
 
@@ -185,3 +189,28 @@ class CollectRun(Base):
     error_count: Mapped[int] = mapped_column(Integer, default=0)  # 출처·지역 단위 오류 수
     ok: Mapped[bool] = mapped_column(Boolean, default=True)  # 오류가 하나도 없었는지
     details: Mapped[str | None] = mapped_column(Text)  # 옵션 + 출처·지역별 결과(JSON 문자열)
+
+
+class AiLog(Base):
+    """AI 호출 결과. 기록에 실패해도 사용자의 요청은 계속 처리한다."""
+
+    __tablename__ = "ai_logs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now_kst)
+    endpoint: Mapped[str] = mapped_column(String(32), nullable=False)
+    prompt_version: Mapped[str] = mapped_column(String(16), nullable=False)
+    provider: Mapped[str | None] = mapped_column(String(32))
+    model: Mapped[str | None] = mapped_column(String(128))
+    latency_ms: Mapped[int] = mapped_column(Integer, default=0)
+    prompt_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    completion_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    ok: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    error_code: Mapped[str | None] = mapped_column(String(32))
+    cache_hit: Mapped[bool] = mapped_column(Boolean, default=False)
+    fallback_used: Mapped[bool] = mapped_column(Boolean, default=False)
+    grounded: Mapped[bool | None] = mapped_column(Boolean)
+    dropped_count: Mapped[int | None] = mapped_column(Integer)
+    input_text: Mapped[str] = mapped_column(String(300), nullable=False)
+    feedback: Mapped[int | None] = mapped_column(Integer)
+    feedback_reason: Mapped[str | None] = mapped_column(String(200))

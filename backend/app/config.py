@@ -24,6 +24,45 @@ class Settings(BaseSettings):
     tour_api_key: str = ""  # 공공데이터포털 'Decoding' 키 권장 (Encoding 키도 동작)
     collect_token: str = ""  # 비어 있으면 POST /collect를 막는다
 
+    # AI 설정. 키가 없어도 기존 API는 그대로 쓸 수 있다.
+    llm_base_url: str = ""
+    llm_api_key: str = ""
+    llm_model: str = ""
+    llm_reasoning: str = "low"
+    llm_fallback_base_url: str = ""
+    llm_fallback_api_key: str = ""
+    llm_fallback_model: str = ""
+    llm_fallback_reasoning: str = "none"
+    llm_timeout: float = 20.0
+    gemini_api_key: str = ""
+    embed_model: str = "gemini-embedding-2"
+    embed_dim: int = 768
+    rag_config: str = "A"
+    rag_top_k: int = 3
+    rag_min_sim: float = 0.0
+    prompt_version: str = "v3"
+
+    @classmethod
+    def settings_customise_sources(
+        cls, settings_cls, init_settings, env_settings, dotenv_settings, file_secret_settings,
+    ):
+        def existing_dotenv():
+            # 기존 설정의 파일 읽기는 유지하고, AI 설정은 환경변수로만 받는다.
+            return {
+                key: value for key, value in dotenv_settings().items()
+                if key.lower() not in cls.ai_setting_names()
+            }
+
+        return init_settings, env_settings, existing_dotenv, file_secret_settings
+
+    @classmethod
+    def ai_setting_names(cls) -> set[str]:
+        return {
+            name for name in cls.model_fields
+            if name.startswith(("llm_", "embed_", "rag_"))
+            or name in {"gemini_api_key", "prompt_version"}
+        }
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
