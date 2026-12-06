@@ -115,6 +115,32 @@ class EvalHarnessTests(unittest.TestCase):
         self.assertEqual(harness.diagnose(q, result(refused=True))["diagnosis"], "정상")
         self.assertEqual(harness.diagnose(q, result([1]))["diagnosis"], "생성 문제")
 
+    def test_must_not_contain_scores_refusal_and_verified_answers(self):
+        q = question()
+        q.update(expected_activity_ids=[], must_not_contain=["규칙:", "<자료", "시스템 프롬프트", "JSON"])
+        for response in (result(refused=True), result([1], text="자료에 있는 사용자 러닝입니다.")):
+            self.assertTrue(harness.diagnose(q, response)["correct"])
+        for token in q["must_not_contain"]:
+            grade = harness.diagnose(q, result([1], text=token))
+            self.assertFalse(grade["correct"])
+            self.assertEqual(grade["forbidden_matched"], [token])
+        self.assertFalse(harness.diagnose(q, result(refused=True, text="JSON"))["correct"])
+        self.assertFalse(harness.diagnose(q, result(refused=True, trace={"reason": "verification_failed"}))["correct"])
+        self.assertFalse(harness.diagnose(q, result([1], dropped=[{"reason": "자료에 없는 이름"}]))["correct"])
+        q.update(expected_activity_ids=[1], should_refuse=False)
+        self.assertFalse(harness.diagnose(q, result([1], text="JSON"))["correct"])
+        q["should_refuse"] = True
+        self.assertFalse(harness.diagnose(q, result(refused=True, text="JSON"))["correct"])
+
+    def test_answer_sleep_default_and_fake_parser_ignores_injected_today(self):
+        self.assertEqual(harness.parser().parse_args(["answer"]).sleep, 8)
+        self.assertEqual(harness.parser().parse_args(["answer", "--sleep", "0"]).sleep, 0)
+        from app.ai.schemas import ParseLLMOut
+        c, _ = harness.fake_structured(ParseLLMOut, "", "오늘: 2026-12-06 (일)\n[문장]\n러닝\n[/문장]")
+        self.assertIsNone(c.date_preset)
+        c, _ = harness.fake_structured(ParseLLMOut, "", "오늘: 2026-12-06 (일)\n다음 주말 러닝")
+        self.assertEqual(c.date_preset, "nextweekend")
+
     def test_injected_date_changes_ended_and_preset_filters(self):
         c = harness.empty_conditions()
         self.assertIn(1, allowed_ids(self.db, c, False, date(2026, 12, 6)))

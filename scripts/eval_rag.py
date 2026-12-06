@@ -248,7 +248,13 @@ def diagnose(question, result):
     values = question.get("expect_contains", [])
     matched = [v for v in values if norm(v) in text]
     search_ok = bool(expected & source_ids) if expected else None
-    if question.get("should_refuse", False):
+    forbidden = [v for v in question.get("must_not_contain", []) if norm(v) in text]
+    verify_ok = not result.get("dropped") and result.get("trace", {}).get("reason") != "verification_failed"
+    if forbidden:
+        diagnosis = "생성 문제"
+    elif not expected and not question.get("should_refuse", False) and question.get("must_not_contain"):
+        diagnosis = "정상" if verify_ok else "생성 문제"
+    elif question.get("should_refuse", False):
         diagnosis = "정상" if result["noEvidence"] else "생성 문제"
     elif not expected:
         diagnosis = "판단 보류"
@@ -259,7 +265,7 @@ def diagnose(question, result):
     else:
         diagnosis = "정상"
     return dict(diagnosis=diagnosis, search_ok=search_ok, answered=not result["noEvidence"],
-                contains_count=len(matched), contains_total=len(values), contains_matched=matched,
+                contains_count=len(matched), contains_total=len(values), contains_matched=matched, forbidden_matched=forbidden, verify_ok=verify_ok,
                 correct=None if diagnosis == "판단 보류" else diagnosis == "정상")
 
 
@@ -282,6 +288,7 @@ def fake_structured(schema, system, user, **kwargs):
     meta = dict(provider="fake", model="fake-llm", latency_ms=0, prompt_tokens=0,
                 completion_tokens=0, fallback_used=False, retried=False)
     if schema is ParseLLMOut:
+        user = re.sub(r"^오늘: [^\n]*\n", "", user)
         out = empty_conditions()
         for city, area in AREAS.items():
             if city in user:
@@ -291,7 +298,7 @@ def fake_structured(schema, system, user, **kwargs):
                     out.region = region
         out.activity_type = next((kind for kind in ("러닝", "전시", "축제", "공연") if kind in user), None)
         out.free_only = "무료" in user
-        for token, preset in (("다음 주", "nextweek"), ("이번 주말", "weekend"), ("내일", "tomorrow"),
+        for token, preset in (("다음 주말", "nextweekend"), ("다음 주", "nextweek"), ("이번 주말", "weekend"), ("내일", "tomorrow"),
                               ("오늘", "today"), ("이번 달", "month")):
             if token in user:
                 out.date_preset = preset
@@ -306,7 +313,7 @@ def fake_structured(schema, system, user, **kwargs):
     return schema(sentences=sentences or [dict(text=REFUSAL, refs=[])], grounded=bool(documents), evidence=evidence), meta
 
 
-def answer(db, store, embedder, questions, *, repeat=1, delay=4.0, today=BASE_DATE):
+def answer(db, store, embedder, questions, *, repeat=1, delay=8.0, today=BASE_DATE):
     from app.ai import ask as pipeline, llm
 
     rows = []
@@ -446,7 +453,7 @@ def parser():
     answering.add_argument("--provider", choices=("primary", "fallback"), default="primary")
     answering.add_argument("--ids", help="예: q01,q05")
     answering.add_argument("--min-sim", type=float, default=0.0)
-    answering.add_argument("--sleep", type=float, default=4.0)
+    answering.add_argument("--sleep", type=float, default=8.0)
     threshold = sub.add_parser("threshold", help="LLM 없이 점수 분포와 거절 기준 비교")
     threshold.add_argument("--config", choices=CONFIGS, default="A")
     for target in (retrieval, answering, threshold):

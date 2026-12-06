@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-DatePreset = Literal["today", "tomorrow", "weekend", "thisweek", "nextweek", "month"]
+DatePreset = Literal["today", "tomorrow", "weekend", "nextweekend", "thisweek", "nextweek", "month"]
 
 
 class ParseLLMOut(BaseModel):
@@ -10,6 +10,8 @@ class ParseLLMOut(BaseModel):
     region: str | None
     activity_type: Literal["공연", "축제", "전시", "러닝"] | None
     date_preset: DatePreset | None
+    date_from: str | None = None
+    date_to: str | None = None
     max_cost: int | None = Field(None, ge=0)
     free_only: bool = False
     age_months: int | None = Field(None, ge=0, le=300)

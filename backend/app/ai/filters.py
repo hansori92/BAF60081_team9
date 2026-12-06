@@ -20,6 +20,9 @@ def date_range(preset, today):
     elif preset == "weekend":
         start = today if dow in (0, 6) else today + timedelta(days=(6-dow) % 7)
         end = today if dow == 0 else start + timedelta(days=1)
+    elif preset == "nextweekend":
+        start = today + timedelta(days=12-today.weekday())
+        end = start + timedelta(days=1)
     elif preset == "thisweek":
         end = today + timedelta(days=(7-dow) % 7)
     elif preset == "nextweek":
@@ -45,13 +48,17 @@ def min_cost(activity):
 def allowed_ids(db, conditions, include_ended=False, today: date | None = None, *, trace=None):
     today = today or now_kst().date()
     c = conditions
-    fields = (c.city, c.region, c.activity_type, c.date_preset, c.max_cost,
+    fields = (c.city, c.region, c.activity_type, c.date_preset, c.date_from, c.date_to, c.max_cost,
               c.free_only, c.age_months, c.max_runtime)
     if include_ended and all(v is None or v is False for v in fields):
         return None
     if isinstance(today, datetime):
         today = today.astimezone(KST).date() if today.tzinfo else today.date()
-    dates = date_range(c.date_preset, today) if c.date_preset else (None, None)
+    if c.date_from or c.date_to:
+        dates = (datetime.combine(date.fromisoformat(c.date_from), time.min) if c.date_from else None,
+                 datetime.combine(date.fromisoformat(c.date_to), time.max) if c.date_to else None)
+    else:
+        dates = date_range(c.date_preset, today) if c.date_preset else (None, None)
     q = filter_query(db.query(Activity), city=c.city, region=c.region, activity_type=c.activity_type,
                      date_from=dates[0], date_to=dates[1], age_months=c.age_months, max_runtime=c.max_runtime)
     if not include_ended:

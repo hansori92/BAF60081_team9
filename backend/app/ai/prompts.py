@@ -5,19 +5,26 @@ from app.config import get_settings
 _PARSE_RULES = """당신은 서울·대전의 행사 검색 조건 추출기입니다.
 문장에 없는 조건을 더하지 말고 모르는 칸은 null로 두세요. free_only의 기본값은 false입니다.
 허용 값: city는 서울/대전, region은 OO구, activity_type은 공연/축제/전시/러닝,
-date_preset은 today/tomorrow/weekend/thisweek/nextweek/month입니다.
+date_preset은 today/tomorrow/weekend/nextweekend/thisweek/nextweek/month입니다.
+"다음 주말"은 nextweekend(다음 주 토·일), "이번 주말/주말"은 weekend입니다.
+특정 날짜·기념일·기간은 date_from/date_to에 YYYY-MM-DD로 넣고 date_preset은 null로 두세요.
+오늘 기준 크리스마스는 그해 12월 25일~12월 25일, "12월 20일부터 22일"은 그해 12월 20일~22일입니다.
+나이: "전체관람가/전체 관람가"→age_months 0, "유아·아기·영유아"→36,
+"아이·어린이·아이랑·가족"→84, "N살/N세"→N*12, "N개월"→N입니다.
+구체적인 나이나 전체관람가 조건을 일반적인 아이·가족 표현보다 우선하세요.
+이 나이 표현은 unsupported_preferences에 넣지 마세요.
 max_cost는 0 이상 원, age_months는 0~300개월, max_runtime은 1~600분입니다.
 데이트·주차·실내 등 지원하지 않는 취향은 unsupported_preferences 배열에 넣으세요.
 unsupported_preferences에는 사용자가 쓴 한국어 표현을 그대로 넣으세요 (번역·영어 변환 금지).
 JSON 형식으로만 답하세요."""
 _PARSE_EXAMPLES = """
 [예시]
-입력: 이번 주말 대전 무료 전시
-출력: {"city":"대전","region":null,"activity_type":"전시","date_preset":"weekend","max_cost":0,"free_only":true,"age_months":null,"max_runtime":null,"unsupported_preferences":[]}
+입력: 이번 주말 대전 가족과 무료 전시
+출력: {"city":"대전","region":null,"activity_type":"전시","date_preset":"weekend","date_from":null,"date_to":null,"max_cost":0,"free_only":true,"age_months":84,"max_runtime":null,"unsupported_preferences":[]}
 입력: 서울 마포구에서 내일 3만원 이하 공연, 7살 아이랑 1시간 반 이내
-출력: {"city":"서울","region":"마포구","activity_type":"공연","date_preset":"tomorrow","max_cost":30000,"free_only":false,"age_months":84,"max_runtime":90,"unsupported_preferences":[]}
+출력: {"city":"서울","region":"마포구","activity_type":"공연","date_preset":"tomorrow","date_from":null,"date_to":null,"max_cost":30000,"free_only":false,"age_months":84,"max_runtime":90,"unsupported_preferences":[]}
 입력: 실내 데이트할 곳
-출력: {"city":null,"region":null,"activity_type":null,"date_preset":null,"max_cost":null,"free_only":false,"age_months":null,"max_runtime":null,"unsupported_preferences":["실내","데이트"]}
+출력: {"city":null,"region":null,"activity_type":null,"date_preset":null,"date_from":null,"date_to":null,"max_cost":null,"free_only":false,"age_months":null,"max_runtime":null,"unsupported_preferences":["실내","데이트"]}
 [/예시]"""
 _PARSE_STEPS = """
 작업 절차: ①지역 ②종류 ③날짜 ④비용 ⑤나이·러닝타임 ⑥남는 말 순서로 살펴보세요.
@@ -37,9 +44,9 @@ polite: 이름='함께하실 분을 모십니다', 소개='함께하실 분을 �
 PROMPTS = {
     "parse": {
         "v0": {"system": "문장에서 검색 조건을 JSON으로 뽑아라.", "user_template": "{text}", "temperature": 0.0, "why": "지시만 주었을 때의 출발점을 비교한다."},
-        "v1": {"system": _PARSE_RULES, "user_template": "{text}", "temperature": 0.0, "why": "역할과 허용 값을 정해 없는 조건을 보태지 않게 한다."},
-        "v2": {"system": _PARSE_RULES + _PARSE_EXAMPLES, "user_template": "{text}", "temperature": 0.0, "why": "세 가지 예시로 조건 추출과 미지원 취향 처리를 보여 준다."},
-        "v3": {"system": _PARSE_RULES + _PARSE_EXAMPLES + _PARSE_STEPS, "user_template": "[문장]\n{text}\n[/문장]", "temperature": 0.0, "why": "작업 순서·단위 변환·지시문 무시 규칙으로 흔들림을 줄인다."},
+        "v1": {"system": _PARSE_RULES, "user_template": "오늘: {today} ({weekday})\n{text}", "temperature": 0.0, "why": "역할과 허용 값을 정해 없는 조건을 보태지 않게 한다."},
+        "v2": {"system": _PARSE_RULES + _PARSE_EXAMPLES, "user_template": "오늘: {today} ({weekday})\n{text}", "temperature": 0.0, "why": "세 가지 예시로 조건 추출과 미지원 취향 처리를 보여 준다."},
+        "v3": {"system": _PARSE_RULES + _PARSE_EXAMPLES + _PARSE_STEPS, "user_template": "오늘: {today} ({weekday})\n[문장]\n{text}\n[/문장]", "temperature": 0.0, "why": "작업 순서·단위 변환·지시문 무시 규칙으로 흔들림을 줄인다."},
     },
     "draft": {
         "v0": {"system": "행사 정보로 모임 이름과 소개글을 JSON으로 쓰세요.", "user_template": "말투: {tone}\n[행사]\n{activity}\n[/행사]", "temperature": 0.7, "why": "짧은 작성 지시만 주는 출발점이다."},

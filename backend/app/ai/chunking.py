@@ -4,6 +4,8 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 
+from app.collectors.common import unescape_text
+
 CONFIGS = {"A": (500, 80, True), "B": (500, 0, True), "C": (500, 80, False),
            "D": (300, 80, True), "E": (800, 120, True)}
 
@@ -82,13 +84,13 @@ def _date(raw):
 def build_chunks(activity, config="A"):
     size, overlap, header = CONFIGS[config]
     get = lambda key, default=None: value(activity, key, default)
-    aid, title = get("activity_id"), get("title", "")
-    kind, place = get("activity_type") or "종류 미정", get("place") or "장소 미정"
+    aid, title = get("activity_id"), unescape_text(get("title") or "")
+    kind, place = get("activity_type") or "종류 미정", unescape_text(get("place") or "장소 미정")
     period = f"{_date(get('starts_at'))} ~ {_date(get('ends_at') or get('starts_at'))}"
     months = get("min_age_months")
     age = "관람연령 정보 없음" if months is None else "전체 관람가" if months == 0 else (
         f"만 {months // 12}세 이상" if months % 12 == 0 else f"{months}개월 이상")
-    description = get("description") or ""
+    description = unescape_text(get("description") or "")
     price = get("cost")
     if not price:
         found = re.findall(r"무료|[\d,]+\s*원", description)
@@ -97,7 +99,7 @@ def build_chunks(activity, config="A"):
     meta = f"행사명: {title} | 종류: {kind} | 장소: {place} | 지역: {get('region') or '정보 없음'} | 기간: {period} | 가격: {price} | 관람연령: {age} | 러닝타임: {runtime} | 출처: {get('source') or '정보 없음'}. {description}".strip()
     out = [Chunk(f"{aid}-meta-0", aid, "meta", 0, meta, title)]
     for chunk_kind, field in (("detail", "detail_text"), ("image", "image_text")):
-        for seq, body in enumerate(split_text(get(field), size, overlap)):
+        for seq, body in enumerate(split_text(unescape_text(get(field) or ""), size, overlap)):
             extra = " | 소개 이미지(AI 판독)" if chunk_kind == "image" else ""
             content = f"[{title} | {kind} | {place} | {period}{extra}]\n{body}" if header else body
             out.append(Chunk(f"{aid}-{chunk_kind}-{seq}", aid, chunk_kind, seq, content, title))

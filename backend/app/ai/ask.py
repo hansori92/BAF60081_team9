@@ -1,7 +1,9 @@
 """조건 추출부터 자료 검색·답변 검증·호출 기록까지 연결한다."""
 import re
-from datetime import date
+from datetime import date, datetime, time
 from time import perf_counter
+
+from sqlalchemy import func, or_
 
 from app.ai import llm
 from app.ai.chunking import build_chunks
@@ -13,14 +15,17 @@ from app.ai.prompts import get_prompt, get_prompt_version
 from app.ai.schemas import AskLLMOut, ParseLLMOut, ParseResponse
 from app.ai.store import get_store
 from app.ai.verify import REFUSAL, SourceDoc, verify
+from app.collectors.common import unescape_text
 from app.config import get_settings
-from app.models import Activity, now_kst
+from app.models import Activity, KST, now_kst
 from app.schemas import ActivityOut
 
 
 def ask(db, question, include_ended=False, today: date | None = None, *, strict_rate_limit=False):
     settings = get_settings()
     today = today or now_kst().date()
+    if isinstance(today, datetime):
+        today = today.astimezone(KST).date() if today.tzinfo else today.date()
     question = " ".join(question.split())
     include_ended = include_ended or bool(re.search(r"예전|지난|작년|과거|했었", question))
     version = get_prompt_version("ask")
@@ -62,7 +67,7 @@ def ask(db, question, include_ended=False, today: date | None = None, *, strict_
         return result
 
     try:
-        parsed = timed("parse", lambda: parse_text(question))
+        parsed = timed("parse", lambda: parse_text(question, today=today))
     except llm.LLMError as exc:
         if strict_rate_limit and exc.code == "rate_limit":
             raise
@@ -93,9 +98,22 @@ def ask(db, question, include_ended=False, today: date | None = None, *, strict_
     trace["model"] = meta.get("model")
     for name in trace["tokens"]:
         trace["tokens"][name] += meta.get(name, 0)
-    result = timed("verify", lambda: verify(out, docs))
+    result = timed("verify", lambda: verify(out, docs, other_titles=active_titles(db, today)))
     return finish([s.model_dump() for s in result.kept], sources, not result.grounded, result.dropped,
                   reason=None if result.grounded else "verification_failed")
+
+
+def active_titles(db, today):
+    """다른 행사명 대조 목록은 DB·기준일별로 60초 동안 재사용한다."""
+    key = ("active_titles", db.get_bind(), today)
+    cached = llm.cache_get(key)
+    if cached is not None and perf_counter() - cached[0] < 60:
+        return cached[1]
+    last = func.coalesce(Activity.ends_at, Activity.starts_at)
+    titles = [title for (title,) in db.query(Activity.title).filter(
+        or_(last.is_(None), last >= datetime.combine(today, time.min))).all()]
+    llm.cache_put(key, (perf_counter(), titles))
+    return titles
 
 
 def build_sources(db, hits, config, top_k=3):
@@ -112,7 +130,9 @@ def build_sources(db, hits, config, top_k=3):
         chunks = [dict(chunk_id=meta_chunk.chunk_id, kind="meta", content=meta_chunk.content)]
         chunks.extend(dict(chunk_id=h.chunk_id, kind=h.kind, content=h.content)
                       for h in [h for h in group if h.kind != "meta"][:2])
-        sources.append(dict(activity=ActivityOut.model_validate(activity).model_dump(mode="json"),
+        activity_out = ActivityOut.model_validate(activity).model_dump(mode="json")
+        activity_out["title"] = unescape_text(activity_out["title"])
+        sources.append(dict(activity=activity_out,
                             score=group[0].score, chunks=chunks))
         docs.append(SourceDoc(len(sources), activity, "\n".join(c["content"] for c in chunks)))
         if len(sources) >= top_k:

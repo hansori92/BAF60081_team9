@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from app.ai.chunking import value
 from app.ai.schemas import AskSentence, AskEvidence
+from app.collectors.common import unescape_text
 
 REFUSAL = "제공된 자료에서 확인할 수 없어요."
 FULL_DATE = r"(?<!\d)(\d{4})[.\-/년]\s*(\d{1,2})[.\-/월]\s*(\d{1,2})일?(?!\d)"
@@ -39,7 +40,7 @@ class VerifyResult:
 
 
 def norm(s):
-    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", s).replace(",", "")).lower()
+    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", unescape_text(s)).replace(",", "")).lower()
 
 
 def _dates(s):
@@ -71,10 +72,18 @@ def _number_reason(sentence, source):
     return None
 
 
-def verify(out, sources):
+def title_norm(title):
+    title = unicodedata.normalize("NFKC", unescape_text(title))
+    return norm(re.sub(r"(?:\s*\[[^\[\]]+\])+\s*$", "", title))
+
+
+def verify(out, sources, other_titles: list[str] | None = None):
     by_ref = {source.ref: source for source in sources}
     valid = [e for e in out.evidence if e.ref in by_ref and norm(e.quote)
              and norm(e.quote) in norm(by_ref[e.ref].text)]
+    source_titles = {title_norm(value(source.activity, "title", "")) for source in sources}
+    other_names = [(title, title_norm(title)) for title in (other_titles or [])]
+    other_names = [(title, name) for title, name in other_names if len(name) >= 6 and name not in source_titles]
     kept, dropped = [], []
     for sentence in out.sentences:
         refs = list(dict.fromkeys(ref for ref in sentence.refs if ref in by_ref))
@@ -88,10 +97,15 @@ def verify(out, sources):
             reason = _number_reason(sentence.text, raw)
             if reason is None:
                 names = "\n".join(value(by_ref[ref].activity, "title", "") for ref in refs)
-                for match in re.finditer(NAMES, unicodedata.normalize("NFKC", sentence.text)):
+                for match in re.finditer(NAMES, unicodedata.normalize("NFKC", unescape_text(sentence.text))):
                     name = next(g for g in match.groups() if g is not None)
                     if norm(name) and norm(name) not in norm(names) and norm(name) not in norm(raw):
                         reason = f"자료에 없는 이름 '{name}'"
+                        break
+            if reason is None:
+                for title, name in other_names:
+                    if name in norm(sentence.text):
+                        reason = f"출처에 없는 행사 '{unescape_text(title)}'"
                         break
         if reason:
             dropped.append({"text": sentence.text, "reason": reason})
