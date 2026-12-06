@@ -69,6 +69,25 @@ class AnswerFixTests(unittest.TestCase):
         self.assertEqual(checked.dropped, [])
         self.assertEqual(norm("&amp;lt;러닝&amp;gt;"), norm("<러닝>"))
 
+    def test_hedged_refusal_becomes_fixed_refusal(self):
+        docs = [SourceDoc(1, {"title": "사용자 러닝"}, "행사명: 사용자 러닝 | 장소: 한빛탑 광장")]
+        checked = verify(output("사용자 러닝의 가격 정보는 자료에서 확인할 수 없습니다.", "행사명: 사용자 러닝"), docs)
+        self.assertFalse(checked.grounded)
+        self.assertEqual([s.text for s in checked.kept], ["제공된 자료에서 확인할 수 없어요."])
+        self.assertEqual(checked.dropped[0]["reason"], "돌려 말한 거절")
+        mixed = AskLLMOut(sentences=[dict(text="장소는 한빛탑 광장입니다.", refs=[1]),
+                                     dict(text="가격 정보는 나와 있지 않습니다.", refs=[1])],
+                          grounded=True, evidence=[dict(ref=1, quote="장소: 한빛탑 광장")])
+        checked = verify(mixed, docs)
+        self.assertTrue(checked.grounded)
+        self.assertEqual([s.text for s in checked.kept], ["장소는 한빛탑 광장입니다."])
+
+    def test_ask_prompt_v5_keeps_v4_rules_and_adds_condition_and_refusal_rules(self):
+        v4, v5 = get_prompt("ask", "v4")["system"], get_prompt("ask", "v5")["system"]
+        self.assertIn("질문에 건 조건", v5)
+        self.assertIn("돌려 말하거나", v5)
+        self.assertNotIn("질문에 건 조건", v4)
+
     def test_collector_decodes_only_title_and_place_before_clipping(self):
         self.assertEqual(clip("사용자 &amp;ndash; 러닝", "title"), "사용자 – 러닝")
         self.assertEqual(clip("&lt;입구&gt;", "place"), "<입구>")

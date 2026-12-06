@@ -9,6 +9,8 @@ from app.ai.schemas import AskSentence, AskEvidence
 from app.collectors.common import unescape_text
 
 REFUSAL = "제공된 자료에서 확인할 수 없어요."
+# 정해진 거절 문장 대신 돌려 말한 거절 ("가격 정보는 자료에서 확인할 수 없습니다").
+HEDGE = r"확인(?:할|하실)\s*수\s*없|(?:자료|정보)에\s*(?:는\s*)?없|정보가\s*없|나와\s*있지\s*않|알\s*수\s*없"
 FULL_DATE = r"(?<!\d)(\d{4})[.\-/년]\s*(\d{1,2})[.\-/월]\s*(\d{1,2})일?(?!\d)"
 SHORT_DATE = r"(?<!\d)(\d{1,2})월\s*(\d{1,2})일"
 FACT = r"(?:만\s*)?\d[\d,]*\s*(?:개월|시간|세|살|분|원)|(?<!\d)\d[\d,]*(?!\d)"
@@ -90,6 +92,8 @@ def verify(out, sources, other_titles: list[str] | None = None):
         reason = None
         if not sentence.text.strip():
             reason = "빈 문장"
+        elif sentence.text.strip() != REFUSAL and re.search(HEDGE, sentence.text):
+            reason = "돌려 말한 거절"
         elif not refs and sentence.text.strip() != REFUSAL:
             reason = "출처 번호 없음"
         else:

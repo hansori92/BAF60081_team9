@@ -449,7 +449,7 @@ def parser():
     retrieval.add_argument("--configs", default="A,B,C,D,E")
     answering = sub.add_parser("answer", help="조건 추출·답변·검증 파이프라인 실행")
     answering.add_argument("--config", choices=CONFIGS, default="A")
-    answering.add_argument("--prompt", choices=("v0", "v1", "v2", "v3", "v4"), default="v3",
+    answering.add_argument("--prompt", choices=("v0", "v1", "v2", "v3", "v4", "v5"), default="v3",
                            help="답변(ask) 프롬프트 버전")
     answering.add_argument("--parse-prompt", choices=("v0", "v1", "v2", "v3"), default="v3",
                            help="조건 추출 프롬프트 버전 (답변 프롬프트 비교 때는 고정)")
