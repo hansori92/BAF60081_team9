@@ -2,9 +2,10 @@ import { useRef, useState } from "react";
 import type { Activity, City, Conditions, DatePreset, DemoMode, Parsed, Pref } from "../types";
 import { parseQuery, toSchemaJson, wait } from "../ai";
 import { DATE_LABEL, applyConditions, fmtAgeCond, relaxOptions } from "../filters";
-import { ActivityCard, ErrorBox, HeroArt, Proto, StepLoader, type ErrorKind } from "../components";
+import { ActivityCard, Curation, ErrorBox, Proto, StepLoader, type ErrorKind } from "../components";
 import { PREFS, PREF_LABEL, rankByPrefs, summarize } from "../prefs";
 
+const CATS = ["공연", "전시", "축제"];
 const EXAMPLES = ["이번 주말 서울 공연", "이번 주말 아이랑 갈 만한 곳", "아이랑 볼 90분 이하 공연", "주차 편한 실내 데이트"];
 const STEPS = ["문장 이해하기", "조건에 맞는 행사 찾기", "결과 정리하기"];
 const PAGE = 12;
@@ -95,6 +96,19 @@ export default function Search({ items, demo, onDraft }: { items: Activity[]; de
     setPhase("done");
   }
 
+  // 아래 '공연 · 전시 · 축제' 줄: AI 없이 유형 하나로 바로 찾는다
+  function pickType(type: string) {
+    run.current++;
+    setParsed({ conditions: { type }, ignored: [], confidence: 1 });
+    setCond({ type });
+    setEdited(true);
+    setForceEmpty(false);
+    setShown(PAGE);
+    setShowJson(false);
+    setPhase("done");
+    setTimeout(() => document.getElementById("results")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
+  }
+
   function update(next: Conditions) {
     setCond(next);
     setEdited(true);
@@ -114,12 +128,14 @@ export default function Search({ items, demo, onDraft }: { items: Activity[]; de
 
   return (
     <section>
-      <div className="hero">
-        <div className="hero-card">
+      <div className="hero hero-home">
+        <div className="hero-copy">
         <p className="eyebrow">공연 · 축제 · 전시 동행</p>
-        <div className="band" />
-        <h1>이번 주말, 어디 갈래?</h1>
-        <p className="strip">Ask in one sentence</p>
+        <h1>
+          주말을
+          <br />
+          고르다.
+        </h1>
         <p className="lead">평소 말하듯 적으면 AI가 날짜·지역·유형·가격 같은 조건으로 걸러 주고, ‘아이랑·실내’처럼 딱 맞는 칸이 없는 말은 근거를 찾아 순서로 반영해요.</p>
         <form
           className="searchbar"
@@ -128,14 +144,14 @@ export default function Search({ items, demo, onDraft }: { items: Activity[]; de
             submit(q);
           }}
         >
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="예: 이번 주말 서울에서 무료로 갈 만한 축제" aria-label="찾고 싶은 활동" maxLength={120} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="어떤 행사를 찾으세요? 예: 이번 주말 서울 무료 축제" aria-label="찾고 싶은 활동" maxLength={120} />
           {q && phase !== "loading" && (
             <button type="button" className="clear-btn" onClick={() => setQ("")} aria-label="입력 지우기">
               ✕
             </button>
           )}
           <button className="btn" type="submit" disabled={!q.trim() || phase === "loading"}>
-            {phase === "loading" ? "찾는 중…" : "찾아 줘"}
+            {phase === "loading" ? "찾는 중…" : "검색"}
           </button>
         </form>
         <div className="examples" aria-label="추천 예시 질문">
@@ -148,8 +164,18 @@ export default function Search({ items, demo, onDraft }: { items: Activity[]; de
         </div>
         <p className="disclosure">질문은 외부 AI 모델로 보내지고, AI는 틀릴 수 있어요. 이름·연락처 같은 개인정보는 적지 마세요. (지금 프로토타입은 규칙으로 흉내 내서 어디에도 보내지 않아요)</p>
         </div>
-        <HeroArt />
+        <Curation items={items} onPick={onDraft} />
       </div>
+
+      <nav className="cats" aria-label="유형으로 바로 찾기">
+        {CATS.map((t) => (
+          <button key={t} className={phase === "done" && cond.type === t ? "on" : ""} onClick={() => pickType(t)}>
+            {t}
+            <sup>{applyConditions(items, { type: t }).length}</sup>
+          </button>
+        ))}
+      </nav>
+      <div id="results" />
 
       {phase === "idle" && (
         <div className="state hint">

@@ -1,34 +1,31 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Activity, Pref } from "./types";
-import { SOURCE_LABEL, fmtAge, fmtCost, fmtPeriod, fmtRuntime } from "./filters";
+import { SOURCE_LABEL, applyConditions, fmtAge, fmtCost, fmtPeriod, fmtRuntime } from "./filters";
 import { PREF_LABEL, evidenceFor } from "./prefs";
 
 type Shape = React.CSSProperties;
 
-// 포스터가 없을 때 쓰는 엽서 그림 세 가지 (행사 번호로 고른다. 내용과는 관계없는 장식)
+// 포스터가 없을 때 쓰는 그림 세 가지 (행사 번호로 고른다. 내용과는 관계없는 장식)
 const POSTCARDS: { bg: string; shapes: Shape[] }[] = [
   {
-    bg: "var(--salmon)",
+    bg: "var(--blue)",
     shapes: [
-      { left: -20, bottom: -30, width: 140, height: 140, borderRadius: "50%", background: "var(--butter)" },
-      { right: 24, top: 22, width: 56, height: 56, borderRadius: "50%", background: "var(--maroon)" },
-      { right: 0, bottom: 0, width: "38%", height: "40%", background: "var(--olive)" },
+      { left: "18%", top: "14%", width: "38%", height: "72%", background: "#fff", opacity: 0.12 },
+      { right: "14%", bottom: "16%", width: 56, height: 56, borderRadius: "50%", background: "#fff" },
     ],
   },
   {
-    bg: "var(--sky)",
+    bg: "var(--soft)",
     shapes: [
-      { left: 0, top: 0, bottom: 0, width: "30%", background: "var(--maroon)" },
-      { left: "40%", top: 30, width: 70, height: 70, borderRadius: "50%", background: "var(--salmon)" },
-      { right: -10, bottom: -40, width: 160, height: 110, borderRadius: "80px 80px 0 0", background: "var(--butter)" },
+      { left: 0, top: 0, bottom: 0, width: "34%", background: "var(--red)" },
+      { right: "16%", top: "22%", width: 70, height: 70, background: "var(--ink)" },
     ],
   },
   {
-    bg: "var(--olive)",
+    bg: "var(--ink)",
     shapes: [
-      { left: 24, top: 24, width: 90, height: 90, borderRadius: "50%", background: "var(--card)" },
-      { left: 64, top: 50, width: 90, height: 90, borderRadius: "50%", background: "var(--salmon)" },
-      { right: 0, top: 0, width: "34%", height: "100%", background: "var(--maroon)" },
+      { left: "14%", bottom: 0, width: "44%", height: "58%", borderRadius: "999px 999px 0 0", background: "var(--blue)" },
+      { right: "12%", top: "18%", width: 40, height: 40, borderRadius: "50%", background: "var(--red)" },
     ],
   },
 ];
@@ -51,24 +48,57 @@ function withRo(word: string) {
   return jong === 0 || jong === 8 ? "로" : "으로";
 }
 
-// 첫 화면 오른쪽 그림: 하늘·언덕·해·겹친 엽서 두 장
-export function HeroArt() {
-  const shapes: Shape[] = [
-    { left: 0, right: 0, bottom: 0, height: "34%", background: "var(--olive)" },
-    { right: "14%", top: "12%", width: 120, height: 120, borderRadius: "50%", background: "var(--butter)" },
-    { left: "10%", bottom: "22%", width: "52%", height: 92, borderRadius: 10, background: "var(--salmon)", transform: "rotate(-8deg)" },
-    { left: "22%", bottom: "30%", width: "50%", height: 92, borderRadius: 10, background: "var(--card)", transform: "rotate(4deg)" },
-    { left: "30%", bottom: "36%", width: "40%", height: 4, background: "var(--maroon)", transform: "rotate(4deg)", opacity: 0.6 },
-    { left: "30%", bottom: "42%", width: "28%", height: 4, background: "var(--maroon)", transform: "rotate(4deg)", opacity: 0.4 },
-    { left: 0, top: 0, width: "16%", height: "100%", background: "var(--maroon)" },
-  ];
+// 첫 화면 오른쪽: 실제 행사 포스터 3장. 이번 주에 열리는 행사 중 포스터가 있는 것을 유형별로 하나씩 고른다
+function pickCuration(items: Activity[]) {
+  const withImg = (list: Activity[]) => list.filter((a) => a.image_url);
+  let pool = withImg(applyConditions(items, { date: "thisweek" }));
+  if (pool.length < 3) pool = withImg(applyConditions(items, {}));
+  const out: Activity[] = [];
+  for (const t of ["전시", "공연", "축제"]) {
+    const f = pool.find((a) => a.activity_type === t && !out.includes(a));
+    if (f) out.push(f);
+  }
+  for (const a of pool) {
+    if (out.length >= 3) break;
+    if (!out.includes(a)) out.push(a);
+  }
+  return out.slice(0, 3);
+}
+
+function CurationTile({ a, onPick }: { a: Activity; onPick: (a: Activity) => void }) {
+  const [imgOk, setImgOk] = useState(true);
   return (
-    <div className="hero-art" aria-hidden="true">
-      {shapes.map((st, i) => (
-        <span key={i} style={st} />
-      ))}
-      <p>together.</p>
-    </div>
+    <button className="cur-tile" onClick={() => onPick(a)} aria-label={`${a.title}로 모임 초안 만들기`}>
+      {imgOk && a.image_url ? <img src={a.image_url} alt="" onError={() => setImgOk(false)} /> : <Postcard seed={a.activity_id} />}
+      <span className="cur-label">
+        <small>
+          {a.activity_type}
+          {a.region ? ` · ${a.region}` : ""} · {fmtPeriod(a)}
+        </small>
+        <b>{a.title}</b>
+      </span>
+    </button>
+  );
+}
+
+export function Curation({ items, onPick }: { items: Activity[]; onPick: (a: Activity) => void }) {
+  const picks = useMemo(() => pickCuration(items), [items]);
+  return (
+    <figure className="curation">
+      <div className="cur-grid">
+        {picks.length > 0
+          ? picks.map((a) => <CurationTile key={a.activity_id} a={a} onPick={onPick} />)
+          : [0, 1, 2].map((i) => (
+              <div key={i} className="cur-tile" aria-hidden="true">
+                <Postcard seed={i} />
+              </div>
+            ))}
+      </div>
+      <figcaption>
+        이번 주의 큐레이션
+        <span>공공 데이터 속 이번 주 행사 · 포스터를 누르면 모임 초안으로 가요</span>
+      </figcaption>
+    </figure>
   );
 }
 

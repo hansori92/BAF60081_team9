@@ -6,8 +6,8 @@ import Ask from "./screens/Ask";
 import Draft from "./screens/Draft";
 
 const TABS: [string, string][] = [
-  ["search", "AI 검색"],
-  ["ask", "AI 동행 플래너"],
+  ["search", "행사 찾기"],
+  ["ask", "동행 플래너"],
   ["draft", "모임 초안"],
 ];
 
@@ -62,26 +62,25 @@ export default function App() {
 
   return (
     <>
+      <div className="util">
+        <nav className="util-in quick-links" aria-label="프로젝트 바로가기">
+          {EXT_LINKS.map(([href, label, title]) => (
+            <a key={href} href={href} target="_blank" rel="noreferrer" title={title} className="ext-pill">
+              {label} ↗
+            </a>
+          ))}
+        </nav>
+      </div>
       <header className="top">
         <div className="top-in">
-          <div className="brand-wrap">
-            <a className="brand" href="#search">
-              <b>같이 갈래?</b>
-              <span className="en">let&apos;s go together.</span>
-              <small>AI 프로토타입</small>
-            </a>
-          </div>
+          <a className="brand" href="#search">
+            <b>같이 갈래?</b>
+            <small>AI 프로토타입</small>
+          </a>
           <nav className="tabs" aria-label="AI 주요 기능 화면">
             {TABS.map(([k, label]) => (
               <a key={k} href={`#${k}`} className={route.tab === k ? "on" : ""}>
                 {label}
-              </a>
-            ))}
-          </nav>
-          <nav className="quick-links" aria-label="프로젝트 바로가기">
-            {EXT_LINKS.map(([href, label, title]) => (
-              <a key={href} href={href} target="_blank" rel="noreferrer" title={title} className="ext-pill">
-                {label} ↗
               </a>
             ))}
           </nav>
