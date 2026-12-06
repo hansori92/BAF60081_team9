@@ -31,3 +31,34 @@ services:
         value: 3.12.7
       - key: TZ
         value: Asia/Seoul
+      # AI 설정. 키가 없으면 AI API만 503을 돌려준다.
+      - key: LLM_BASE_URL
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        sync: false
+      - key: LLM_REASONING
+        sync: false
+      - key: LLM_FALLBACK_BASE_URL
+        sync: false
+      - key: LLM_FALLBACK_API_KEY
+        sync: false
+      - key: LLM_FALLBACK_MODEL
+        sync: false
+      - key: LLM_FALLBACK_REASONING
+        sync: false
+      - key: LLM_TIMEOUT
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: EMBED_MODEL
+        sync: false
+      - key: EMBED_DIM
+        sync: false
+      - key: RAG_TOP_K
+        sync: false
+      - key: RAG_MIN_SIM
+        sync: false
+      - key: PROMPT_VERSION
+        sync: false

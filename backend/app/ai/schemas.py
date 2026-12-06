@@ -1,0 +1,54 @@
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+DatePreset = Literal["today", "tomorrow", "weekend", "thisweek", "nextweek", "month"]
+
+
+class ParseLLMOut(BaseModel):
+    city: Literal["서울", "대전"] | None
+    region: str | None
+    activity_type: Literal["공연", "축제", "전시", "러닝"] | None
+    date_preset: DatePreset | None
+    max_cost: int | None = Field(None, ge=0)
+    free_only: bool = False
+    age_months: int | None = Field(None, ge=0, le=300)
+    max_runtime: int | None = Field(None, ge=1, le=600)
+    unsupported_preferences: list[str] = Field(default_factory=list)
+
+
+class ParseRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=300)
+
+
+class ParseResponse(BaseModel):
+    conditions: ParseLLMOut
+    confidence: float
+    recognized: int
+    server_fixes: list[str]
+    log_id: int | None = None
+    meta: dict
+
+
+class DraftRequest(BaseModel):
+    activity_id: int
+    tone: Literal["friendly", "short", "polite"] = "friendly"
+
+
+class DraftLLMOut(BaseModel):
+    name: str = Field(max_length=60)
+    intro: str = Field(max_length=400)
+
+
+class DraftResponse(BaseModel):
+    draft: dict
+    ai_fields: list[str]
+    warnings: list[str]
+    log_id: int | None = None
+    meta: dict
+
+
+class FeedbackRequest(BaseModel):
+    log_id: int
+    score: Literal[1, -1]
+    reason: str | None = Field(None, max_length=200)

@@ -150,3 +150,25 @@ create table if not exists collect_runs (
   ok boolean default true,
   details text                          -- 옵션 + 출처·지역별 결과 (JSON 문자열)
 );
+
+-- AI 호출·캐시·오류·사용자 평가 기록. 백엔드 시작 시 없으면 자동으로 만든다.
+create table if not exists ai_logs (
+  id serial primary key,
+  created_at timestamp default now(),
+  endpoint varchar(32) not null,
+  prompt_version varchar(16) not null,
+  provider varchar(32),
+  model varchar(128),
+  latency_ms integer default 0,
+  prompt_tokens integer default 0,
+  completion_tokens integer default 0,
+  ok boolean not null,
+  error_code varchar(32),
+  cache_hit boolean default false,
+  fallback_used boolean default false,
+  grounded boolean,
+  dropped_count integer,
+  input_text varchar(300) not null,
+  feedback integer,
+  feedback_reason varchar(200)
+);
