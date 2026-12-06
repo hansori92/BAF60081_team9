@@ -3,6 +3,8 @@ import argparse
 from collections import Counter
 from contextlib import ExitStack, contextmanager
 from datetime import date, datetime
+import hashlib
+import math
 import json
 from pathlib import Path
 import re
@@ -11,9 +13,106 @@ import sys
 from time import perf_counter, sleep
 from unittest.mock import patch
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 BASE_DATE = date(2026, 12, 6)
+
+
+class CachedEmbedder:
+    """설정 이름 대신 실제 API 입력을 키로 삼아 문서·질문 벡터를 재사용한다."""
+    def __init__(self, embedder, path, identity, *, embed_sleep=3.0):
+        from app.ai.embed import GeminiEmbedder
+
+        self.embedder = embedder
+        self.path = Path(path)
+        self.identity = dict(identity)
+        self.real = isinstance(embedder, GeminiEmbedder)
+        self.embed_sleep = embed_sleep
+        self.called = False
+        self.dirty = False
+        self.vectors = {}
+        if self.real:
+            # Gemini 내부 재시도만 사용해 재시도가 겹치지 않게 한다 (총 4회 시도).
+            embedder.retry_delays = (30, 60, 90)
+        if self.path.exists():
+            with np.load(self.path, allow_pickle=False) as data:
+                keys, vectors = data["keys"], data["vectors"]
+                self._validate(vectors, len(keys))
+                self.vectors = {str(key): vector.tolist() for key, vector in zip(keys, vectors)}
+
+    def key(self, final_input, kind):
+        raw = f"{self.identity['model']}|{self.identity['dimension']}|{kind}|{final_input}"
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+    def _validate(self, vectors, count):
+        array = np.asarray(vectors, dtype=np.float64)
+        if array.shape != (count, self.identity["dimension"]) or not np.isfinite(array).all():
+            raise ValueError("캐시 벡터의 개수·차원·숫자가 맞지 않아요.")
+        return array
+
+    def save(self):
+        if not self.dirty:
+            return
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = self.path.with_suffix(".npz.tmp")
+        with temporary.open("wb") as handle:
+            np.savez_compressed(handle, keys=np.asarray(list(self.vectors)),
+                                vectors=np.asarray(list(self.vectors.values()), dtype=np.float64))
+        temporary.replace(self.path)
+        self.dirty = False
+
+    def seed_index(self, path):
+        """기존 색인의 원문·제목으로 document 접두어를 정확히 복원한다."""
+        from app.ai.embed import _inputs
+
+        path = Path(path)
+        stamp = path.with_suffix(".json")
+        if not path.exists() or (stamp.exists() and json.loads(stamp.read_text()) != self.identity):
+            return 0
+        added = 0
+        with np.load(path, allow_pickle=False) as data:
+            if not {"metadata", "vectors"}.issubset(data.files):
+                return 0
+            metadata = json.loads(str(data["metadata"]))
+            vectors = self._validate(data["vectors"], len(metadata))
+            for row, vector in zip(metadata, vectors):
+                chunk = row.get("chunk", {})
+                if not {"content", "kind", "title"}.issubset(chunk):
+                    continue
+                final_input = _inputs([chunk["content"]], "document", [chunk["title"]])[0]
+                key = self.key(final_input, "document")
+                if key not in self.vectors:
+                    self.vectors[key] = vector.tolist()
+                    added += 1
+        self.dirty = self.dirty or bool(added)
+        self.save()
+        return added
+
+    def embed_texts(self, texts, kind, titles=None):
+        from app.ai.embed import _inputs
+
+        keys = [self.key(text, kind) for text in _inputs(texts, kind, titles)]
+        missing = {}
+        for index, key in enumerate(keys):
+            if key not in self.vectors:
+                missing.setdefault(key, index)
+        pending = list(missing.items())
+        for start in range(0, len(pending), 50):
+            batch = pending[start:start+50]
+            if self.real and self.called and self.embed_sleep:
+                sleep(self.embed_sleep)
+            batch_titles = [titles[i] for _, i in batch] if titles is not None else None
+            vectors = self.embedder.embed_texts([texts[i] for _, i in batch], kind, batch_titles)
+            vectors = self._validate(vectors, len(batch))
+            self.called = True
+            for (key, _), vector in zip(batch, vectors):
+                self.vectors[key] = vector.tolist()
+            self.dirty = True
+            # 질문도 성공한 묶음마다 다음 요청 전에 디스크에 남긴다.
+            self.save()
+        return [list(self.vectors[key]) for key in keys]
 
 
 def empty_conditions():
@@ -66,14 +165,28 @@ def prepare_index(db, config, embedder, directory, identity, progress=print):
     store = MemoryStore.load(path) if compatible else MemoryStore()
     progress(f"색인 {config}: {'저장본 불러옴' if compatible else '새로 만듦'} ({path})")
     activities = db.query(Activity).order_by(Activity.activity_id).all()
-    stats = index_activities(activities, store, embedder, config, progress=progress)
+    def checkpoint():
+        if isinstance(embedder, CachedEmbedder):
+            embedder.save()
+        directory.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_suffix(".npz.tmp")
+        store.save(temporary)
+        temporary.replace(path)
+        temporary_stamp = stamp.with_suffix(".json.tmp")
+        temporary_stamp.write_text(json.dumps(identity, ensure_ascii=False), encoding="utf-8")
+        temporary_stamp.replace(stamp)
+
+    # 모델이 바뀐 경우에도 빈 색인과 새 모델 기록을 먼저 함께 남긴다.
+    checkpoint()
+    try:
+        stats = index_activities(activities, store, embedder, config, progress=progress, on_batch=checkpoint)
+    finally:
+        checkpoint()
     keep = {a.activity_id for a in activities}
     stale = {h.activity_id for h in store.search(config, [0.0]*768, None, store.count(config))} - keep
     for aid in stale:
         stats["deleted"] += store.delete_missing(config, aid, [])
-    directory.mkdir(parents=True, exist_ok=True)
-    store.save(path)
-    stamp.write_text(json.dumps(identity, ensure_ascii=False), encoding="utf-8")
+    checkpoint()
     progress(f"색인 {config} 완료: 조각 {stats['chunks_total']}, 새 임베딩 {stats['embedded']}, "
              f"같은 내용 건너뜀 {stats['skipped_same']}, 삭제 {stats['deleted']}")
     return store, stats
@@ -317,6 +430,8 @@ def parser():
     def common(target, sub=False):
         default = argparse.SUPPRESS if sub else False
         target.add_argument("--fake", action="store_true", default=default)
+        target.add_argument("--embed-sleep", type=float, default=argparse.SUPPRESS if sub else 3.0,
+                            help="실제 임베딩 요청 묶음 사이 대기 시간 (기본 3초)")
         for name, value in (("corpus", ROOT/"eval/corpus_20261206.json"), ("golden", ROOT/"eval/golden.jsonl"),
                             ("index-dir", ROOT/"eval/index"), ("results-dir", ROOT/"eval/results")):
             target.add_argument(f"--{name}", type=Path, default=argparse.SUPPRESS if sub else value)
@@ -348,6 +463,8 @@ def main(argv=None):
         command.error("설정은 A,B,C,D,E 중에서 골라 주세요.")
     if args.mode == "answer" and (args.repeat < 1 or args.sleep < 0 or not -1 <= args.min_sim <= 1):
         command.error("반복은 1 이상, 대기는 0 이상, 유사도는 -1~1이어야 해요.")
+    if not math.isfinite(args.embed_sleep) or args.embed_sleep < 0:
+        command.error("임베딩 대기는 0 이상의 유한한 숫자여야 해요.")
     questions = [json.loads(line) for line in args.golden.read_text(encoding="utf-8").splitlines() if line.strip()]
     if args.mode == "answer" and args.ids:
         ids = set(args.ids.split(","))
@@ -392,6 +509,9 @@ def main(argv=None):
         if identity["dimension"] != 768:
             command.error("기존 검색 저장소는 임베딩 768차원을 사용해요.")
         index_dir = args.index_dir / "fake" if args.fake else args.index_dir
+        embedder = CachedEmbedder(embedder, index_dir / "emb_cache.npz", identity, embed_sleep=args.embed_sleep)
+        seeded = embedder.seed_index(index_dir / "A.npz")
+        print(f"임베딩 캐시: {len(embedder.vectors)}개 (기존 A 색인에서 {seeded}개 추가)", flush=True)
         summaries = []
         with corpus_session(args.corpus) as db:
             print(f"기준일: {BASE_DATE} | 문항: {len(questions)} | 가짜 실행: {args.fake}")
@@ -404,7 +524,7 @@ def main(argv=None):
                            llm_model=("fake-llm" if args.fake else providers[0].model) if args.mode == "answer" else "호출 없음",
                            provider=("fake" if args.fake else args.provider) if args.mode == "answer" else "없음", prompt_version=prompt, repeat=getattr(args, "repeat", 1),
                            executed_at=datetime.now().astimezone().isoformat(), fake=args.fake,
-                           min_sim=getattr(args, "min_sim", None), sleep=getattr(args, "sleep", None),
+                           min_sim=getattr(args, "min_sim", None), sleep=getattr(args, "sleep", None), embed_sleep=args.embed_sleep,
                            corpus=str(args.corpus), golden=str(args.golden), index_stats=stats)
                 if args.mode == "answer":
                     rows = answer(db, store, embedder, questions, repeat=args.repeat, delay=args.sleep)

@@ -5,14 +5,19 @@ os.environ["USE_MEMORY"] = "1"
 from contextlib import redirect_stdout
 from datetime import date, datetime
 import importlib.util
+import hashlib
 import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from types import SimpleNamespace
+
+import numpy as np
+from google.genai import errors
 from unittest.mock import Mock, patch
 
-from app.ai import ask as pipeline, llm
+from app.ai import ask as pipeline, embed, llm
 from app.ai.chunking import build_chunks
 from app.ai.embed import FakeEmbedder
 from app.ai.filters import allowed_ids
@@ -155,6 +160,147 @@ class EvalHarnessTests(unittest.TestCase):
         sizes = [len(call.args[0]) for call in batched.embed_texts.call_args_list]
         self.assertTrue(all(size <= 3 for size in sizes))
         self.assertEqual(sum(sizes), store.count("A"))
+
+    def cached_embedder(self, raw=None, name="emb_cache.npz", **kwargs):
+        return harness.CachedEmbedder(raw if raw is not None else Mock(wraps=FakeEmbedder()),
+                                      self.directory / name, dict(model="FakeEmbedder", dimension=768), **kwargs)
+
+    def test_embedding_cache_persists_queries_documents_and_deduplicates(self):
+        cached = self.cached_embedder()
+        expected = cached.embed_texts(["같은 글", "같은 글"], "document", ["제목", "제목"])
+        self.assertEqual(len(cached.embedder.embed_texts.call_args.args[0]), 1)
+        cached.embed_texts(["같은 글"], "query")
+        cached.embedder.embed_texts.reset_mock()
+        loaded = self.cached_embedder(cached.embedder)
+        self.assertEqual(loaded.embed_texts(["같은 글"]*2, "document", ["제목"]*2), expected)
+        loaded.embed_texts(["같은 글"], "query")
+        loaded.embed_texts([], "query")
+        loaded.embedder.embed_texts.assert_not_called()
+        final_input = "title: 제목 | text: 같은 글"
+        self.assertIn(hashlib.sha256(f"FakeEmbedder|768|document|{final_input}".encode()).hexdigest(), loaded.vectors)
+        loaded.embed_texts(["같은 글"], "document", ["다른 제목"])
+        self.assertEqual(loaded.embedder.embed_texts.call_count, 1)
+        changed = harness.CachedEmbedder(cached.embedder, cached.path, dict(model="다른 모델", dimension=768))
+        cached.embedder.embed_texts.reset_mock()
+        changed.embed_texts(["같은 글"], "query")
+        cached.embedder.embed_texts.assert_called_once()
+        self.assertNotEqual(loaded.key(final_input, "document"),
+                            self.cached_embedder(name="other.npz").key(final_input, "query"))
+        loaded.identity["dimension"] = 256
+        self.assertNotEqual(loaded.key(final_input, "document"), cached.key(final_input, "document"))
+
+    def test_same_meta_is_reused_across_all_five_configs_and_query_is_cached(self):
+        for activity in self.db.query(Activity).all():
+            activity.detail_text = activity.image_text = None
+        self.db.commit()
+        cached = self.cached_embedder()
+        identity = cached.identity
+        index_dir = self.directory / "indexes"
+        store, _ = harness.prepare_index(self.db, "A", cached, index_dir, identity, lambda _: None)
+        harness.retrieve(self.db, store, cached, "A", [question()], progress=lambda _: None)
+        cached.embedder.embed_texts.reset_mock()
+        with patch.object(harness, "sleep") as pause:
+            for config in "ABCDE":
+                store, _ = harness.prepare_index(self.db, config, cached, index_dir, identity, lambda _: None)
+                harness.retrieve(self.db, store, cached, config, [question()], progress=lambda _: None)
+        cached.embedder.embed_texts.assert_not_called()
+        pause.assert_not_called()
+
+    def test_seed_existing_index_reconstructs_document_prefix_and_checks_identity(self):
+        identity = dict(model="FakeEmbedder", dimension=768)
+        store, _ = harness.prepare_index(self.db, "A", FakeEmbedder(), self.directory, identity, lambda _: None)
+        cached = self.cached_embedder()
+        self.assertEqual(cached.seed_index(self.directory / "A.npz"), store.count("A"))
+        chunks = [c for a in self.db.query(Activity).all() for c in build_chunks(a)]
+        cached.embed_texts([c.content for c in chunks], "document", [c.title for c in chunks])
+        cached.embedder.embed_texts.assert_not_called()
+        self.assertEqual(cached.seed_index(self.directory / "A.npz"), 0)
+        (self.directory / "A.json").write_text(json.dumps(dict(model="other", dimension=768)))
+        self.assertEqual(self.cached_embedder(name="other.npz").seed_index(self.directory / "A.npz"), 0)
+        np.savez(self.directory / "old.npz", vectors=np.zeros((1, 768)))
+        self.assertEqual(cached.seed_index(self.directory / "old.npz"), 0)
+
+    def test_index_and_cache_checkpoint_each_50_and_resume_after_failure(self):
+        self.db.add_all([Activity(activity_id=i, activity_type="러닝", title=f"사용자 러닝 {i}", source="user")
+                        for i in range(5, 107)])
+        self.db.commit()
+        fake = FakeEmbedder()
+        raw = Mock()
+        cached = self.cached_embedder(raw)
+        path = self.directory / "A.npz"
+        calls = 0
+
+        def fail_second(texts, kind, titles=None):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                self.assertEqual(MemoryStore.load(path).count("A"), 50)
+                with np.load(cached.path, allow_pickle=False) as data:
+                    self.assertEqual(len(data["keys"]), 50)
+                self.assertEqual(json.loads(path.with_suffix(".json").read_text()), cached.identity)
+                raise llm.LLMError("rate_limit", "제한")
+            return fake.embed_texts(texts, kind, titles)
+
+        raw.embed_texts.side_effect = fail_second
+        with self.assertRaises(llm.LLMError):
+            harness.prepare_index(self.db, "A", cached, self.directory, cached.identity, lambda _: None)
+        self.assertEqual(MemoryStore.load(path).count("A"), 50)
+        resumed = self.cached_embedder()
+        store, stats = harness.prepare_index(self.db, "A", resumed, self.directory, resumed.identity, lambda _: None)
+        self.assertEqual(stats["skipped_same"], 50)
+        self.assertEqual(sum(len(c.args[0]) for c in resumed.embedder.embed_texts.call_args_list), store.count("A")-50)
+        self.assertTrue(all(len(c.args[0]) <= 50 for c in resumed.embedder.embed_texts.call_args_list))
+        resumed.embedder.embed_texts.reset_mock()
+        harness.prepare_index(self.db, "A", resumed, self.directory, resumed.identity, lambda _: None)
+        resumed.embedder.embed_texts.assert_not_called()
+
+    def test_query_cache_keeps_completed_batch_when_next_batch_fails(self):
+        raw = Mock(wraps=FakeEmbedder())
+        raw.embed_texts.side_effect = [FakeEmbedder().embed_texts([str(i) for i in range(50)], "query"),
+                                      llm.LLMError("rate_limit", "제한")]
+        cached = self.cached_embedder(raw)
+        with self.assertRaises(llm.LLMError):
+            cached.embed_texts([str(i) for i in range(51)], "query")
+        resumed = self.cached_embedder()
+        resumed.embed_texts([str(i) for i in range(51)], "query")
+        resumed.embedder.embed_texts.assert_called_once_with(["50"], "query", None)
+
+    def test_real_embedding_uses_30_60_90_retry_and_only_sleeps_between_misses(self):
+        client = Mock()
+        response = lambda n: SimpleNamespace(embeddings=[SimpleNamespace(values=[.1]*768) for _ in range(n)])
+        limited = errors.ClientError(429, {"error": {"message": "test"}})
+        client.models.embed_content.side_effect = [limited, limited, limited, response(50), response(1)]
+        settings = Settings(_env_file=None, gemini_api_key="fake")
+        with patch.object(embed, "get_settings", return_value=settings), patch.object(embed.genai, "Client") as factory, \
+             patch.object(embed, "sleep") as retry_pause, patch.object(harness, "sleep") as batch_pause:
+            factory.return_value.__enter__.return_value = client
+            cached = self.cached_embedder(embed.GeminiEmbedder(), embed_sleep=2)
+            cached.embed_texts([str(i) for i in range(51)], "query")
+            self.assertEqual([c.args[0] for c in retry_pause.call_args_list], [30, 60, 90])
+            batch_pause.assert_called_once_with(2)
+            self.assertEqual(client.models.embed_content.call_count, 5)
+            client.models.embed_content.reset_mock()
+            batch_pause.reset_mock()
+            cached.embed_texts([str(i) for i in range(51)], "query")
+            client.models.embed_content.assert_not_called()
+            batch_pause.assert_not_called()
+            client.models.embed_content.side_effect = limited
+            retry_pause.reset_mock()
+            with self.assertRaises(llm.LLMError) as ctx:
+                cached.embed_texts(["새 질문"], "query")
+            self.assertEqual(ctx.exception.code, "rate_limit")
+            self.assertEqual(client.models.embed_content.call_count, 4)
+            self.assertEqual([c.args[0] for c in retry_pause.call_args_list], [30, 60, 90])
+            self.assertNotIn(cached.key(embed._inputs(["새 질문"], "query", None)[0], "query"), cached.vectors)
+
+    def test_embed_sleep_cli_default_and_both_positions(self):
+        self.assertEqual(harness.parser().parse_args(["retrieval"]).embed_sleep, 3)
+        self.assertEqual(harness.parser().parse_args(["--embed-sleep", "1", "retrieval"]).embed_sleep, 1)
+        self.assertEqual(harness.parser().parse_args(["retrieval", "--embed-sleep", "0"]).embed_sleep, 0)
+        with redirect_stdout(io.StringIO()), patch("sys.stderr", new_callable=io.StringIO):
+            for value in ("-1", "nan", "inf"):
+                with self.assertRaises(SystemExit):
+                    harness.main(["retrieval", "--embed-sleep", value])
 
     def test_threshold_boundary_distributions_and_no_safe_candidate(self):
         rows = [dict(should_refuse=True, top_score=0.52), dict(should_refuse=True, top_score=None),

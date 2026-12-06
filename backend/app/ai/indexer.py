@@ -5,7 +5,7 @@ from app.ai.store import content_hash
 from app.models import Activity
 
 
-def index_activities(activities, store, embedder, config="A", *, batch_size=50, progress=None):
+def index_activities(activities, store, embedder, config="A", *, batch_size=50, progress=None, on_batch=None):
     if config not in CONFIGS:
         raise ValueError("청킹 설정은 A~E 중 하나여야 해요.")
     if batch_size < 1:
@@ -24,6 +24,8 @@ def index_activities(activities, store, embedder, config="A", *, batch_size=50, 
         if progress:
             progress(f"색인 {config}: {len(pending)}개 임베딩, 누적 {result['embedded']}개")
         pending.clear()
+        if on_batch:
+            on_batch()
 
     for activity in activities:
         chunks = build_chunks(activity, config)

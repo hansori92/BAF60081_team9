@@ -21,8 +21,9 @@ def _inputs(texts, kind, titles):
 
 
 class GeminiEmbedder:
-    def __init__(self, progress=None):
+    def __init__(self, progress=None, *, retry_delays=(20, 20, 20)):
         self.progress = progress
+        self.retry_delays = retry_delays
 
     def embed_texts(self, texts, kind, titles=None):
         settings = get_settings()
@@ -34,7 +35,7 @@ class GeminiEmbedder:
                           http_options=types.HttpOptions(timeout=int(settings.llm_timeout * 1000))) as client:
             for start in range(0, len(inputs), 50):
                 batch = inputs[start:start+50]
-                for attempt in range(4):
+                for attempt in range(len(self.retry_delays) + 1):
                     try:
                         response = client.models.embed_content(
                             model=settings.embed_model,
@@ -43,10 +44,11 @@ class GeminiEmbedder:
                         )
                         break
                     except errors.APIError as exc:
-                        if exc.code == 429 and attempt < 3:
+                        if exc.code == 429 and attempt < len(self.retry_delays):
+                            delay = self.retry_delays[attempt]
                             if self.progress:
-                                self.progress("임베딩 요청 제한: 20초 뒤 재시도해요.")
-                            sleep(20)
+                                self.progress(f"임베딩 요청 제한: {delay}초 뒤 재시도해요.")
+                            sleep(delay)
                             continue
                         code = "rate_limit" if exc.code == 429 else "upstream"
                         raise LLMError(code, "임베딩 요청을 처리하지 못했어요.") from None
