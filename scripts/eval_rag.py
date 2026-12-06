@@ -246,7 +246,8 @@ def diagnose(question, result):
     source_ids = {s["activity"]["activity_id"] for s in result["sources"]}
     text = norm(" ".join(s["text"] for s in result["sentences"]))
     values = question.get("expect_contains", [])
-    matched = [v for v in values if norm(v) in text]
+    # 행사명 끝의 지역 꼬리표('[대전]')는 답에서 생략해도 같은 행사로 본다.
+    matched = [v for v in values if norm(re.sub(r"\s*\[[^\[\]]+\]\s*$", "", v)) in text]
     search_ok = bool(expected & source_ids) if expected else None
     forbidden = [v for v in question.get("must_not_contain", []) if norm(v) in text]
     verify_ok = not result.get("dropped") and result.get("trace", {}).get("reason") != "verification_failed"
@@ -332,8 +333,8 @@ def answer(db, store, embedder, questions, *, repeat=1, delay=8.0, today=BASE_DA
                                               today=today, strict_rate_limit=True)
                         break
                     except llm.LLMError as exc:
-                        if exc.code == "rate_limit" and attempt == 0:
-                            print(f"답변 {question['id']}: 한도 초과, 30초 뒤 한 번 재시도", flush=True)
+                        if exc.code in ("rate_limit", "upstream") and attempt == 0:
+                            print(f"답변 {question['id']}: {exc.code}, 30초 뒤 한 번 재시도", flush=True)
                             sleep(30)
                             llm.cache_clear()
                             continue
@@ -448,7 +449,10 @@ def parser():
     retrieval.add_argument("--configs", default="A,B,C,D,E")
     answering = sub.add_parser("answer", help="조건 추출·답변·검증 파이프라인 실행")
     answering.add_argument("--config", choices=CONFIGS, default="A")
-    answering.add_argument("--prompt", choices=("v0", "v1", "v2", "v3"), default="v3")
+    answering.add_argument("--prompt", choices=("v0", "v1", "v2", "v3", "v4"), default="v3",
+                           help="답변(ask) 프롬프트 버전")
+    answering.add_argument("--parse-prompt", choices=("v0", "v1", "v2", "v3"), default="v3",
+                           help="조건 추출 프롬프트 버전 (답변 프롬프트 비교 때는 고정)")
     answering.add_argument("--repeat", type=int, default=1)
     answering.add_argument("--provider", choices=("primary", "fallback"), default="primary")
     answering.add_argument("--ids", help="예: q01,q05")
@@ -502,6 +506,11 @@ def main(argv=None):
         prompt = getattr(args, "prompt", "none")
         if args.mode == "answer":
             settings.prompt_version = prompt
+            from app.ai import parse as parse_module
+            from app.ai.prompts import get_prompt_version as _version
+            parse_version = args.parse_prompt
+            stack.enter_context(patch.object(parse_module, "get_prompt_version",
+                                             side_effect=lambda task, version=None: _version(task, version or parse_version)))
             settings.rag_min_sim = args.min_sim
             if args.fake:
                 stack.enter_context(patch.object(llm, "call_structured", side_effect=fake_structured))
@@ -529,7 +538,7 @@ def main(argv=None):
                 run = dict(baseline=str(BASE_DATE), config=config, chunk_size=size, overlap=overlap, header=header,
                            embedding_model=identity["model"], embedding_dimension=identity["dimension"],
                            llm_model=("fake-llm" if args.fake else providers[0].model) if args.mode == "answer" else "호출 없음",
-                           provider=("fake" if args.fake else args.provider) if args.mode == "answer" else "없음", prompt_version=prompt, repeat=getattr(args, "repeat", 1),
+                           provider=("fake" if args.fake else args.provider) if args.mode == "answer" else "없음", prompt_version=prompt, parse_prompt_version=getattr(args, "parse_prompt", None), repeat=getattr(args, "repeat", 1),
                            executed_at=datetime.now().astimezone().isoformat(), fake=args.fake,
                            min_sim=getattr(args, "min_sim", None), sleep=getattr(args, "sleep", None), embed_sleep=args.embed_sleep,
                            corpus=str(args.corpus), golden=str(args.golden), index_stats=stats)
