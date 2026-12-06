@@ -1,33 +1,38 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Activity, DemoMode } from "../types";
-import { answerWithRag, wait, type RagAnswer } from "../ai";
+import { answerWithRag, fromApiAnswer, wait, type RagAnswer } from "../ai";
+import { aiAsk, aiFeedback } from "../api";
+import { useRequestSteps } from "../useRequestSteps";
 import { ErrorBox, SourceRow, Proto, StepLoader, type ErrorKind } from "../components";
 
 const EXAMPLES = ["이번 주말 종로구 공연 추천해줘", "서울에서 볼 만한 전시 있어?", "대전 공연 알려줘", "주식 투자는 어떻게 시작해?"];
 const STEPS = ["질문 이해하기", "행사 자료에서 근거 찾기", "근거로만 답변 쓰기", "답변과 출처 대조하기"];
 const DOWN_REASONS = ["질문 조건과 다른 행사", "날짜·가격 정보 불일치", "설명·근거가 부족함"];
 
-type Turn = { q: string; a: RagAnswer; vote?: "up" | "down"; reason?: string; traceOpen?: boolean; copied?: boolean };
+type Turn = { q: string; a: RagAnswer; fallback?: boolean; vote?: "up" | "down"; reason?: string; traceOpen?: boolean; copied?: boolean };
 
 export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[]; demo: DemoMode; onDraft: (a: Activity) => void; onOpen: (a: Activity) => void }) {
   const [q, setQ] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [loading, setLoading] = useState(false);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useRequestSteps(loading && demo === "normal", STEPS.length);
   const [err, setErr] = useState<{ kind: ErrorKind; q: string } | null>(null);
   const [hl, setHl] = useState<string | null>(null);
   const run = useRef(0);
+  const feedbackQueue = useRef(Promise.resolve());
+  useEffect(() => () => { run.current++; }, []);
 
   async function ask(text: string) {
     const question = text.trim();
     if (!question) return;
     const id = ++run.current;
-    const delay = demo === "slow" ? 2000 : 400;
+    const delay = 2000;
     setErr(null);
     setLoading(true);
-    for (let i = 0; i < STEPS.length; i++) {
+    setStep(0);
+    for (let i = 0; demo !== "normal" && i < STEPS.length; i++) {
       setStep(i);
-      await wait(delay);
+      if (demo === "slow") await wait(delay);
       if (id !== run.current) return;
       if (i === 0 && (demo === "rate_limit" || demo === "server_down")) {
         setLoading(false);
@@ -35,9 +40,18 @@ export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[
         return;
       }
     }
-    let a = answerWithRag(question, items);
-    if (demo === "empty") a = answerWithRag("", []);
-    setTurns((t) => [...t, { q: question, a }]);
+    let a: RagAnswer;
+    let fallback = false;
+    if (demo === "normal") {
+      try {
+        a = fromApiAnswer(await aiAsk(question), question);
+      } catch {
+        a = answerWithRag(question, items);
+        fallback = true;
+      }
+    } else a = demo === "empty" ? answerWithRag("", []) : answerWithRag(question, items);
+    if (id !== run.current) return;
+    setTurns((t) => [...t, { q: question, a, fallback }]);
     setQ("");
     setLoading(false);
   }
@@ -50,6 +64,15 @@ export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[
   }
 
   function updateTurn(idx: number, patch: Partial<Turn>) {
+    const turn = turns[idx];
+    const vote = patch.vote ?? turn?.vote;
+    const logId = turn?.a.log_id;
+    if ((patch.vote || patch.reason) && vote && logId != null) {
+      // 👎 직후 사유를 골라도 나중 요청의 사유가 앞선 요청에 덮이지 않게 순서대로 보낸다.
+      feedbackQueue.current = feedbackQueue.current
+        .then(() => aiFeedback(logId, vote, patch.reason ?? turn.reason))
+        .then(() => {}, () => {});
+    }
     setTurns((all) => all.map((x, i) => (i === idx ? { ...x, ...patch } : x)));
   }
 
@@ -107,20 +130,22 @@ export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[
                 </button>
               </div>
 
+              {t.fallback && <p className="small muted">AI 연결 안 됨 · 규칙 기반 결과</p>}
+
               {t.traceOpen && (
                 <ol className="trace-box dev-only">
                   <li>
-                    <b>① 질문 조건 추출</b>: {Object.keys(t.a.parsed.conditions).length > 0 ? JSON.stringify(t.a.parsed.conditions) : "명시된 지역·유형 조건 없음"}
+                    <b>① 질문 조건 추출</b>: {t.a.trace ? JSON.stringify({ conditions: t.a.trace.conditions, parse_error: t.a.trace.parse_error }) : Object.keys(t.a.parsed.conditions).length > 0 ? JSON.stringify(t.a.parsed.conditions) : "명시된 지역·유형 조건 없음"}
                   </li>
                   <li>
-                    <b>② 후보 문서 검색 (RAG Retrieval)</b>: 공공 데이터 {items.length}건 중 조건·키워드 매칭 상위 <b>{t.a.sources.length}건</b> 추출
+                    <b>② 후보 문서 검색 (RAG Retrieval)</b>: {t.a.trace ? JSON.stringify({ candidates: t.a.trace.candidates, retrieved: t.a.trace.retrieved }) : <>공공 데이터 {items.length}건 중 조건·키워드 매칭 상위 <b>{t.a.sources.length}건</b> 추출</>}
                   </li>
                   <li>
-                    <b>③ 근거 기반 생성 (Grounded Generation)</b>: {t.a.noEvidence ? "근거 0건 → 할루시네이션 방지를 위해 생성 중단 및 보류 안내" : `검색된 ${t.a.sources.length}건만 프롬프트 [자료] 구획에 주입해 문장별 출처 번호 부착`}
+                    <b>③ 근거 기반 생성 (Grounded Generation)</b>: {t.a.trace ? JSON.stringify({ model: t.a.trace.model, tokens: t.a.trace.tokens, timings_ms: t.a.trace.timings_ms, prompt_version: t.a.trace.prompt_version, cache_hit: t.a.trace.cache_hit }) : t.a.noEvidence ? "근거 0건 → 할루시네이션 방지를 위해 생성 중단 및 보류 안내" : `검색된 ${t.a.sources.length}건만 프롬프트 [자료] 구획에 주입해 문장별 출처 번호 부착`}
                   </li>
-                  {!t.a.noEvidence && (
+                  {(t.a.trace || !t.a.noEvidence) && (
                     <li>
-                      <b>④ 사후 출처 대조 (Fact Verification)</b>: 생성 문장 내 행사명·기간·가격이 원본 카드와 100% 일치함
+                      <b>④ 사후 출처 대조 (Fact Verification)</b>: {t.a.trace ? JSON.stringify({ reason: t.a.trace.reason, dropped: t.a.dropped }) : "생성 문장 내 행사명·기간·가격이 원본 카드와 100% 일치함"}
                     </li>
                   )}
                 </ol>

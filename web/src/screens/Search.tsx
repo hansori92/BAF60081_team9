@@ -1,6 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Activity, City, Conditions, DatePreset, DemoMode, Parsed, Pref } from "../types";
-import { parseQuery, toSchemaJson, wait } from "../ai";
+import { fromApiParsed, parseQuery, toSchemaJson, wait } from "../ai";
+import { aiParse } from "../api";
+import { useRequestSteps } from "../useRequestSteps";
 import { DATE_LABEL, applyConditions, fmtAgeCond, relaxOptions } from "../filters";
 import { ActivityCard, Curation, ErrorBox, Proto, StepLoader, type ErrorKind } from "../components";
 import { PREFS, PREF_LABEL, rankByPrefs, summarize } from "../prefs";
@@ -16,7 +18,7 @@ function countRecognized(c: Conditions) {
     c.city,
     c.region,
     c.type,
-    c.date,
+    c.date || c.dateFrom || c.dateTo,
     c.free ? "free" : undefined,
     c.maxCost !== undefined ? "cost" : undefined,
     c.ageMonths !== undefined ? "age" : undefined,
@@ -28,7 +30,8 @@ function countRecognized(c: Conditions) {
 export default function Search({ items, loading = false, demo, onDraft, onOpen }: { items: Activity[]; loading?: boolean; demo: DemoMode; onDraft: (a: Activity) => void; onOpen: (a: Activity) => void }) {
   const [q, setQ] = useState("");
   const [phase, setPhase] = useState<Phase>("idle");
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useRequestSteps(phase === "loading" && demo === "normal", STEPS.length);
+  const [fallback, setFallback] = useState(false);
   const [slow, setSlow] = useState(false);
   const [err, setErr] = useState<ErrorKind>("rate_limit");
   const [parsed, setParsed] = useState<Parsed | null>(null);
@@ -38,27 +41,40 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
   const [showJson, setShowJson] = useState(false);
   const [shown, setShown] = useState(PAGE);
   const run = useRef(0);
+  useEffect(() => () => { run.current++; }, []);
 
   async function submit(text: string) {
     const query = text.trim();
     if (!query) return;
     const id = ++run.current;
-    const delay = demo === "slow" ? 2200 : 450;
+    const delay = 2200;
     setQ(query);
     setSlow(demo === "slow");
     setPhase("loading");
     setStep(0);
     setShown(PAGE);
     setShowJson(false);
+    setFallback(false);
 
-    await wait(delay);
+    if (demo === "slow") await wait(delay);
     if (id !== run.current) return;
     if (demo === "rate_limit" || demo === "server_down") {
       setErr(demo);
       setPhase("error");
       return;
     }
-    const p = parseQuery(query);
+    let p: Parsed;
+    let usedFallback = false;
+    if (demo === "normal") {
+      try {
+        p = fromApiParsed(await aiParse(query), query);
+      } catch {
+        p = parseQuery(query);
+        usedFallback = true;
+      }
+    } else p = parseQuery(query);
+    if (id !== run.current) return;
+    setFallback(usedFallback);
     if (demo === "unsure") p.confidence = 0.42;
     let forced = false;
     if (demo === "empty") {
@@ -73,14 +89,14 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
     setEdited(false);
     setForceEmpty(forced);
     setStep(1);
-    await wait(delay);
+    if (demo === "slow") await wait(delay);
     if (id !== run.current) return;
     if (p.confidence < 0.6) {
       setPhase("confirm");
       return;
     }
     setStep(2);
-    await wait(delay / 2);
+    if (demo === "slow") await wait(delay / 2);
     if (id !== run.current) return;
     setPhase("done");
   }
@@ -88,6 +104,7 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
   // AI 없이 조건을 직접 고르는 길. 오류·지연·낮은 확신 어디서든 이리로 빠질 수 있다.
   function manual() {
     run.current++;
+    setFallback(false);
     setParsed({ conditions: {}, ignored: [], confidence: 1 });
     setCond({});
     setEdited(true);
@@ -98,6 +115,7 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
   // 아래 '공연 · 전시 · 축제' 줄: AI 없이 유형 하나로 바로 찾는다
   function pickType(type: string) {
     run.current++;
+    setFallback(false);
     setParsed({ conditions: { type }, ignored: [], confidence: 1 });
     setCond({ type });
     setEdited(true);
@@ -182,6 +200,8 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
       {phase === "loading" && <StepLoader steps={STEPS} current={step} slow={slow} onCancel={manual} />}
 
       {phase === "error" && <ErrorBox kind={err} onRetry={() => submit(q)} onFallback={manual} fallbackLabel="AI 없이 조건 직접 고르기" />}
+
+      {fallback && (phase === "confirm" || phase === "done") && <p className="small muted">AI 연결 안 됨 · 규칙 기반 결과</p>}
 
       {phase === "confirm" && parsed && (
         <div className="state confirm">
@@ -339,6 +359,7 @@ function ConditionBar({ cond, onChange }: { cond: Conditions; onChange: (c: Cond
   if (cond.region) chips.push({ label: cond.region, clear: { ...cond, region: undefined }, kind: "place" });
   if (cond.type) chips.push({ label: cond.type, clear: { ...cond, type: undefined }, kind: "type" });
   if (cond.date) chips.push({ label: DATE_LABEL[cond.date], clear: { ...cond, date: undefined }, kind: "date" });
+  if (cond.dateFrom || cond.dateTo) chips.push({ label: `${cond.dateFrom ?? "…"} ~ ${cond.dateTo ?? "…"}`, clear: { ...cond, dateFrom: undefined, dateTo: undefined }, kind: "date" });
   if (cond.free) chips.push({ label: "무료", clear: { ...cond, free: undefined }, kind: "price" });
   if (cond.maxCost !== undefined) chips.push({ label: `${(cond.maxCost / 10000).toLocaleString("ko-KR")}만 원 이하`, clear: { ...cond, maxCost: undefined }, kind: "price" });
   if (cond.ageMonths !== undefined) chips.push({ label: fmtAgeCond(cond.ageMonths), clear: { ...cond, ageMonths: undefined }, kind: "meta" });
@@ -391,7 +412,7 @@ function ConditionBar({ cond, onChange }: { cond: Conditions; onChange: (c: Cond
           </select>
           </label>
         )}
-        {!cond.date && (
+        {!cond.date && !cond.dateFrom && !cond.dateTo && (
           <label className="cond-field">
             <span>날짜</span>
             <select value="" onChange={(e) => onChange({ ...cond, date: e.target.value as DatePreset })}>

@@ -7,7 +7,8 @@
 // 행사 자체는 지어내지 않고 항상 공공 API에서 받은 실제 데이터에서만 고른다.
 // ─────────────────────────────────────────────────────────────
 import type { Activity, Conditions, DatePreset, Parsed, Pref } from "./types";
-import { DAEJEON_GU, SEOUL_GU, applyConditions, cityOf, fmtAge, fmtCost, fmtPeriod, fmtRuntime } from "./filters";
+import type { AiAskResponse, AiChunk, AiDropped, AiParseResponse, AiTrace } from "./api";
+import { DAEJEON_GU, SEOUL_GU, applyConditions, cityOf, dateRange, fmtAge, fmtCost, fmtPeriod, fmtRuntime } from "./filters";
 import { detailOf, prefScore } from "./prefs";
 
 const ALL_GU = Array.from(new Set([...SEOUL_GU, ...DAEJEON_GU])).sort((a, b) => b.length - a.length);
@@ -107,6 +108,8 @@ export function toSchemaJson(p: Parsed) {
     region: c.region ?? null,
     activity_type: c.type ?? null,
     date_preset: c.date ?? null,
+    date_from: c.dateFrom ?? null,
+    date_to: c.dateTo ?? null,
     max_cost: c.maxCost ?? null,
     free_only: c.free ?? false,
     age_months: c.ageMonths ?? null,
@@ -117,14 +120,63 @@ export function toSchemaJson(p: Parsed) {
   };
 }
 
+// API의 조건 이름만 화면 조건으로 바꾸고, 선호 순위 계산은 기존 규칙을 재사용한다.
+export function fromApiParsed(p: Pick<AiParseResponse, "conditions" | "confidence">, text: string): Parsed {
+  const c = p.conditions;
+  const local = parseQuery(text);
+  const prefText = c.unsupported_preferences.join(" ");
+  const prefs = Array.from(new Set([
+    ...(local.conditions.prefs ?? []),
+    ...(parseQuery(prefText).conditions.prefs ?? []),
+    ...c.unsupported_preferences.filter((value): value is Pref => PREF_RULES.some(([pref]) => pref === value)),
+  ]));
+  const conditions: Conditions = {
+    ...(c.city !== null ? { city: c.city } : {}),
+    ...(c.region !== null ? { region: c.region } : {}),
+    ...(c.activity_type !== null ? { type: c.activity_type } : {}),
+    ...(c.max_cost !== null ? { maxCost: c.max_cost } : {}),
+    ...(c.free_only ? { free: true } : {}),
+    ...(c.age_months !== null ? { ageMonths: c.age_months } : {}),
+    ...(c.max_runtime !== null ? { maxRuntime: c.max_runtime } : {}),
+    ...(prefs.length ? { prefs } : {}),
+  };
+  if (c.date_from || c.date_to) {
+    if (c.date_from) conditions.dateFrom = c.date_from;
+    if (c.date_to) conditions.dateTo = c.date_to;
+  } else if (c.date_preset === "nextweekend") {
+    const [monday] = dateRange("nextweek");
+    const ymd = (day: number) => {
+      const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + day);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+    conditions.dateFrom = ymd(5);
+    conditions.dateTo = ymd(6);
+  } else if (c.date_preset) conditions.date = c.date_preset;
+  const ignored = c.unsupported_preferences.filter((value) =>
+    !PREF_RULES.some(([pref, re]) => value === pref || re.test(value)),
+  );
+  return { conditions, ignored, confidence: p.confidence };
+}
+
+export function fromApiAnswer(a: AiAskResponse, question: string): RagAnswer {
+  return {
+    ...a,
+    parsed: fromApiParsed(a.parsed, question),
+    sources: a.sources.map(({ activity, score, chunks }) => ({ item: activity, score, chunks })),
+  };
+}
+
 // ── RAG 흉내: 검색 → 근거 문장 + 출처 번호 ───────────────────
 
 export type Sentence = { text: string; refs: number[] };
 export type RagAnswer = {
   sentences: Sentence[];
-  sources: { item: Activity; score: number }[];
+  sources: { item: Activity; score: number; chunks?: AiChunk[] }[];
   noEvidence: boolean;
   parsed: Parsed;
+  dropped?: AiDropped[];
+  trace?: Partial<AiTrace>;
+  log_id?: number | null;
 };
 
 const PARTICLE = /(에서|으로|하고|이랑|랑|에|을|를|이|가|은|는|도|의|와|과)$/;
@@ -199,7 +251,7 @@ export function answerWithRag(question: string, items: Activity[]): RagAnswer {
 export type Tone = "friendly" | "short" | "polite";
 export type MeetupDraft = { name: string; meetAt: string; place: string; capacity: number; intro: string };
 
-function toLocalInput(d: Date) {
+export function toLocalInput(d: Date) {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
