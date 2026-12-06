@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Activity, Pref } from "./types";
 import { SOURCE_LABEL, applyConditions, fmtAge, fmtCost, fmtPeriod, fmtRuntime } from "./filters";
 import { PREF_LABEL, detailOf, evidenceFor } from "./prefs";
+import { fmtMeetAt, useMeetups } from "./meetups";
 
 type Shape = React.CSSProperties;
 
@@ -81,12 +82,14 @@ function CurationTile({ a, onOpen }: { a: Activity; onOpen: (a: Activity) => voi
   );
 }
 
-export function Curation({ items, onOpen }: { items: Activity[]; onOpen: (a: Activity) => void }) {
+export function Curation({ items, onOpen, loading }: { items: Activity[]; onOpen: (a: Activity) => void; loading?: boolean }) {
   const picks = useMemo(() => pickCuration(items), [items]);
   return (
     <figure className="curation">
       <div className="cur-grid">
-        {picks.length > 0
+        {loading
+          ? [0, 1, 2].map((i) => <div key={i} className="cur-tile skeleton" aria-hidden="true" />)
+          : picks.length > 0
           ? picks.map((a) => <CurationTile key={a.activity_id} a={a} onOpen={onOpen} />)
           : [0, 1, 2].map((i) => (
               <div key={i} className="cur-tile" aria-hidden="true">
@@ -102,6 +105,18 @@ export function Curation({ items, onOpen }: { items: Activity[]; onOpen: (a: Act
   );
 }
 
+// 이 행사에 열린 모임 (지난 모임은 뺌). 없으면 아무것도 안 그린다
+function MeetBadge({ a }: { a: Activity }) {
+  const ms = useMeetups(a.activity_id);
+  if (!ms.length) return null;
+  const people = ms.reduce((n, m) => n + m.participant_count, 0);
+  return (
+    <span className="tag meet">
+      모임 {ms.length} · {people}명 참여 중
+    </span>
+  );
+}
+
 export function ActivityCard({ a, onDraft, onOpen, refNo, prefs }: { a: Activity; onDraft?: (a: Activity) => void; onOpen?: (a: Activity) => void; refNo?: number; prefs?: Pref[] }) {
   const [imgOk, setImgOk] = useState(Boolean(a.image_url));
   const age = fmtAge(a);
@@ -110,6 +125,14 @@ export function ActivityCard({ a, onDraft, onOpen, refNo, prefs }: { a: Activity
     <>
       {imgOk && a.image_url ? <img src={a.image_url} alt="" loading="lazy" onError={() => setImgOk(false)} /> : <Postcard seed={a.activity_id} />}
       {refNo && <span className="ref-no">[{refNo}]</span>}
+      {onOpen && (
+        <span className="thumb-hover" aria-hidden="true">
+          <span>
+            {fmtPeriod(a)} · {fmtCost(a)}
+          </span>
+          <b>자세히 보기 →</b>
+        </span>
+      )}
     </>
   );
   return (
@@ -136,12 +159,11 @@ export function ActivityCard({ a, onDraft, onOpen, refNo, prefs }: { a: Activity
             a.title
           )}
         </h3>
-        {(age || runtime) && (
-          <div className="card-tags">
-            {age && <span className="tag">{age}</span>}
-            {runtime && <span className="tag">{runtime}</span>}
-          </div>
-        )}
+        <div className="card-tags">
+          <MeetBadge a={a} />
+          {age && <span className="tag">{age}</span>}
+          {runtime && <span className="tag">{runtime}</span>}
+        </div>
         <p className="meta">
           {a.place ?? "장소 정보 없음"}
           <br />
@@ -159,15 +181,50 @@ export function ActivityCard({ a, onDraft, onOpen, refNo, prefs }: { a: Activity
               </a>
             )}
             {onDraft && (
-              <button className="btn sm" onClick={() => onDraft(a)}>
+              <button className="btn sm card-cta" onClick={() => onDraft(a)}>
                 이 {a.activity_type}
-                {withRo(a.activity_type)} 모임 만들기
+                {withRo(a.activity_type)} 모임 만들기 +
               </button>
             )}
           </div>
         </div>
       </div>
     </article>
+  );
+}
+
+// 동행 플래너 답변 아래의 작은 근거 줄: [번호] 포스터 · 제목 · 기간·장소·가격
+export function SourceRow({ a, refNo, score, onOpen, onDraft, prefs }: { a: Activity; refNo: number; score: number; onOpen: (a: Activity) => void; onDraft: (a: Activity) => void; prefs?: Pref[] }) {
+  const [imgOk, setImgOk] = useState(Boolean(a.image_url));
+  return (
+    <div className="src-row">
+      <span className="src-no">{refNo}</span>
+      <button className="src-thumb" onClick={() => onOpen(a)} aria-label={`${a.title} 자세히 보기`}>
+        {imgOk && a.image_url ? <img src={a.image_url} alt="" loading="lazy" onError={() => setImgOk(false)} /> : <Postcard seed={a.activity_id} />}
+      </button>
+      <div className="src-body">
+        <p className="kicker">
+          {a.activity_type}
+          {a.region ? ` · ${a.region}` : ""} <span className="dev-only score-inline">유사도 {score.toFixed(2)}</span>
+        </p>
+        <button className="title-btn src-title" onClick={() => onOpen(a)}>
+          {a.title}
+        </button>
+        <p className="meta">
+          {fmtPeriod(a)} · {a.place ?? "장소 정보 없음"} · {fmtCost(a)}
+        </p>
+        <MeetBadge a={a} />
+        {prefs && prefs.length > 0 && <EvidenceList a={a} prefs={prefs} />}
+      </div>
+      <div className="src-actions">
+        <button className="btn-ghost sm" onClick={() => onOpen(a)}>
+          자세히
+        </button>
+        <button className="btn sm card-cta" onClick={() => onDraft(a)}>
+          모임 만들기 +
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -291,6 +348,7 @@ export function DetailPanel({ a, onClose, onDraft }: { a: Activity; onClose: () 
   const age = fmtAge(a);
   const runtime = fmtRuntime(a);
   const mapUrl = `https://map.naver.com/p/search/${encodeURIComponent(a.place ?? a.title)}`;
+  const meetups = useMeetups(a.activity_id);
 
   return (
     <div className="drawer-bg" onClick={onClose}>
@@ -345,11 +403,32 @@ export function DetailPanel({ a, onClose, onDraft }: { a: Activity; onClose: () 
               )}
             </div>
           )}
+          <div className="drawer-meet">
+            <h3>이 행사에 열린 모임</h3>
+            {meetups.length > 0 ? (
+              <ul>
+                {meetups.map((m) => (
+                  <li key={m.meetup_id}>
+                    <b>{m.name}</b>
+                    <span>
+                      {fmtMeetAt(m.meet_at)}
+                      {m.place_name ? ` · ${m.place_name}` : ""}
+                    </span>
+                    <em>
+                      {m.participant_count}/{m.capacity}명
+                    </em>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted small">아직 열린 모임이 없어요. 첫 모임을 열면 같이 갈 사람이 여기서 찾아와요.</p>
+            )}
+          </div>
           <p className="src">{credit.length ? credit.join(" · ") : `출처 ${SOURCE_LABEL[a.source] ?? a.source}`}</p>
         </div>
         <div className="drawer-actions">
           <button className="btn" onClick={() => onDraft(a)}>
-            같이 갈 사람 모으기
+            {meetups.length ? "새 모임 열기" : "같이 갈 사람 모으기"}
           </button>
           {a.source_url && (
             <a className="btn-ghost" href={a.source_url} target="_blank" rel="noreferrer">

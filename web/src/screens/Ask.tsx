@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import type { Activity, DemoMode } from "../types";
 import { answerWithRag, wait, type RagAnswer } from "../ai";
-import { ActivityCard, ErrorBox, Proto, StepLoader, type ErrorKind } from "../components";
+import { ErrorBox, SourceRow, Proto, StepLoader, type ErrorKind } from "../components";
 
 const EXAMPLES = ["이번 주말 종로구 공연 추천해줘", "서울에서 볼 만한 전시 있어?", "대전 공연 알려줘", "주식 투자는 어떻게 시작해?"];
 const STEPS = ["질문 이해하기", "행사 자료에서 근거 찾기", "근거로만 답변 쓰기", "답변과 출처 대조하기"];
@@ -179,13 +179,12 @@ export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[
             {t.a.sources.length > 0 && (
               <div className="sources">
                 <p className="small muted">
-                  근거 {t.a.sources.length}건 · 답변의 [1][2]를 누르면 해당 카드가 강조돼요<span className="dev-only"> · 숫자는 질문과의 유사도(시연값)</span>
+                  근거 {t.a.sources.length}건 · 답변의 [1][2]를 누르면 해당 줄이 강조돼요<span className="dev-only"> · 숫자는 질문과의 유사도(시연값)</span>
                 </p>
-                <div className="grid">
+                <div className="src-list">
                   {t.a.sources.map(({ item, score }, i) => (
                     <div key={item.activity_id} id={`t${ti}-ref-${i + 1}`} className={`src-wrap ${hl === `t${ti}-ref-${i + 1}` ? "hl" : ""}`}>
-                      <span className="score dev-only">유사도 {score.toFixed(2)}</span>
-                      <ActivityCard a={item} refNo={i + 1} onDraft={onDraft} onOpen={onOpen} prefs={t.a.parsed.conditions.prefs} />
+                      <SourceRow a={item} refNo={i + 1} score={score} onOpen={onOpen} onDraft={onDraft} prefs={t.a.parsed.conditions.prefs} />
                     </div>
                   ))}
                 </div>

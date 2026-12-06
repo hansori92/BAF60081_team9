@@ -4,7 +4,7 @@ import { parseQuery, toSchemaJson, wait } from "../ai";
 import { DATE_LABEL, applyConditions, fmtAgeCond, relaxOptions } from "../filters";
 import { ActivityCard, Curation, ErrorBox, Proto, StepLoader, type ErrorKind } from "../components";
 import { PREFS, PREF_LABEL, rankByPrefs, summarize } from "../prefs";
-import Browse, { CATS, todayLine } from "./Browse";
+import Browse, { BrowseSkeleton, CATS, todayLine } from "./Browse";
 const EXAMPLES = ["이번 주말 서울 공연", "이번 주말 아이랑 갈 만한 곳", "아이랑 볼 90분 이하 공연", "주차 편한 실내 데이트"];
 const STEPS = ["문장 이해하기", "조건에 맞는 행사 찾기", "결과 정리하기"];
 const PAGE = 12;
@@ -25,7 +25,7 @@ function countRecognized(c: Conditions) {
   ].filter(Boolean).length;
 }
 
-export default function Search({ items, demo, onDraft, onOpen }: { items: Activity[]; demo: DemoMode; onDraft: (a: Activity) => void; onOpen: (a: Activity) => void }) {
+export default function Search({ items, loading = false, demo, onDraft, onOpen }: { items: Activity[]; loading?: boolean; demo: DemoMode; onDraft: (a: Activity) => void; onOpen: (a: Activity) => void }) {
   const [q, setQ] = useState("");
   const [phase, setPhase] = useState<Phase>("idle");
   const [step, setStep] = useState(0);
@@ -129,7 +129,7 @@ export default function Search({ items, demo, onDraft, onOpen }: { items: Activi
     <section>
       <div className="hero hero-home">
         <div className="hero-copy">
-        <p className="eyebrow">{todayLine(items)}</p>
+        <p className="eyebrow">{todayLine(items, loading)}</p>
         <h1>
           주말을
           <br />
@@ -149,34 +149,35 @@ export default function Search({ items, demo, onDraft, onOpen }: { items: Activi
               ✕
             </button>
           )}
-          <button className="btn" type="submit" disabled={!q.trim() || phase === "loading"}>
-            {phase === "loading" ? "찾는 중…" : "검색"}
+          <button className="btn" type="submit" disabled={!q.trim() || phase === "loading" || loading}>
+            {loading ? "준비 중…" : phase === "loading" ? "찾는 중…" : "검색"}
           </button>
         </form>
         <div className="examples" aria-label="추천 예시 질문">
           <span className="ex-label">예시</span>
           {EXAMPLES.map((ex) => (
-            <button key={ex} className="chip-ex" onClick={() => submit(ex)} disabled={phase === "loading"}>
+            <button key={ex} className="chip-ex" onClick={() => submit(ex)} disabled={phase === "loading" || loading}>
               {ex}
             </button>
           ))}
         </div>
         <p className="disclosure">질문은 외부 AI 모델로 보내지고, AI는 틀릴 수 있어요. 이름·연락처 같은 개인정보는 적지 마세요. <span className="dev-only">(지금 프로토타입은 규칙으로 흉내 내서 어디에도 보내지 않아요)</span></p>
         </div>
-        <Curation items={items} onOpen={onOpen} />
+        <Curation items={items} onOpen={onOpen} loading={loading} />
       </div>
 
       <nav className="cats" aria-label="유형으로 바로 찾기">
         {CATS.map((t) => (
-          <button key={t} className={phase === "done" && cond.type === t ? "on" : ""} onClick={() => pickType(t)}>
+          <button key={t} className={phase === "done" && cond.type === t ? "on" : ""} onClick={() => pickType(t)} disabled={loading}>
             {t}
-            <sup>{applyConditions(items, { type: t }).length}</sup>
+            {!loading && <sup>{applyConditions(items, { type: t }).length}</sup>}
           </button>
         ))}
       </nav>
       <div id="results" />
 
-      {phase === "idle" && <Browse items={items} onOpen={onOpen} onDraft={onDraft} onMore={pickType} onManual={manual} />}
+      {phase === "idle" && loading && <BrowseSkeleton />}
+      {phase === "idle" && !loading && <Browse items={items} onOpen={onOpen} onDraft={onDraft} onMore={pickType} onManual={manual} />}
 
       {phase === "loading" && <StepLoader steps={STEPS} current={step} slow={slow} onCancel={manual} />}
 
@@ -331,6 +332,7 @@ const RUNTIME_OPTS: [string, number][] = [
 ];
 
 function ConditionBar({ cond, onChange }: { cond: Conditions; onChange: (c: Conditions) => void }) {
+  const [adding, setAdding] = useState(false);
   // kind는 칩 색: 장소 · 유형 · 날짜 · 가격 · 관람 조건
   const chips: { label: string; clear: Conditions; kind: string }[] = [];
   if (cond.city) chips.push({ label: cond.city, clear: { ...cond, city: undefined, region: undefined }, kind: "place" });
@@ -363,70 +365,98 @@ function ConditionBar({ cond, onChange }: { cond: Conditions; onChange: (c: Cond
           </button>
         </span>
       ))}
-      {!cond.city && (
-        <select aria-label="도시 추가" value="" onChange={(e) => onChange({ ...cond, city: e.target.value as City })}>
-          <option value="">+ 도시</option>
-          <option>서울</option>
-          <option>대전</option>
-        </select>
-      )}
-      {!cond.type && (
-        <select aria-label="유형 추가" value="" onChange={(e) => onChange({ ...cond, type: e.target.value })}>
-          <option value="">+ 유형</option>
-          <option>공연</option>
-          <option>축제</option>
-          <option>전시</option>
-        </select>
-      )}
-      {!cond.date && (
-        <select aria-label="날짜 추가" value="" onChange={(e) => onChange({ ...cond, date: e.target.value as DatePreset })}>
-          <option value="">+ 날짜</option>
-          {(Object.keys(DATE_LABEL) as DatePreset[]).map((k) => (
-            <option key={k} value={k}>
-              {DATE_LABEL[k]}
-            </option>
-          ))}
-        </select>
-      )}
-      {!cond.free && cond.maxCost === undefined && (
-        <select aria-label="가격 추가" value="" onChange={(e) => onChange({ ...cond, ...PRICE_OPTS[Number(e.target.value)][1] })}>
-          <option value="">+ 가격</option>
-          {PRICE_OPTS.map(([label], i) => (
-            <option key={label} value={i}>
-              {label}
-            </option>
-          ))}
-        </select>
-      )}
-      {cond.ageMonths === undefined && (
-        <select aria-label="관람연령 추가" value="" onChange={(e) => onChange({ ...cond, ageMonths: Number(e.target.value) })}>
-          <option value="">+ 관람연령</option>
-          {AGE_OPTS.map(([label, m]) => (
-            <option key={m} value={m}>
-              {label}
-            </option>
-          ))}
-        </select>
-      )}
-      {cond.maxRuntime === undefined && (
-        <select aria-label="러닝타임 추가" value="" onChange={(e) => onChange({ ...cond, maxRuntime: Number(e.target.value) })}>
-          <option value="">+ 러닝타임</option>
-          {RUNTIME_OPTS.map(([label, m]) => (
-            <option key={m} value={m}>
-              {label}
-            </option>
-          ))}
-        </select>
-      )}
-      {prefs.length < PREFS.length && (
-        <select aria-label="선호 추가" value="" onChange={(e) => setPrefs([...prefs, e.target.value as Pref])}>
-          <option value="">+ 선호</option>
-          {PREFS.filter((p) => !prefs.includes(p)).map((p) => (
-            <option key={p} value={p}>
-              {PREF_LABEL[p]}
-            </option>
-          ))}
-        </select>
+      <button className={adding ? "add-cond on" : "add-cond"} onClick={() => setAdding((v) => !v)} aria-expanded={adding}>
+        {adding ? "닫기 ✕" : "+ 조건 추가"}
+      </button>
+      {adding && (
+        <div className="cond-panel">
+        {!cond.city && (
+          <label className="cond-field">
+            <span>도시</span>
+            <select value="" onChange={(e) => onChange({ ...cond, city: e.target.value as City })}>
+            <option value="">고르기</option>
+            <option>서울</option>
+            <option>대전</option>
+          </select>
+          </label>
+        )}
+        {!cond.type && (
+          <label className="cond-field">
+            <span>유형</span>
+            <select value="" onChange={(e) => onChange({ ...cond, type: e.target.value })}>
+            <option value="">고르기</option>
+            <option>공연</option>
+            <option>축제</option>
+            <option>전시</option>
+          </select>
+          </label>
+        )}
+        {!cond.date && (
+          <label className="cond-field">
+            <span>날짜</span>
+            <select value="" onChange={(e) => onChange({ ...cond, date: e.target.value as DatePreset })}>
+            <option value="">고르기</option>
+            {(Object.keys(DATE_LABEL) as DatePreset[]).map((k) => (
+              <option key={k} value={k}>
+                {DATE_LABEL[k]}
+              </option>
+            ))}
+          </select>
+          </label>
+        )}
+        {!cond.free && cond.maxCost === undefined && (
+          <label className="cond-field">
+            <span>가격</span>
+            <select value="" onChange={(e) => onChange({ ...cond, ...PRICE_OPTS[Number(e.target.value)][1] })}>
+            <option value="">고르기</option>
+            {PRICE_OPTS.map(([label], i) => (
+              <option key={label} value={i}>
+                {label}
+              </option>
+            ))}
+          </select>
+          </label>
+        )}
+        {cond.ageMonths === undefined && (
+          <label className="cond-field">
+            <span>관람연령</span>
+            <select value="" onChange={(e) => onChange({ ...cond, ageMonths: Number(e.target.value) })}>
+            <option value="">고르기</option>
+            {AGE_OPTS.map(([label, m]) => (
+              <option key={m} value={m}>
+                {label}
+              </option>
+            ))}
+          </select>
+          </label>
+        )}
+        {cond.maxRuntime === undefined && (
+          <label className="cond-field">
+            <span>러닝타임</span>
+            <select value="" onChange={(e) => onChange({ ...cond, maxRuntime: Number(e.target.value) })}>
+            <option value="">고르기</option>
+            {RUNTIME_OPTS.map(([label, m]) => (
+              <option key={m} value={m}>
+                {label}
+              </option>
+            ))}
+          </select>
+          </label>
+        )}
+        {prefs.length < PREFS.length && (
+          <label className="cond-field">
+            <span>선호 (걸러내지 않고 위로 올려요)</span>
+            <select value="" onChange={(e) => setPrefs([...prefs, e.target.value as Pref])}>
+            <option value="">고르기</option>
+            {PREFS.filter((p) => !prefs.includes(p)).map((p) => (
+              <option key={p} value={p}>
+                {PREF_LABEL[p]}
+              </option>
+            ))}
+          </select>
+          </label>
+        )}
+        </div>
       )}
     </div>
   );

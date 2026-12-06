@@ -5,6 +5,7 @@ import Search from "./screens/Search";
 import Ask from "./screens/Ask";
 import Draft from "./screens/Draft";
 import { DetailPanel } from "./components";
+import { MeetupContext, loadMeetups, type MeetupIndex } from "./meetups";
 
 const TABS: [string, string][] = [
   ["search", "행사 찾기"],
@@ -44,6 +45,10 @@ export default function App() {
   const [demo, setDemo] = useState<DemoMode>("normal");
   const [panelOpen, setPanelOpen] = useState(false);
   const [detail, setDetail] = useState<Activity | null>(null);
+  const [meetups, setMeetups] = useState<MeetupIndex>(new Map());
+  useEffect(() => {
+    loadMeetups().then(setMeetups);
+  }, []);
   // 발표자 보기: JSON·Trace·유사도 같은 발표용 설명은 이걸 켤 때만 보인다 (다음에 열어도 유지)
   const [presenter, setPresenter] = useState(() => localStorage.getItem("presenter") === "1");
   useEffect(() => localStorage.setItem("presenter", presenter ? "1" : "0"), [presenter]);
@@ -70,6 +75,7 @@ export default function App() {
   const open = (a: Activity) => setDetail(a);
 
   return (
+    <MeetupContext.Provider value={meetups}>
     <div className={presenter ? "app presenter" : "app"}>
       <div className="util">
         <nav className="util-in quick-links" aria-label="프로젝트 바로가기">
@@ -105,17 +111,17 @@ export default function App() {
             </button>
           </div>
         )}
-        {!data ? (
+        {route.tab === "search" ? (
+          <Search items={data?.items ?? []} loading={!data} demo={demo} onDraft={toDraft} onOpen={open} />
+        ) : !data ? (
           <div className="boot" role="status">
             <div className="spinner" />
             <p>공공 데이터 불러오는 중… 서버가 잠들어 있으면 최대 15초 걸려요.</p>
           </div>
         ) : route.tab === "ask" ? (
           <Ask items={data.items} demo={demo} onDraft={toDraft} onOpen={open} />
-        ) : route.tab === "draft" ? (
-          <Draft key={route.id ?? "pick"} items={data.items} demo={demo} activityId={route.id} />
         ) : (
-          <Search items={data.items} demo={demo} onDraft={toDraft} onOpen={open} />
+          <Draft key={route.id ?? "pick"} items={data.items} demo={demo} activityId={route.id} onOpen={open} />
         )}
       </main>
 
@@ -155,5 +161,6 @@ export default function App() {
       </div>
       {detail && <DetailPanel a={detail} onClose={() => setDetail(null)} onDraft={toDraft} />}
     </div>
+    </MeetupContext.Provider>
   );
 }
