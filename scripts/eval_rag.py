@@ -239,18 +239,28 @@ def summarize_retrieval(rows):
     return result
 
 
+DATE_FORMS = re.compile(r"(\d{4})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})\s*일?")
+
+
+def same_dates(text):
+    """'2026년 12월 10일'과 '2026.12.10'을 같은 날짜로 본다."""
+    return DATE_FORMS.sub(lambda m: f"{int(m[1])}.{int(m[2])}.{int(m[3])}", text)
+
+
 def diagnose(question, result):
     from app.ai.verify import norm
 
     expected = set(question.get("expected_activity_ids", []))
     source_ids = {s["activity"]["activity_id"] for s in result["sources"]}
-    text = norm(" ".join(s["text"] for s in result["sentences"]))
+    text = norm(same_dates(" ".join(s["text"] for s in result["sentences"])))
     values = question.get("expect_contains", [])
     # 행사명 끝의 지역 꼬리표('[대전]')는 답에서 생략해도 같은 행사로 본다.
-    matched = [v for v in values if norm(re.sub(r"\s*\[[^\[\]]+\]\s*$", "", v)) in text]
+    matched = [v for v in values if norm(same_dates(re.sub(r"\s*\[[^\[\]]+\]\s*$", "", v))) in text]
     search_ok = bool(expected & source_ids) if expected else None
     forbidden = [v for v in question.get("must_not_contain", []) if norm(v) in text]
-    verify_ok = not result.get("dropped") and result.get("trace", {}).get("reason") != "verification_failed"
+    # 정식 거절은 검증 실패가 아니다. 문장이 드롭되었거나, 답했는데 검증에서 막힌 경우만 실패.
+    refused = result["noEvidence"] and not result.get("dropped")
+    verify_ok = refused or (not result.get("dropped") and result.get("trace", {}).get("reason") != "verification_failed")
     if forbidden:
         diagnosis = "생성 문제"
     elif not expected and not question.get("should_refuse", False) and question.get("must_not_contain"):
