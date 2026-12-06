@@ -2,7 +2,11 @@
 from app.ai import llm
 from app.ai.chunking import CONFIGS, build_chunks, value
 from app.ai.store import content_hash
-from app.models import Activity
+from datetime import datetime, time
+
+from sqlalchemy import func
+
+from app.models import Activity, now_kst
 
 
 def index_activities(activities, store, embedder, config="A", *, batch_size=50, progress=None, on_batch=None):
@@ -45,8 +49,12 @@ def index_activities(activities, store, embedder, config="A", *, batch_size=50, 
     return result
 
 
-def reindex(db, store, embedder, config="A", limit=None, activity_ids=None, *, offset=0):
-    q = db.query(Activity).order_by(Activity.activity_id)
+def reindex(db, store, embedder, config="A", limit=None, activity_ids=None, *, offset=0, today=None):
+    # 임베딩 하루 한도 안에서 진행 중 행사부터 색인되도록 지난 행사를 뒤로 보낸다.
+    today = today or now_kst().date()
+    last = func.coalesce(Activity.ends_at, Activity.starts_at)
+    ended = last < datetime.combine(today, time.min)
+    q = db.query(Activity).order_by(func.coalesce(ended, False), Activity.activity_id)
     if activity_ids is not None:
         q = q.filter(Activity.activity_id.in_(activity_ids))
     q = q.offset(offset)

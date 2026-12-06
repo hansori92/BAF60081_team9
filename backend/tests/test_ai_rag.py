@@ -287,6 +287,15 @@ class RagApiTests(unittest.TestCase):
         self.assertGreater(third["deleted"], 0)
         self.assertEqual(self.store.count("A"), 3)
 
+    def test_reindex_puts_ongoing_events_before_ended(self):
+        past = self.row(title="테스트 지난 행사", ends_at=datetime(2026, 1, 1), starts_at=datetime(2026, 1, 1))
+        ongoing = self.row(title="테스트 진행 공연")
+        first = reindex(self.db, self.store, self.embedder, limit=1, today=self.today)
+        self.assertEqual(first["activities"], 1)
+        self.assertEqual({chunk.activity_id for (cfg, _), (chunk, _) in self.store._rows.items() if cfg == "A"}, {ongoing.activity_id})
+        reindex(self.db, self.store, self.embedder, limit=1, offset=1, today=self.today)
+        self.assertEqual({chunk.activity_id for (cfg, _), (chunk, _) in self.store._rows.items() if cfg == "A"}, {ongoing.activity_id, past.activity_id})
+
     def test_filters_past_region_city_age_runtime_price(self):
         paid = self.row()
         free = self.row(title="테스트 무료 전시", activity_type="전시", cost="무료", region="유성구", lat=36.3)

@@ -94,7 +94,7 @@ def status():
 @router.post("/reindex")
 def run_reindex(
     x_collect_token: str | None = Header(None),
-    config: str = Query("A", pattern="^[A-E]$"), limit: int | None = Query(None, ge=1),
+    config: str | None = Query(None, pattern="^[A-E]$"), limit: int | None = Query(None, ge=1),
     offset: int = Query(0, ge=0), db: Session = Depends(get_db),
 ):
     from app.ai.embed import get_embedder
@@ -102,6 +102,8 @@ def run_reindex(
     from app.ai.store import get_store
     from app.routers.collect import check_token
     check_token(x_collect_token)
+    # 설정을 안 주면 검색과 같은 운영 설정(RAG_CONFIG)으로 색인한다.
+    config = config or get_settings().rag_config
     try:
         result = reindex(db, get_store(), get_embedder(), config, limit, offset=offset)
         # 반복 실행에서 같은 첫 묶음만 읽지 않도록 다음 위치와 남은 수를 알려 준다.
