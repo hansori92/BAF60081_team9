@@ -71,6 +71,9 @@ _ADDED_COLUMNS = {
         "runtime_min": "INTEGER",
         "intro_images": "TEXT",
         "detail_checked_at": "TIMESTAMP",
+        "image_text": "TEXT",
+        "image_text_model": "VARCHAR(64)",
+        "image_text_at": "TIMESTAMP",
     },
 }
 
@@ -120,4 +123,15 @@ def ensure_schema(bind=None) -> list[str]:
                 conn.execute(text("INSERT INTO _schema_migrations (name) VALUES ('kst_timestamps_v1')"))
     if added:
         print(f"[db] 칸 추가: {', '.join(added)}")
+    if bind.dialect.name == "postgresql":
+        # 확장 권한이 없어도 기존 API는 계속 사용할 수 있게 별도 거래로 시도한다.
+        import logging
+        from app.ai.store import SCHEMA_SQL
+        try:
+            with bind.begin() as conn:
+                for statement in SCHEMA_SQL.split(";"):
+                    if statement.strip():
+                        conn.execute(text(statement))
+        except Exception:
+            logging.getLogger(__name__).warning("벡터 검색 표를 준비하지 못했어요. pgvector 권한을 확인해 주세요.")
     return added

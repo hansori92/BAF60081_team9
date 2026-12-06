@@ -1,0 +1,103 @@
+"""AI의 출처·인용·숫자·이름을 원문과 대조한다."""
+
+import re
+import unicodedata
+from dataclasses import dataclass
+
+from app.ai.chunking import value
+from app.ai.schemas import AskSentence, AskEvidence
+
+REFUSAL = "제공된 자료에서 확인할 수 없어요."
+FULL_DATE = r"(?<!\d)(\d{4})[.\-/년]\s*(\d{1,2})[.\-/월]\s*(\d{1,2})일?(?!\d)"
+SHORT_DATE = r"(?<!\d)(\d{1,2})월\s*(\d{1,2})일"
+FACT = r"(?:만\s*)?\d[\d,]*\s*(?:개월|시간|세|살|분|원)|(?<!\d)\d[\d,]*(?!\d)"
+NAMES = r"""「([^」]+)」|『([^』]+)』|《([^》]+)》|〈([^〉]+)〉|<([^>]+)>|"([^"\n]+)"|'([^'\n]+)'|‘([^’\n]+)’|“([^”\n]+)”"""
+# 한국어 금액 표기("3만원", "2만 5천 원", "1.5만원")를 숫자로 바꿔 원문 숫자와 대조한다.
+MAN_WON = r"(\d+(?:\.\d+)?)\s*만\s*(?:(\d+)\s*천)?\s*원"
+
+
+def _man_won(text):
+    def to_won(m):
+        won = round(float(m[1]) * 10000) + (int(m[2]) * 1000 if m[2] else 0)
+        return f"{won}원"
+    return re.sub(MAN_WON, to_won, text)
+
+
+@dataclass
+class SourceDoc:
+    ref: int
+    activity: object
+    text: str
+
+
+@dataclass
+class VerifyResult:
+    kept: list[AskSentence]
+    dropped: list[dict]
+    grounded: bool
+    valid_evidence: list[AskEvidence]
+
+
+def norm(s):
+    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", s).replace(",", "")).lower()
+
+
+def _dates(s):
+    return {(int(m[2]), int(m[3])) for m in re.finditer(FULL_DATE, s)} | {
+        (int(m[1]), int(m[2])) for m in re.finditer(SHORT_DATE, s)}
+
+
+def _number_reason(sentence, source):
+    sentence = _man_won(unicodedata.normalize("NFKC", sentence))
+    source = _man_won(unicodedata.normalize("NFKC", source))
+    # 날짜는 월·일을 한 쌍으로 대조한다. 11과 15가 서로 다른 날짜에 있어도 통과하지 않는다.
+    covered = []
+    for pattern in (FULL_DATE, SHORT_DATE):
+        for match in re.finditer(pattern, sentence):
+            month, day = (int(match[2]), int(match[3])) if pattern == FULL_DATE else (int(match[1]), int(match[2]))
+            if (month, day) not in _dates(source):
+                return f"자료에 없는 숫자 '{match[0]}'"
+            covered.append(match.span())
+    numbers = {int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*", source)}
+    for match in re.finditer(FACT, sentence):
+        if any(start <= match.start() < end for start, end in covered):
+            continue
+        token = match[0]
+        number = re.search(r"\d[\d,]*", token)[0].replace(",", "")
+        if not re.search(r"원|세|살|개월|분|시간", token) and len(number) < 2:
+            continue
+        if int(number) not in numbers:
+            return f"자료에 없는 숫자 '{token.strip()}'"
+    return None
+
+
+def verify(out, sources):
+    by_ref = {source.ref: source for source in sources}
+    valid = [e for e in out.evidence if e.ref in by_ref and norm(e.quote)
+             and norm(e.quote) in norm(by_ref[e.ref].text)]
+    kept, dropped = [], []
+    for sentence in out.sentences:
+        refs = list(dict.fromkeys(ref for ref in sentence.refs if ref in by_ref))
+        reason = None
+        if not sentence.text.strip():
+            reason = "빈 문장"
+        elif not refs and sentence.text.strip() != REFUSAL:
+            reason = "출처 번호 없음"
+        else:
+            raw = "\n".join(by_ref[ref].text for ref in refs)
+            reason = _number_reason(sentence.text, raw)
+            if reason is None:
+                names = "\n".join(value(by_ref[ref].activity, "title", "") for ref in refs)
+                for match in re.finditer(NAMES, unicodedata.normalize("NFKC", sentence.text)):
+                    name = next(g for g in match.groups() if g is not None)
+                    if norm(name) and norm(name) not in norm(names) and norm(name) not in norm(raw):
+                        reason = f"자료에 없는 이름 '{name}'"
+                        break
+        if reason:
+            dropped.append({"text": sentence.text, "reason": reason})
+        else:
+            kept.append(AskSentence(text=sentence.text, refs=refs))
+    grounded = bool(out.grounded and valid and kept and any(s.text.strip() != REFUSAL for s in kept))
+    if not grounded:
+        kept = [AskSentence(text=REFUSAL, refs=[])]
+    return VerifyResult(kept, dropped, grounded, valid)

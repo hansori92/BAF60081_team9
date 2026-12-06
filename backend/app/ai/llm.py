@@ -1,5 +1,6 @@
 """LLM 호출, 오류 정리, 예비 모델 전환을 한곳에서 처리한다."""
 
+import base64
 import math
 import re
 from collections import OrderedDict
@@ -86,7 +87,14 @@ def _read_output(response, schema: type[BaseModel]) -> BaseModel:
 
 def call_structured(
     schema: type[BaseModel], system: str, user: str, *, temperature: float, max_tokens: int = 900,
+    images: list[tuple[bytes, str]] | None = None,
 ) -> tuple[BaseModel, dict]:
+    content = user
+    if images:
+        content = [{"type": "text", "text": user}] + [
+            {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{base64.b64encode(data).decode()}"}}
+            for data, mime in images
+        ]
     providers = get_providers()
     if not providers:
         raise LLMError("not_configured", "AI 설정이 아직 준비되지 않았어요.")
@@ -101,7 +109,7 @@ def call_structured(
                 try:
                     options = {
                         "model": provider.model,
-                        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                        "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}],
                         "temperature": temperature,
                         "max_tokens": max_tokens,
                         "response_format": {

@@ -137,6 +137,8 @@ class ActivityDetailText(BaseModel):
     text_hash: str | None = None  # detail_text의 sha256. 임베딩을 다시 만들지 판단할 때
     intro_images: list[str] = []  # KOPIS 소개 이미지 주소
     detail_checked_at: datetime | None = None
+    image_text: str | None = None
+    image_text_model: str | None = None
 
 
 class _MeetupFields(BaseModel):

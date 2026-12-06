@@ -56,6 +56,8 @@ services:
         sync: false
       - key: EMBED_DIM
         sync: false
+      - key: RAG_CONFIG
+        sync: false
       - key: RAG_TOP_K
         sync: false
       - key: RAG_MIN_SIM

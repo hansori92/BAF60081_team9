@@ -52,3 +52,29 @@ class FeedbackRequest(BaseModel):
     log_id: int
     score: Literal[1, -1]
     reason: str | None = Field(None, max_length=200)
+
+
+class ImageTextOut(BaseModel):
+    readable: bool
+    text: str = Field(max_length=3000)
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=300)
+    include_ended: bool = False
+
+
+class AskSentence(BaseModel):
+    text: str
+    refs: list[int]
+
+
+class AskEvidence(BaseModel):
+    ref: int
+    quote: str
+
+
+class AskLLMOut(BaseModel):
+    sentences: list[AskSentence] = Field(max_length=4)
+    grounded: bool
+    evidence: list[AskEvidence]

@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     embed_model: str = "gemini-embedding-2"
     embed_dim: int = 768
+    rag_config: str = "A"
     rag_top_k: int = 3
     rag_min_sim: float = 0.0
     prompt_version: str = "v3"

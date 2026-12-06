@@ -94,3 +94,23 @@ def run_kopis_stats(
         return kopis_stats.collect(db, settings.kopis_api_key, months=months, dry_run=dry_run)
     except CollectError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@router.post("/backfill-details")
+def run_backfill_details(
+    x_collect_token: str | None = Header(None), limit: int = Query(40, ge=1, le=200),
+    source: str | None = Query(None, pattern="^(KOPIS|한국관광공사|한국문화정보원)$"),
+    dry_run: bool = False, db: Session = Depends(get_db),
+):
+    from app.ai.backfill import backfill_details
+    return backfill_details(db, check_token(x_collect_token), limit, source, dry_run)
+
+
+@router.post("/read-images")
+def run_read_images(
+    x_collect_token: str | None = Header(None), limit: int = Query(10, ge=1, le=50),
+    dry_run: bool = False, db: Session = Depends(get_db),
+):
+    from app.ai.backfill import read_images
+    check_token(x_collect_token)
+    return read_images(db, limit, dry_run)

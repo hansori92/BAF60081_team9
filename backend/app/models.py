@@ -62,6 +62,10 @@ class Activity(Base):
     intro_images: Mapped[str | None] = mapped_column(Text)  # KOPIS 소개 이미지 주소 목록 (JSON 배열)
     detail_checked_at: Mapped[datetime | None] = mapped_column(DateTime)  # 상세를 마지막으로 확인한 때
 
+    image_text: Mapped[str | None] = mapped_column(Text)  # 소개 이미지에서 읽은 글
+    image_text_model: Mapped[str | None] = mapped_column(String(64))
+    image_text_at: Mapped[datetime | None] = mapped_column(DateTime)
+
     meetups = relationship("Meetup", back_populates="activity")
     likes = relationship("Like", back_populates="activity")
 

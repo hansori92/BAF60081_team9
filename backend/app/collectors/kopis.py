@@ -301,3 +301,16 @@ async def fetch_area(
     out = [r for r in rows if r and r["title"]]
     report.kept += len(out)
     return out
+
+
+async def fetch_detail(client, key, external_id, fetcher=None):
+    """목록이나 시설 조회 없이 상세 한 건만 읽는다."""
+    fetcher = fetcher or _Fetcher(client, key)
+    rows = await fetcher.get(f"pblprfr/{external_id.split(':', 1)[1]}")
+    if not rows:
+        raise CollectError("KOPIS 상세가 없어요.")
+    row = rows[0]
+    data = fields(row)
+    return dict(detail_fields(synopsis(row), "sty", images=intro_images(row)),
+                min_age_months=parse_age_months(data.get("prfage")),
+                runtime_min=parse_runtime_min(data.get("prfruntime")))

@@ -1,7 +1,7 @@
 import math
 from urllib.parse import urlsplit
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.ai import llm
@@ -9,10 +9,10 @@ from app.ai.draft import draft_activity
 from app.ai.logs import record_log
 from app.ai.parse import parse_text
 from app.ai.prompts import get_prompt_version
-from app.ai.schemas import DraftRequest, DraftResponse, FeedbackRequest, ParseRequest, ParseResponse
+from app.ai.schemas import AskRequest, DraftRequest, DraftResponse, FeedbackRequest, ParseRequest, ParseResponse
 from app.config import get_settings
 from app.database import get_db
-from app.models import AiLog
+from app.models import Activity, AiLog
 
 router = APIRouter(prefix="/ai", tags=["AI"])
 
@@ -89,3 +89,31 @@ def status():
         "fallback": fallback, "prompt_version": settings.prompt_version,
         "cache_size": llm.cache_size(),
     }
+
+
+@router.post("/reindex")
+def run_reindex(
+    x_collect_token: str | None = Header(None),
+    config: str = Query("A", pattern="^[A-E]$"), limit: int | None = Query(None, ge=1),
+    offset: int = Query(0, ge=0), db: Session = Depends(get_db),
+):
+    from app.ai.embed import get_embedder
+    from app.ai.indexer import reindex
+    from app.ai.store import get_store
+    from app.routers.collect import check_token
+    check_token(x_collect_token)
+    try:
+        result = reindex(db, get_store(), get_embedder(), config, limit, offset=offset)
+        # 반복 실행에서 같은 첫 묶음만 읽지 않도록 다음 위치와 남은 수를 알려 준다.
+        return dict(result, remaining=max(0, db.query(Activity).count()-offset-result["activities"]))
+    except llm.LLMError as error:
+        _failed(db, "/ai/reindex", f"config={config}", get_prompt_version("ask"), error)
+
+
+@router.post("/ask")
+def ask_question(request: AskRequest, db: Session = Depends(get_db)):
+    from app.ai.ask import ask
+    try:
+        return ask(db, request.question, request.include_ended)
+    except llm.LLMError as error:
+        _failed(db, "/ai/ask", request.question, get_prompt_version("ask"), error)
