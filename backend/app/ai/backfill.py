@@ -117,13 +117,25 @@ def read_images(db, limit=10, dry_run=False):
             try:
                 images = download_images(client, row.intro_images)
                 if not images:
+                    # 받을 수 없는 이미지는 시도 시각을 남겨 다음 회차에 같은 행사를 또 고르지 않는다.
+                    if not dry_run:
+                        row.image_text_at = now_kst()
+                        db.commit()
                     result["failed"] += 1
                     continue
                 if called:
                     sleep(4)
                 called = True
-                out, meta = llm.call_structured(ImageTextOut, prompt["system"], prompt["user_template"],
-                                                temperature=0.0, max_tokens=2500, images=images)
+                for attempt in range(2):
+                    try:
+                        out, meta = llm.call_structured(ImageTextOut, prompt["system"], prompt["user_template"],
+                                                        temperature=0.0, max_tokens=2500, images=images)
+                        break
+                    except llm.LLMError as exc:
+                        # 이미지는 분당 한도에 빨리 걸린다. 1분 쉬고 한 번 더, 그래도 막히면 멈춘다.
+                        if exc.code != "rate_limit" or attempt:
+                            raise
+                        sleep(60)
                 text = " ".join(out.text.split())[:3000] if out.readable else ""
                 row.image_text = text or None
                 row.image_text_model = meta.get("model", "")[:64] or None

@@ -98,7 +98,8 @@ class BackfillTests(unittest.TestCase):
         with patch.object(backfill, "download_images", return_value=[(b"image", "image/png")]), patch.object(backfill, "sleep") as sleep, \
              patch.object(llm, "call_structured", side_effect=[
                  (ImageTextOut(readable=True, text="  테스트   소개 "), {"model": "fake"}),
-                 (ImageTextOut(readable=False, text=""), {"model": "fake"}), llm.LLMError("rate_limit", "제한")]) as call:
+                 (ImageTextOut(readable=False, text=""), {"model": "fake"}),
+                 llm.LLMError("rate_limit", "제한"), llm.LLMError("rate_limit", "제한")]) as call:
             self.assertEqual(backfill.read_images(self.db, dry_run=True)["remaining"], 4)
             call.assert_not_called()
             result = backfill.read_images(self.db)
@@ -107,7 +108,20 @@ class BackfillTests(unittest.TestCase):
         self.assertEqual(rows[0].image_text, "테스트 소개")
         self.assertIsNotNone(rows[1].image_text_at)
         self.assertIsNone(rows[2].image_text_at)
-        self.assertEqual(sleep.call_count, 2)
+        # 호출 사이 4초 2번 + 분당 한도에 걸려 60초 쉬고 다시 시도 1번
+        self.assertEqual(sleep.call_count, 3)
+        self.assertEqual(call.call_count, 4)
+
+    def test_image_download_failure_is_not_picked_again(self):
+        row = self.row(external_id="KOPIS:testfail", intro_images=json.dumps(["https://example.org/a.png"]))
+        with patch.object(backfill, "download_images", return_value=[]), patch.object(llm, "call_structured") as call:
+            first = backfill.read_images(self.db)
+            second = backfill.read_images(self.db)
+        self.assertEqual((first["failed"], first["remaining"]), (1, 0))
+        self.assertEqual(second["failed"], 0)
+        self.assertIsNotNone(row.image_text_at)
+        self.assertIsNone(row.image_text)
+        call.assert_not_called()
 
     def test_download_checks_type_size_and_count(self):
         def handler(req):
