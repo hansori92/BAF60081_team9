@@ -43,7 +43,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       API_BASE: ${{ vars.API_BASE_URL || 'https://baf60081-team9-1.onrender.com' }}
       COLLECT_TOKEN: ${{ secrets.COLLECT_TOKEN }}
@@ -120,6 +120,46 @@ jobs:
           if [ "$errors" -gt 0 ]; then
             echo "::warning::출처 ${errors}곳에서 오류가 있었어요. 위 표를 확인해 주세요."
           fi
+
+      # 새로 들어온 행사를 AI 질문 답변(RAG)의 책장에 넣는다.
+      # ① 글 설명 없이 소개 이미지만 있는 행사를 판독(진행 중 행사 먼저, 하루 IMAGE_LIMIT건까지)
+      # ② 색인: 글이 바뀐 행사와 새 행사만 다시 임베딩하므로 한도를 거의 쓰지 않는다.
+      # 이 단계가 실패해도 수집 결과는 그대로 남는다(경고만 띄움). 수동 실행은 ai-maintenance.
+      - name: AI 책장 갱신 (이미지 판독 → 색인)
+        if: github.event.schedule != env.STATS_CRON && !inputs.dry_run
+        continue-on-error: true
+        env:
+          IMAGE_LIMIT: 20
+          INDEX_LIMIT: 200
+        run: |
+          echo "## AI 책장 갱신" >> "$GITHUB_STEP_SUMMARY"
+          code=$(curl -sS --max-time 900 -o images.json -w "%{http_code}" -X POST \
+            -H "x-collect-token: $COLLECT_TOKEN" \
+            "$API_BASE/collect/read-images?limit=$IMAGE_LIMIT&dry_run=false" || echo "000")
+          if [ "$code" = "200" ]; then
+            jq -r '"- 이미지 판독: 판독 \(.readable // 0)건 · 판독불가 \(.unreadable // 0)건 · 실패 \(.failed // 0)건 · 남음 \(.remaining // "-")건"' images.json >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::이미지 판독 실패 (HTTP $code). 색인은 계속해요."
+            echo "- 이미지 판독 실패 (HTTP $code)" >> "$GITHUB_STEP_SUMMARY"
+            head -c 500 images.json || true
+          fi
+          offset=0; embedded=0; deleted=0
+          for round in $(seq 1 10); do
+            code=$(curl -sS --max-time 600 -o index.json -w "%{http_code}" -X POST \
+              -H "x-collect-token: $COLLECT_TOKEN" \
+              "$API_BASE/ai/reindex?limit=$INDEX_LIMIT&offset=$offset" || echo "000")
+            if [ "$code" != "200" ]; then
+              echo "::warning::색인 실패 (HTTP $code, ${round}번째 묶음). ai-maintenance의 reindex로 다시 돌려 주세요."
+              echo "- 색인 실패 (HTTP $code, ${round}번째 묶음)" >> "$GITHUB_STEP_SUMMARY"
+              head -c 500 index.json || true
+              exit 1
+            fi
+            embedded=$((embedded + $(jq '.embedded // 0' index.json)))
+            deleted=$((deleted + $(jq '.deleted // 0' index.json)))
+            offset=$((offset + INDEX_LIMIT))
+            if jq -e '.remaining == 0' index.json > /dev/null; then break; fi
+          done
+          echo "- 색인: 새로 임베딩한 조각 ${embedded}개 · 지운 조각 ${deleted}개" >> "$GITHUB_STEP_SUMMARY"
 
       - name: KOPIS 통계 수집 (POST /collect/kopis-stats)
         if: github.event.schedule == env.STATS_CRON || inputs.with_stats
