@@ -276,3 +276,15 @@ class ActivityDetailOut(BaseModel):
 class StatsBucket(BaseModel):
     key: str
     count: int
+
+
+class ImageTextItem(BaseModel):
+    activity_id: int
+    text: str = Field(max_length=20000)
+    model: str = Field(min_length=1, max_length=64, description="읽은 방법. 예: apple-vision-ocr")
+
+
+class ImageTextUpload(BaseModel):
+    items: list[ImageTextItem] = Field(min_length=1, max_length=100)
+    overwrite: bool = Field(False, description="이미 판독 글이 있는 행사도 덮어쓸지")
+    dry_run: bool = False
