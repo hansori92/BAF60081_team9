@@ -6,9 +6,9 @@ from time import perf_counter
 from sqlalchemy import func, or_
 
 from app.ai import llm
-from app.ai.chunking import build_chunks
+from app.ai.chunking import build_chunks, value
 from app.ai.embed import get_embedder
-from app.ai.filters import allowed_ids
+from app.ai.filters import allowed_ids, min_cost
 from app.ai.logs import record_log
 from app.ai.parse import parse_text
 from app.ai.prompts import get_prompt, get_prompt_version
@@ -103,7 +103,43 @@ def ask(db, question, include_ended=False, today: date | None = None, *, strict_
     normal_refusal = bool(out.sentences) and not result.dropped and all(
         s.text.strip() == REFUSAL for s in out.sentences)
     reason = None if result.grounded else "no_evidence" if normal_refusal else "verification_failed"
+    if not result.grounded:
+        unknown = price_unknown_answer(parsed.conditions, trace.get("price_unknown", 0), [d.activity for d in docs])
+        if unknown:
+            return finish(unknown, sources, False, result.dropped, reason="price_unknown")
     return finish([s.model_dump() for s in result.kept], sources, not result.grounded, result.dropped, reason=reason)
+
+
+def _josa(word, with_final, without_final):
+    last = word[-1] if word else ""
+    has_final = "가" <= last <= "힣" and (ord(last) - 0xAC00) % 28 > 0
+    return word + (with_final if has_final else without_final)
+
+
+def price_unknown_answer(conditions, unknown, activities):
+    """무료·예산 조건인데 자료에 가격이 없어 거절된 경우, '없다'가 아니라 '가격을 모른다'고 코드가 알려 준다.
+
+    공공 API(특히 한국문화정보원 전시)는 관람료를 주지 않는 경우가 많다. 문장은 DB 값만으로 만들어
+    지어낼 여지가 없다."""
+    if not (conditions.free_only or conditions.max_cost is not None) or not unknown or not activities:
+        return None
+    if any(min_cost(a) is not None for a in activities):
+        return None
+    kind = conditions.activity_type or "행사"
+    where = f"{conditions.city} " if conditions.city else ""
+    condition = "무료로" if conditions.free_only or conditions.max_cost == 0 else f"{conditions.max_cost:,}원 이하로"
+    examples = []
+    for a in activities[:3]:
+        start, end = (value(a, "starts_at"), value(a, "ends_at"))
+        period = " ~ ".join(dict.fromkeys(d.strftime("%Y.%m.%d") for d in (start, end) if d))
+        detail = ", ".join(x for x in (value(a, "place"), period) if x)
+        examples.append(f"'{unescape_text(value(a, 'title', ''))}'" + (f"({detail})" if detail else ""))
+    refs = list(range(1, len(examples) + 1))
+    return [
+        {"text": f"{condition} 확인된 {_josa(where + kind, '은', '는')} 자료에 없어요.", "refs": []},
+        {"text": f"다만 가격 정보가 없는 {where}{_josa(kind, '이', '가')} {unknown}건 있어요. 예: {', '.join(examples)}.", "refs": refs},
+        {"text": "관람료는 각 행사 안내에서 꼭 확인해 주세요.", "refs": []},
+    ]
 
 
 def active_titles(db, today):

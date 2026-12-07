@@ -75,4 +75,5 @@ def allowed_ids(db, conditions, include_ended=False, today: date | None = None, 
         rows.append(row.activity_id)
     if unknown and trace is not None:
         trace.setdefault("notes", []).append(f"가격 모름 {unknown}건")
+        trace["price_unknown"] = unknown
     return rows
