@@ -16,6 +16,10 @@ on:
         description: 반복 횟수
         type: number
         default: 5
+      start_offset:
+        description: 색인을 시작할 위치
+        type: number
+        default: 0
       dry_run:
         description: 저장하지 않고 확인
         type: boolean
@@ -35,6 +39,7 @@ jobs:
       TASK: ${{ inputs.task }}
       LIMIT: ${{ inputs.limit }}
       ROUNDS: ${{ inputs.rounds }}
+      START_OFFSET: ${{ inputs.start_offset }}
       DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
     steps:
       - name: 서버 깨우기
@@ -49,7 +54,7 @@ jobs:
           exit 1
       - name: 자료 보강과 결과 표
         run: |
-          [[ "$LIMIT" =~ ^[0-9]+$ && "$ROUNDS" =~ ^[0-9]+$ ]]
+          [[ "$LIMIT" =~ ^[0-9]+$ && "$ROUNDS" =~ ^[0-9]+$ && "$START_OFFSET" =~ ^[0-9]+$ ]]
           test "$LIMIT" -ge 1 && test "$LIMIT" -le 200
           test "$ROUNDS" -ge 1 && test "$ROUNDS" -le 50
           case "$TASK" in
@@ -67,10 +72,12 @@ jobs:
               break
             fi
             extra=""
-            if [ "$TASK" = reindex ]; then extra="&offset=$(( (round-1)*LIMIT ))"; fi
+            if [ "$TASK" = reindex ]; then extra="&offset=$(( START_OFFSET + (round-1)*LIMIT ))"; fi
             code=$(curl -sS --max-time 600 -o result.json -w '%{http_code}' -X POST \
               -H "x-collect-token: $COLLECT_TOKEN" \
-              "$API_BASE/$path?limit=$LIMIT&dry_run=$DRY_RUN$extra")
+              "$API_BASE/$path?limit=$LIMIT&dry_run=$DRY_RUN$extra" || true)
+            code=${code:-000}
+            if [ "${#code}" -ne 3 ]; then code=000; fi
             if [ "$TASK" = reindex ] && [ "$code" = 404 ]; then
               echo '색인 API가 아직 배포되지 않았어요.' >> "$GITHUB_STEP_SUMMARY"
               break

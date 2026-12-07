@@ -129,7 +129,7 @@ def read_images(db, limit=10, dry_run=False):
                 for attempt in range(2):
                     try:
                         out, meta = llm.call_structured(ImageTextOut, prompt["system"], prompt["user_template"],
-                                                        temperature=0.0, max_tokens=2500, images=images)
+                                                        temperature=0.0, max_tokens=2500, images=images, fallback=False)
                         break
                     except llm.LLMError as exc:
                         # 이미지는 분당 한도에 빨리 걸린다. 1분 쉬고 한 번 더, 그래도 막히면 멈춘다.

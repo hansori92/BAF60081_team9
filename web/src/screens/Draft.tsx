@@ -23,6 +23,7 @@ export default function Draft({ items, demo, activityId, onOpen }: { items: Acti
   const [phase, setPhase] = useState<"loading" | "error" | "edit" | "confirm" | "created">("loading");
   const [step, setStep] = useRequestSteps(phase === "loading" && demo === "normal", STEPS.length);
   const [fallback, setFallback] = useState(false);
+  const [warnings, setWarnings] = useState<string[]>([]);
   const [err, setErr] = useState<ErrorKind>("rate_limit");
   const [copied, setCopied] = useState(false);
   const run = useRef(0);
@@ -47,11 +48,13 @@ export default function Draft({ items, demo, activityId, onOpen }: { items: Acti
     let draft: MeetupDraft;
     let fields: Field[];
     let usedFallback = false;
+    let nextWarnings: string[] = [];
     if (demo === "normal") {
       try {
         const response = await aiDraft(activity.activity_id, t);
         draft = { ...response.draft, meetAt: toLocalInput(new Date(response.draft.meetAt)) };
         fields = response.ai_fields;
+        nextWarnings = response.warnings;
       } catch {
         draft = draftMeetup(activity, t);
         fields = ["name", "meetAt", "place", "capacity", "intro"];
@@ -63,6 +66,7 @@ export default function Draft({ items, demo, activityId, onOpen }: { items: Acti
     }
     if (id !== run.current) return;
     setFallback(usedFallback);
+    setWarnings(nextWarnings);
     setForm(draft);
     setAiFields(new Set<Field>(fields));
     setPhase("edit");
@@ -87,6 +91,7 @@ export default function Draft({ items, demo, activityId, onOpen }: { items: Acti
   function writeMyself() {
     run.current++;
     setFallback(false);
+    setWarnings([]);
     setForm({ ...EMPTY, place: activity!.place ?? "" });
     setAiFields(new Set());
     setPhase("edit");
@@ -154,6 +159,11 @@ export default function Draft({ items, demo, activityId, onOpen }: { items: Acti
 
           {(phase === "edit" || phase === "confirm") && (
             <>
+              {warnings.length > 0 && (
+                <ul className="problems" role="alert">
+                  {warnings.map((warning, i) => <li key={i}>⚠️ {warning}</li>)}
+                </ul>
+              )}
               <div className="row tone">
                 <span className="small muted">말투 바꿔 다시 쓰기</span>
                 {TONES.map(([t, label]) => (
@@ -270,6 +280,11 @@ export default function Draft({ items, demo, activityId, onOpen }: { items: Acti
         <div className="modal-bg" role="dialog" aria-modal="true" aria-label="모임 만들기 확인">
           <div className="modal">
             <h3>이대로 만들까요?</h3>
+            {warnings.length > 0 && (
+              <ul className="problems" role="alert">
+                {warnings.map((warning, i) => <li key={i}>⚠️ {warning}</li>)}
+              </ul>
+            )}
             <dl>
               <dt>이름</dt>
               <dd>{form.name}</dd>

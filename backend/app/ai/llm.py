@@ -87,7 +87,7 @@ def _read_output(response, schema: type[BaseModel]) -> BaseModel:
 
 def call_structured(
     schema: type[BaseModel], system: str, user: str, *, temperature: float, max_tokens: int = 900,
-    images: list[tuple[bytes, str]] | None = None,
+    images: list[tuple[bytes, str]] | None = None, fallback: bool = True,
 ) -> tuple[BaseModel, dict]:
     content = user
     if images:
@@ -96,6 +96,8 @@ def call_structured(
             for data, mime in images
         ]
     providers = get_providers()
+    if not fallback:
+        providers = providers[:1]
     if not providers:
         raise LLMError("not_configured", "AI 설정이 아직 준비되지 않았어요.")
     started = perf_counter()

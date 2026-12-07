@@ -1,21 +1,22 @@
 """명세 05 회귀 검사. 사용자 러닝과 가짜 AI만 사용한다."""
 import unittest
 from datetime import date, datetime, timedelta
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
-from app.ai import ask as pipeline, llm, parse
+from app.ai import ask as pipeline, embed, llm, parse
 from app.ai.chunking import build_chunks
 from app.ai.embed import FakeEmbedder
 from app.ai.filters import allowed_ids, date_range
 from app.ai.indexer import index_activities
 from app.ai.prompts import get_prompt
-from app.ai.schemas import AskLLMOut, ParseLLMOut
+from app.ai.schemas import AskLLMOut, ParseLLMOut, ParseResponse
 from app.ai.store import MemoryStore
 from app.ai.verify import SourceDoc, norm, verify
 from app.collectors.common import clip, unescape_text
+from app.config import Settings
 from app.database import Base
 from app.models import Activity
 
@@ -215,3 +216,143 @@ class AnswerFixTests(unittest.TestCase):
         self.assertEqual(result["sources"][0]["activity"]["title"], "사용자 – 러닝")
         self.db.refresh(source)
         self.assertEqual(source.title, "사용자 &amp;ndash; 러닝")
+
+
+    def test_ask_schema_accepts_five_sentences_but_rejects_six(self):
+        from pydantic import ValidationError
+        sentence = dict(text="자료에 있는 안내입니다.", refs=[1])
+        self.assertEqual(len(AskLLMOut(sentences=[sentence]*5, grounded=True, evidence=[]).sentences), 5)
+        with self.assertRaises(ValidationError):
+            AskLLMOut(sentences=[sentence]*6, grounded=True, evidence=[])
+
+    def test_money_requires_same_amount_with_won_unit(self):
+        for source, sentence, expected in [
+            ("가격 30,000원 / 러닝타임 90분", "관람료는 90원입니다.", False),
+            ("가격 30,000원", "관람료는 3만원입니다.", True),
+            ("가격 3만원", "관람료는 30,000원입니다.", True),
+            ("가격 2만 5천 원", "관람료는 25000원입니다.", True),
+            ("가격 1.5만원", "관람료는 15,000원입니다.", True),
+        ]:
+            with self.subTest(source=source, sentence=sentence):
+                docs = [SourceDoc(1, {"title": "테스트 행사"}, source)]
+                self.assertEqual(verify(output(sentence, source), docs).grounded, expected)
+
+    def test_full_date_checks_year_and_only_bare_short_date_allows_other_year(self):
+        for source, sentence, expected in [
+            ("2026.12.15", "2027년 12월 15일입니다.", False),
+            ("2026년 12월 15일", "2027년 12월 15일입니다.", False),
+            ("2026.12.15", "2026년 12월 15일입니다.", True),
+            ("2026.12.15", "12월 15일입니다.", True),
+            ("12월 15일", "2027년 12월 15일입니다.", True),
+            ("2026년 12월 15일 / 별도 안내 12월 15일", "2027년 12월 15일입니다.", True),
+            ("2026.12.15 / 2027.12.16", "2027년 12월 15일입니다.", False),
+        ]:
+            with self.subTest(source=source, sentence=sentence):
+                docs = [SourceDoc(1, {"title": "테스트 행사"}, source)]
+                self.assertEqual(verify(output(sentence, source), docs).grounded, expected)
+
+    def test_other_title_substring_and_name_in_raw_source_are_allowed(self):
+        title = "유니버설발레단, 호두까기인형 [대전]"
+        other = "호두까기인형 [서울 노원]"
+        docs = [SourceDoc(1, {"title": title}, title)]
+        self.assertTrue(verify(output(f"「{title}」은 공연입니다.", title), docs, [other]).grounded)
+        raw = "사용자 낮 러닝 안내 / 사용자 야간 러닝도 소개해요."
+        docs = [SourceDoc(1, {"title": "사용자 낮 러닝"}, raw)]
+        self.assertTrue(verify(output("사용자 야간 러닝도 소개해요.", raw), docs,
+                               ["사용자 야간 러닝 [서울]"]).grounded)
+
+    def test_question_numbers_and_man_won_are_allowed(self):
+        docs = [SourceDoc(1, {"title": "테스트 행사"}, "테스트 행사 안내")]
+        for question, sentence in [
+            ("5살 아이랑 볼 공연", "5살 아이와 함께 볼 수 있는 공연입니다."),
+            ("3만원으로 볼 공연", "30000원 예산으로 찾아본 공연입니다."),
+            ("30,000원으로 볼 공연", "3만원 예산으로 찾아본 공연입니다."),
+        ]:
+            with self.subTest(question=question):
+                out = output(sentence, "테스트 행사 안내")
+                self.assertFalse(verify(out, docs).grounded)
+                self.assertTrue(verify(out, docs, question=question).grounded)
+        self.assertFalse(verify(output("6살 아이와 볼 공연입니다.", "테스트 행사 안내"), docs,
+                                question="5살 아이랑 볼 공연").grounded)
+
+    def ask_twice(self, out, *, parse_error=False, question="사용자 주말 러닝", empty_store=False):
+        row = self.row()
+        store, fake = MemoryStore(), FakeEmbedder()
+        if not empty_store:
+            index_activities([row], store, fake, config="A")
+        parsed = ParseResponse(conditions=conditions(), confidence=.35, recognized=0, server_fixes=[], meta={})
+        settings = Settings(_env_file=None, rag_config="A", rag_min_sim=0)
+        with patch.object(pipeline, "get_settings", return_value=settings), \
+             patch.object(pipeline, "parse_text", side_effect=llm.LLMError("upstream", "조건 추출 실패") if parse_error else None,
+                          return_value=parsed) as parse_call, \
+             patch.object(pipeline, "get_embedder", return_value=fake) as factory, \
+             patch.object(pipeline, "get_store", return_value=store), \
+             patch.object(llm, "call_structured", return_value=(out, {})) as generate:
+            results = [pipeline.ask(self.db, question, today=self.today) for _ in range(2)]
+        return results, parse_call, factory, generate
+
+    def test_parse_failure_answers_and_refusals_are_not_cached(self):
+        for empty_store in (False, True):
+            with self.subTest(empty_store=empty_store):
+                results, parsed, _, _ = self.ask_twice(
+                    output("사용자 주말 러닝입니다.", "사용자 주말 러닝"),
+                    parse_error=True, empty_store=empty_store)
+                self.assertEqual(parsed.call_count, 2)
+                self.assertTrue(all("parse_error" in result["trace"] for result in results))
+                self.assertTrue(all(not result["trace"]["cache_hit"] for result in results))
+                self.assertEqual(results[0]["noEvidence"], empty_store)
+
+    def test_verification_failure_is_not_cached(self):
+        results, _, _, generate = self.ask_twice(output("가격은 99999원입니다.", "사용자 주말 러닝"))
+        self.assertEqual(generate.call_count, 2)
+        self.assertTrue(all(result["trace"]["reason"] == "verification_failed" for result in results))
+        self.assertTrue(all(not result["trace"]["cache_hit"] for result in results))
+
+    def test_normal_refusal_and_answer_are_cached_and_question_reaches_verifier(self):
+        for out, no_evidence in [
+            (output("5살 아이와 볼 수 있는 사용자 주말 러닝입니다.", "사용자 주말 러닝"), False),
+            (AskLLMOut(sentences=[dict(text="제공된 자료에서 확인할 수 없어요.", refs=[])],
+                       grounded=False, evidence=[]), True),
+        ]:
+            llm.cache_clear()
+            with self.subTest(no_evidence=no_evidence):
+                results, parsed, factory, generate = self.ask_twice(out, question="5살 아이랑 사용자 주말 러닝")
+                self.assertEqual(results[0]["noEvidence"], no_evidence)
+                self.assertTrue(results[1]["trace"]["cache_hit"])
+                self.assertEqual((parsed.call_count, generate.call_count), (1, 1))
+                factory.assert_called_once_with(retry_delays=(3,))
+
+    def test_question_embedding_waits_only_three_seconds_and_index_keeps_long_retries(self):
+        from google.genai import errors
+        self.row()
+        settings = Settings(_env_file=None, gemini_api_key="fake")
+        parsed = ParseResponse(conditions=conditions(), confidence=.35, recognized=0, server_fixes=[], meta={})
+        client = MagicMock()
+        client.models.embed_content.side_effect = errors.ClientError(429, {"error": {"message": "요청 한도"}})
+        with patch.object(embed, "get_settings", return_value=settings), \
+             patch.object(embed.genai, "Client") as factory, patch.object(embed, "sleep") as sleep, \
+             patch.object(pipeline, "parse_text", return_value=parsed):
+            factory.return_value.__enter__.return_value = client
+            with self.assertRaises(llm.LLMError) as error:
+                pipeline.ask(self.db, "질문 임베딩 대기 확인", today=self.today)
+            self.assertEqual(error.exception.code, "rate_limit")
+            sleep.assert_called_once_with(3)
+            self.assertEqual(client.models.embed_content.call_count, 2)
+            sleep.reset_mock()
+            client.models.embed_content.reset_mock()
+            with self.assertRaises(llm.LLMError):
+                index_activities(self.db.query(Activity).all(), MemoryStore(), embed.get_embedder())
+            self.assertEqual([call.args[0] for call in sleep.call_args_list], [20, 20, 20])
+            self.assertEqual(client.models.embed_content.call_count, 4)
+
+    def test_all_past_keywords_include_ended_events(self):
+        self.row(start="2026-12-01", end="2026-12-02")
+        parsed = ParseResponse(conditions=conditions(), confidence=.35, recognized=0, server_fixes=[], meta={})
+        with patch.object(pipeline, "parse_text", return_value=parsed), \
+             patch.object(pipeline, "get_embedder", return_value=FakeEmbedder()), \
+             patch.object(pipeline, "get_store", return_value=MemoryStore()):
+            for keyword in ("예전", "지난", "작년", "과거", "했었", "끝난", "열렸던", "열렸어", "했던", "였어"):
+                with self.subTest(keyword=keyword):
+                    result = pipeline.ask(self.db, f"사용자 러닝 {keyword}", today=self.today)
+                    self.assertEqual(result["trace"]["candidates"], 1)
+                    self.assertEqual(result["trace"]["reason"], "no_hits")

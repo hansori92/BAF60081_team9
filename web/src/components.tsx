@@ -292,7 +292,7 @@ export function StepLoader({ steps, current, slow, onCancel }: { steps: string[]
           </li>
         ))}
       </ol>
-      {slow && late && (
+      {late && (
         <p className="late">
           ⏳ 평소보다 오래 걸리고 있어요. 무료 AI 서버가 깨어나는 중이거나 요청이 몰렸을 수 있어요.
           {onCancel && (

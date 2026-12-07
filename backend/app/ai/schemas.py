@@ -77,6 +77,6 @@ class AskEvidence(BaseModel):
 
 
 class AskLLMOut(BaseModel):
-    sentences: list[AskSentence] = Field(max_length=4)
+    sentences: list[AskSentence] = Field(max_length=5)
     grounded: bool
     evidence: list[AskEvidence]

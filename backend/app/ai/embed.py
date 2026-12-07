@@ -84,10 +84,10 @@ class FakeEmbedder:
         return vectors
 
 
-def get_embedder():
+def get_embedder(*, retry_delays=(20, 20, 20)):
     if not get_settings().gemini_api_key:
         raise LLMError("not_configured", "임베딩 설정이 아직 준비되지 않았어요.")
-    return GeminiEmbedder()
+    return GeminiEmbedder(retry_delays=retry_delays)
 
 
 def embed_texts(texts, kind, titles=None):
