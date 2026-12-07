@@ -75,6 +75,9 @@ class AnswerFixTests(unittest.TestCase):
         self.assertFalse(checked.grounded)
         self.assertEqual([s.text for s in checked.kept], ["제공된 자료에서 확인할 수 없어요."])
         self.assertEqual(checked.dropped[0]["reason"], "돌려 말한 거절")
+        # v5 실측: 자료의 '가격 정보 없음'을 그대로 옮겨 답한 경우도 거절로 본다.
+        checked = verify(output("가격은 자료에 가격 정보 없음으로 안내되어 있습니다.", "행사명: 사용자 러닝"), docs)
+        self.assertFalse(checked.grounded)
         mixed = AskLLMOut(sentences=[dict(text="장소는 한빛탑 광장입니다.", refs=[1]),
                                      dict(text="가격 정보는 나와 있지 않습니다.", refs=[1])],
                           grounded=True, evidence=[dict(ref=1, quote="장소: 한빛탑 광장")])
