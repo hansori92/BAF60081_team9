@@ -1753,6 +1753,35 @@
           </div>
         </article>
 
+        <!-- WL 13b -->
+        <article class="step-card">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">12/07 밤</span>
+              <h3>판독 방법 비교 → 맥 OCR로 318건 적재 · 매일 자동화 연결 · 제3자 검토 (PR #27~#29)</h3>
+            </div>
+            <div class="step-badges">
+              <span class="badge badge-jiho">지호 결정·작업</span>
+              <span class="badge badge-designed">Claude 설계·검토</span>
+            </div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">무엇을 했나</div>
+              <div class="step-val">지호의 질문 두 개에서 출발했다. ① "이미지 판독을 꼭 그 API로 해야 하나?" → 네 방법 비교 후 <strong>맥 OCR로 쌓인 318건을 로컬에서 판독</strong>해 업로드 통로(PR #28)로 적재(<a href="#case-11">사례 11</a>). ② "새 행사는 API로 바로 판독·임베딩하는 거지?" → 확인해 보니 <strong>매일 수집이 판독·색인을 하지 않고 있었다</strong> → 수집 뒤 'AI 책장 갱신' 단계 추가(PR #27). 끝으로 codex·agy에게 독립 검토를 맡겨 확인된 버그 12건을 고쳤다(PR #29, <a href="#case-13">사례 13</a>).</div>
+              <div class="step-divider"></div>
+              <div class="step-label">왜 그렇게 정했나</div>
+              <div class="step-val"><strong>초기 적재와 증분 처리를 나눴다.</strong> 한 번만 하면 되는 대량 작업은 사람 컴퓨터에서 무료 도구로, 매일 몇 건씩 생기는 작업은 서버 자동화(API)로. 증분 색인이 가능한 이유는 임베딩 벡터가 조각마다 독립이라 새 조각만 계산해 더해도 기존 벡터가 그대로 맞기 때문이다(교안의 '매번 처음부터 만드는' 실습과의 차이). 바뀐 조각은 <strong>조각마다 내용 지문(해시)</strong>으로 찾는다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">결과 숫자/파일</div>
+              <div class="step-val">판독 글 있는 행사 <strong>81 → 399건</strong>. 테스트 <strong>204개</strong> 통과. 단, 재색인 중 임베딩 하루 한도가 다 차서 <strong>12/08 17시까지 처음 묻는 질문은 실패</strong>(<a href="#case-12">사례 12</a>) — 쌓인 약 1,200조각은 12/08·12/09에 나눠 색인.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">배운 개념</div>
+              <div class="step-val"><a href="#concept-06">개념 06 임베딩</a> · <a href="#concept-12">개념 12 한도</a> · <a href="#case-11">사례 11</a> · <a href="#case-12">사례 12</a> · <a href="#case-13">사례 13</a></div>
+            </div>
+          </div>
+        </article>
+
         <!-- WL 14 -->
         <article class="step-card">
           <div class="step-card-header">
@@ -1770,7 +1799,8 @@
               <div class="step-label">무엇을 할 것인가</div>
               <div class="step-val">
                 <ul style="margin: 0;">
-                  <li><strong>12/08 ~ 12/09 17시 이후:</strong> <code>read-images</code>(남은 약 318건) → <code>reindex</code>. 하루 생성 한도 500건 안에서 나눠 실행. 다 못 읽어도 시연에는 지장 없다(이미 읽은 81건 + 글 설명 161건으로 답변 가능).</li>
+                  <li><strong>12/08 · 12/09 17시 이후:</strong> OCR로 적재한 판독 글의 색인(약 1,200조각)을 이틀에 나눠 실행(하루 약 650조각, 나머지 한도는 팀원 질문용). 팀원 사용 테스트는 12/08 17시 이후부터.</li>
+                  <li><strong>12/14 밤:</strong> 발표 당일 한도를 지키려고 <code>daily-collect</code> 자동 수집을 잠시 끈다(발표 뒤 다시 켬).</li>
                   <li><strong>12/10:</strong> 실시간 시연용 <strong>우수 사례 3건</strong> 확정 — 같은 질문을 3번 연속 물어 3번 모두 같은 답이 나오는 것만 고른다.</li>
                   <li><strong>12/11(금):</strong> <strong>코드 동결</strong>. 동작 확인 후 <strong>옛 Singapore 서버 삭제</strong>.</li>
                   <li><strong>12/12 ~ 12/15:</strong> 발표 준비·Q&amp;A 리허설. <strong>12/15 당일에는 실험·색인을 돌리지 않는다</strong>(시연용 하루 한도 보호).</li>
@@ -4033,7 +4063,7 @@ LLM_FALLBACK_REASONING=none</code></pre>
       <section id="sec-6">
         <div class="section-head">
           <span class="section-num">7</span>
-          <h2>실패 → 개선 사례 (10건)</h2>
+          <h2>실패 → 개선 사례 (13건)</h2>
         </div>
 
         <p>
@@ -4362,6 +4392,96 @@ LLM_FALLBACK_REASONING=none</code></pre>
               <div class="step-divider"></div>
               <div class="step-label">배운 점</div>
               <div class="step-val">① <strong>오류 문구는 원인을 남겨야 한다</strong> — <code>"처리하지 못했어요"</code>만으로는 두 번 헛짚었다(키 설정 의심 → 지역 추측). ② <strong>"내 컴퓨터에선 된다"는 배포 환경을 보장하지 않는다</strong> — 배포 직후 실제 서버로 한 번씩 직접 호출해 확인해야 한다.</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="step-card" id="case-11">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">사례 11</span>
+              <h3>LLM 이미지 판독이 그럴듯하게 틀림 → 맥 OCR과 교차 검증 후 방법 교체</h3>
+            </div>
+            <div class="step-badges">
+              <span class="badge badge-week">데이터 품질·비용</span>
+            </div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">현상</div>
+              <div class="step-val">운영 판독 모델(Gemini 3.5 Flash-Lite)로 이미지 판독이 하루 한도 때문에 81건에서 멈췄다. 남은 약 318건을 다른 방법으로 읽으려고 비교 실험을 했다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">실험</div>
+              <div class="step-val">판독 글이 있는 10건의 이미지(18장)를 네 방법으로 읽었다: A 다른 Gemini 모델(3.1 Flash-Lite), B codex(GPT), C agy(Gemini Pro급), D <strong>맥 내장 문자인식(Apple Vision OCR, LLM 아님)</strong>. 같은 운영 지시문(<code>read_image v2</code>)을 썼다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">발견</div>
+              <div class="step-val">A는 10건 중 9건이 <code>503 high demand</code>로 거절됐다. 그리고 <strong>기준으로 삼은 운영 판독이 틀린 곳</strong>이 나왔다: '성냥팔이'의 날짜를 Flash-Lite는 "12.28(토)"로 읽었는데 OCR·codex·agy <strong>셋 다</strong> "12.25(금)"(실제 2026-12-25는 금요일), 인물명도 셋 다 "조왕태"(Flash-Lite "조용태"). 발레단 이름도 Flash-Lite "서울시립발레단" ↔ OCR "서울시티발레단"(행사명과 일치). LLM은 장식된 큰 글씨는 잘 읽지만 본문을 <strong>그럴듯하게 바꿔 적는</strong> 경우가 있었고, OCR은 반대로 큰 제목 글씨에 약했다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">개선</div>
+              <div class="step-val">초기 적재(쌓인 318건)는 <strong>OCR로 로컬에서 한 번에</strong> 읽고(9분 30초, 비용 0, 다운로드 실패 0), 중복 줄·환불/예매 안내 문구를 걸러 <code>POST /collect/image-text</code>(PR #28)로 올렸다. 매일 새로 들어오는 몇 건은 서버 API 판독을 그대로 쓴다(PR #27, 증분 처리). 제목·날짜·장소는 DB 값이 조각 머리말에 들어가므로 OCR의 약점이 검색에 미치는 영향은 작다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">결과 숫자</div>
+              <div class="step-val">단어 일치율(운영 판독 대비) OCR 86% · codex 68% · agy 66% — 단, 기준 자체에 오류가 있어 '일치율'은 정확도가 아니다. 판독 글 있는 행사 <strong>81 → 399건</strong>(이미지 행사 445건 중). 한 건 처리 시간: OCR 1~2초, agy 20~35초, codex 45~70초.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">배운 점</div>
+              <div class="step-val">① <strong>LLM 출력을 기준(정답)으로 삼으면 안 된다</strong> — 서로 다른 방법 여러 개가 일치하는지로 검증했다. ② 한 번만 하면 되는 대량 작업(초기 적재)과 매일 하는 작업(증분)은 도구를 다르게 고를 수 있다. ③ LLM이 꼭 필요한지 먼저 묻는다 — 글자 옮기기는 규칙 기반 OCR이 더 싸고 정확했다.</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="step-card" id="case-12">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">사례 12</span>
+              <h3>색인을 서두르다 질문용 임베딩 한도까지 소진 → 하루 예산 분리</h3>
+            </div>
+            <div class="step-badges">
+              <span class="badge badge-week">비기능: 한도·가용성</span>
+            </div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">현상</div>
+              <div class="step-val">12/07 밤 판독 글 318건을 올린 뒤 바로 재색인을 돌리자 임베딩이 <code>429</code>로 막혔다. 처음엔 분당 한도(10건씩은 통과)였지만, 곧 <strong>하루 한도(1,000건)</strong>가 다 찼고 그 뒤로 <strong>처음 묻는 질문은 모두 실패</strong>했다(질문 문장도 임베딩해야 하므로).</div>
+              <div class="step-divider"></div>
+              <div class="step-label">원인</div>
+              <div class="step-val">임베딩 하루 한도 하나를 <strong>색인(문서)과 질문(검색)이 함께 쓴다</strong>는 점을 놓쳤다. 낮의 전체 색인 + 밤 재색인이 한도를 다 썼다. 생성 한도와 달리 임베딩에는 예비 모델이 없다(바꾸면 좌표계가 달라져 전체 재색인 필요).</div>
+              <div class="step-divider"></div>
+              <div class="step-label">개선</div>
+              <div class="step-val">PR #29: 매일 자동 색인은 20건씩, 429면 65초 쉬고 재시도, <strong>하루 300조각에서 멈춤</strong>(나머지 다음 날). 쌓인 약 1,200조각은 12/08·12/09 17시 이후 두 번에 나눠 넣는다. 발표 전날(12/14) 밤에는 자동 수집을 꺼서 발표 당일 한도를 지킨다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">배운 점</div>
+              <div class="step-val">한도는 '얼마나 남았나'보다 <strong>'누가 같이 쓰나'</strong>를 먼저 봐야 한다. 사용자 기능(질문)과 관리 작업(색인)이 같은 통을 쓰면 관리 작업에 상한을 둔다.</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="step-card" id="case-13">
+          <div class="step-card-header">
+            <div class="step-card-title">
+              <span class="step-id">사례 13</span>
+              <h3>제3자 검토(codex·agy)로 버그 12건 발견·수정</h3>
+            </div>
+            <div class="step-badges">
+              <span class="badge badge-week">검증 방법</span>
+            </div>
+          </div>
+          <div class="step-body">
+            <div class="step-grid">
+              <div class="step-label">무엇을</div>
+              <div class="step-val">12/07 밤 codex와 agy에게 같은 검토 지시서를 주고 <strong>서로 독립적으로</strong> AI 코드 전체를 읽게 했다(각 15건). Claude가 하나씩 실제 코드와 대조해 사실인 것만 골라 PR #29로 고쳤다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">찾은 것 예</div>
+              <div class="step-val">① 프롬프트는 '최대 5문장'인데 스키마는 4문장 → 정상 답변이 형식 오류 ② 검증이 '관람료 90원'을 '러닝타임 90분'의 90으로 통과 ③ 연도가 달라도 날짜 통과 ④ '호두까기인형 [서울]'이 대전 공연 답을 '출처에 없는 행사'로 지움 ⑤ 실패 결과를 캐시해 '다시 생성'이 같은 실패 ⑥ 하루짜리 공연의 모임 시간을 공연 다음 날로 제안 ⑦ 워크플로 연결 실패 때 응답코드가 <code>000000</code>이 되어 재시도 건너뜀.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">버린 지적</div>
+              <div class="step-val">'Render 요청이 100초면 끊긴다'는 지적은 실제로 100초 넘는 요청이 정상 종료된 기록이 있어 근거 부족으로 판단했다.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">남긴 한계</div>
+              <div class="step-val">검증이 '무료' 같은 단어 사실은 대조 못 함 · 평가 채점이 행사별 값 짝을 안 봄 · 소개 이미지가 바뀌어도 이전 판독 글 유지 → 발표에서 한계로 설명.</div>
+              <div class="step-divider"></div>
+              <div class="step-label">배운 점</div>
+              <div class="step-val">만든 사람(Claude)이 놓친 것을 다른 모델이 잡았다. 지호가 직접 짚은 '매일 수집이 판독·색인을 안 한다'(PR #27)도 같은 종류다. <strong>AI가 만든 결과도 다른 눈으로 검증</strong>하는 절차가 오답 대응 설계의 일부다.</div>
             </div>
           </div>
         </article>
