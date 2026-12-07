@@ -332,6 +332,31 @@ class RagApiTests(unittest.TestCase):
         low, _ = date_range("today", datetime.fromisoformat("2026-11-14T16:00:00+00:00"))
         self.assertEqual(str(low.date()), "2026-11-15")
 
+    def test_free_question_with_unknown_prices_says_price_unknown(self):
+        unknown = self.row(title="테스트 가격 미상 전시", activity_type="전시", cost=None, place="테스트 미술관",
+                           starts_at=datetime(2026, 11, 10), ends_at=datetime(2026, 11, 20, 23, 59))
+        reindex(self.db, self.store, self.embedder)
+        with patch.object(ask_module, "parse_text", return_value=self.parsed(activity_type="전시", city="서울", free_only=True)), \
+             patch.object(ask_module, "allowed_ids", side_effect=lambda *a, trace=None, **k: (trace.update(price_unknown=1), [unknown.activity_id])[1]), \
+             patch.object(llm, "call_structured", return_value=(output(REFUSAL), {"model": "fake-model"})):
+            body = self.client.post("/ai/ask", json={"question": "서울 무료 전시 알려줘"}).json()
+        texts = [s["text"] for s in body["sentences"]]
+        self.assertFalse(body["noEvidence"])
+        self.assertEqual(body["trace"]["reason"], "price_unknown")
+        self.assertEqual(texts[0], "무료로 확인된 서울 전시는 자료에 없어요.")
+        self.assertIn("가격 정보가 없는 서울 전시가 1건 있어요. 예: '테스트 가격 미상 전시'(테스트 미술관, 2026.11.10 ~ 2026.11.20).", texts[1])
+        self.assertEqual(body["sentences"][1]["refs"], [1])
+
+    def test_free_question_with_known_paid_source_keeps_refusal(self):
+        paid = self.row()
+        reindex(self.db, self.store, self.embedder)
+        with patch.object(ask_module, "parse_text", return_value=self.parsed(free_only=True)), \
+             patch.object(ask_module, "allowed_ids", side_effect=lambda *a, trace=None, **k: (trace.update(price_unknown=3), [paid.activity_id])[1]), \
+             patch.object(llm, "call_structured", return_value=(output(REFUSAL), {"model": "fake-model"})):
+            body = self.client.post("/ai/ask", json={"question": "무료 공연 알려줘"}).json()
+        self.assertTrue(body["noEvidence"])
+        self.assertEqual(body["sentences"][0]["text"], REFUSAL)
+
     def test_ask_normal_grouping_trace_cache_log(self):
         row = self.row(image_text="테스트 이미지 안내입니다. "*80)
         reindex(self.db, self.store, self.embedder)
