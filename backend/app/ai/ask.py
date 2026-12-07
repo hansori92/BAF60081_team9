@@ -27,7 +27,7 @@ def ask(db, question, include_ended=False, today: date | None = None, *, strict_
     if isinstance(today, datetime):
         today = today.astimezone(KST).date() if today.tzinfo else today.date()
     question = " ".join(question.split())
-    include_ended = include_ended or bool(re.search(r"예전|지난|작년|과거|했었", question))
+    include_ended = include_ended or bool(re.search(r"예전|지난|작년|과거|했었|끝난|열렸던|열렸어|했던|였어", question))
     version = get_prompt_version("ask")
     key = ("ask", version, settings.rag_config, question, include_ended, today,
            settings.rag_min_sim, settings.rag_top_k, settings.llm_model, settings.llm_fallback_model)
@@ -63,7 +63,8 @@ def ask(db, question, include_ended=False, today: date | None = None, *, strict_
                         prompt_tokens=trace["tokens"]["prompt_tokens"], completion_tokens=trace["tokens"]["completion_tokens"])
         result["log_id"] = record_log(db, "/ai/ask", question, version, log_meta, ok=True,
                                       grounded=not no_evidence, dropped_count=len(result["dropped"]))
-        llm.cache_put(key, result)
+        if "parse_error" not in trace and reason != "verification_failed":
+            llm.cache_put(key, result)
         return result
 
     try:
@@ -80,7 +81,7 @@ def ask(db, question, include_ended=False, today: date | None = None, *, strict_
     trace["candidates"] = len(ids) if ids is not None else db.query(Activity).count()
     if ids == []:
         return finish([{"text": "조건에 맞는 진행 중 행사가 없어요", "refs": []}], [], True, reason="no_candidates")
-    qvec = timed("embed", lambda: get_embedder().embed_texts([question], "query")[0])
+    qvec = timed("embed", lambda: get_embedder(retry_delays=(3,)).embed_texts([question], "query")[0])
     store = get_store()
     hits = timed("search", lambda: store.search(settings.rag_config, qvec, ids, settings.rag_top_k*5))
     trace["retrieved"] = [dict(chunk_id=h.chunk_id, score=h.score) for h in hits]
@@ -98,9 +99,11 @@ def ask(db, question, include_ended=False, today: date | None = None, *, strict_
     trace["model"] = meta.get("model")
     for name in trace["tokens"]:
         trace["tokens"][name] += meta.get(name, 0)
-    result = timed("verify", lambda: verify(out, docs, other_titles=active_titles(db, today)))
-    return finish([s.model_dump() for s in result.kept], sources, not result.grounded, result.dropped,
-                  reason=None if result.grounded else "verification_failed")
+    result = timed("verify", lambda: verify(out, docs, other_titles=active_titles(db, today), question=question))
+    normal_refusal = bool(out.sentences) and not result.dropped and all(
+        s.text.strip() == REFUSAL for s in out.sentences)
+    reason = None if result.grounded else "no_evidence" if normal_refusal else "verification_failed"
+    return finish([s.model_dump() for s in result.kept], sources, not result.grounded, result.dropped, reason=reason)
 
 
 def active_titles(db, today):

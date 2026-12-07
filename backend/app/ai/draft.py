@@ -24,13 +24,18 @@ def suggest_time(activity: Activity, now: datetime | None = None) -> datetime:
     now = _as_kst(now) if now is not None else datetime.now(KST)
     start = _as_kst(activity.starts_at) if activity.starts_at else now
     end = _as_kst(activity.ends_at) if activity.ends_at else None
-    # 화면의 suggestTime과 같이, 현재와 시작일 중 늦은 날의 다음 날부터 찾는다.
-    first = datetime.combine(max(start, now).date() + timedelta(days=1), time(14), KST)
+    # 시작일과 내일 중 늦은 날부터 행사 종료 전 시간을 찾는다.
+    first = datetime.combine(max(start.date(), now.date() + timedelta(days=1)), time(14), KST)
     candidate = first
     for _ in range(14):
         if candidate.weekday() == 5 and (end is None or candidate <= end):
             return candidate
         candidate += timedelta(days=1)
+    if end is None or first <= end:
+        return first
+    last = datetime.combine(end.date(), time(14), KST)
+    if now < last <= end:
+        return last
     return first
 
 

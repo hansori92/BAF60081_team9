@@ -162,6 +162,21 @@ class AiCoreTests(unittest.TestCase):
         self.assertEqual(primary.chat.completions.create.call_count, 1)
         self.assertTrue(self.db.get(AiLog, result.json()["log_id"]).fallback_used)
 
+    def test_fallback_false_uses_only_first_provider(self):
+        self.enable_fallback()
+        for outcome in (rate_limit(60), response({})):
+            with self.subTest(outcome=type(outcome).__name__):
+                primary = fake_client(outcome)
+                with mock.patch.object(llm, "make_client", return_value=primary) as factory, \
+                     mock.patch.object(llm, "sleep") as sleep:
+                    with self.assertRaises(llm.LLMError) as error:
+                        llm.call_structured(ParseLLMOut, "지시", "입력", temperature=0, fallback=False)
+                factory.assert_called_once_with(llm.get_providers()[0])
+                self.assertFalse(error.exception.meta["fallback_used"])
+                self.assertEqual(primary.chat.completions.create.call_count, 1)
+                primary.close.assert_called_once()
+                sleep.assert_not_called()
+
     def test_small_retry_after_retries_same_model_once(self):
         client = fake_client(rate_limit(0.25), response(parse_output()))
         with mock.patch.object(llm, "make_client", return_value=client), mock.patch.object(llm, "sleep") as sleep:
@@ -300,9 +315,13 @@ class AiCoreTests(unittest.TestCase):
 
     def test_suggest_time_matches_screen_rules(self):
         cases = [
-            # 토요일이라도 오늘은 건너뛰고, 오늘보다 늦은 시작일 다음 날부터 본다.
+            # 오늘은 건너뛰되, 앞으로 시작할 행사는 시작일 당일부터 본다.
             (None, None, datetime(2026, 12, 5, 10), datetime(2026, 12, 12, 14, tzinfo=KST)),
-            (datetime(2026, 12, 12), datetime(2026, 12, 13, 23, 59), datetime(2026, 12, 6), datetime(2026, 12, 13, 14, tzinfo=KST)),
+            (datetime(2026, 12, 15, 19), datetime(2026, 12, 15, 21), datetime(2026, 12, 7), datetime(2026, 12, 15, 14, tzinfo=KST)),
+            (datetime(2026, 12, 1), datetime(2026, 12, 7, 21), datetime(2026, 12, 7, 10), datetime(2026, 12, 7, 14, tzinfo=KST)),
+            (datetime(2026, 12, 1), datetime(2026, 12, 7, 21), datetime(2026, 12, 7, 15), datetime(2026, 12, 8, 14, tzinfo=KST)),
+            (datetime(2026, 12, 13), datetime(2026, 12, 15, 21), datetime(2026, 12, 7), datetime(2026, 12, 13, 14, tzinfo=KST)),
+            (datetime(2026, 12, 12), datetime(2026, 12, 13, 23, 59), datetime(2026, 12, 6), datetime(2026, 12, 12, 14, tzinfo=KST)),
             (None, datetime(2026, 12, 10), datetime(2026, 12, 6), datetime(2026, 12, 7, 14, tzinfo=KST)),
             (None, None, datetime.fromisoformat("2026-12-11T18:00:00+00:00"), datetime(2026, 12, 19, 14, tzinfo=KST)),
         ]

@@ -78,13 +78,17 @@ jobs:
           call() {
             curl -sS --max-time 600 -o result.json -w "%{http_code}" -X POST \
               -H "x-collect-token: $COLLECT_TOKEN" \
-              "$API_BASE/collect?days=$DAYS&dry_run=$DRY_RUN" || echo "000"
+              "$API_BASE/collect?days=$DAYS&dry_run=$DRY_RUN" || true
           }
           code=$(call)
+          code=${code:-000}
+          if [ "${#code}" -ne 3 ]; then code=000; fi
           if [ "$code" = "000" ] || [ "$code" -ge 500 ]; then
             echo "응답 코드 $code, 60초 뒤 한 번 더 시도해요."
             sleep 60
             code=$(call)
+            code=${code:-000}
+            if [ "${#code}" -ne 3 ]; then code=000; fi
           fi
           echo "응답 코드: $code"
           if [ "$code" != "200" ]; then
@@ -130,12 +134,14 @@ jobs:
         continue-on-error: true
         env:
           IMAGE_LIMIT: 20
-          INDEX_LIMIT: 200
+          INDEX_LIMIT: 20
         run: |
           echo "## AI 책장 갱신" >> "$GITHUB_STEP_SUMMARY"
           code=$(curl -sS --max-time 900 -o images.json -w "%{http_code}" -X POST \
             -H "x-collect-token: $COLLECT_TOKEN" \
-            "$API_BASE/collect/read-images?limit=$IMAGE_LIMIT&dry_run=false" || echo "000")
+            "$API_BASE/collect/read-images?limit=$IMAGE_LIMIT&dry_run=false" || true)
+          code=${code:-000}
+          if [ "${#code}" -ne 3 ]; then code=000; fi
           if [ "$code" = "200" ]; then
             jq -r '"- 이미지 판독: 판독 \(.readable // 0)건 · 판독불가 \(.unreadable // 0)건 · 실패 \(.failed // 0)건 · 남음 \(.remaining // "-")건"' images.json >> "$GITHUB_STEP_SUMMARY"
           else
@@ -144,19 +150,32 @@ jobs:
             head -c 500 images.json || true
           fi
           offset=0; embedded=0; deleted=0
-          for round in $(seq 1 10); do
-            code=$(curl -sS --max-time 600 -o index.json -w "%{http_code}" -X POST \
-              -H "x-collect-token: $COLLECT_TOKEN" \
-              "$API_BASE/ai/reindex?limit=$INDEX_LIMIT&offset=$offset" || echo "000")
+          for round in $(seq 1 60); do
+            retries=0
+            while true; do
+              code=$(curl -sS --max-time 600 -o index.json -w "%{http_code}" -X POST \
+                -H "x-collect-token: $COLLECT_TOKEN" \
+                "$API_BASE/ai/reindex?limit=$INDEX_LIMIT&offset=$offset" || true)
+              code=${code:-000}
+              if [ "${#code}" -ne 3 ]; then code=000; fi
+              if [ "$code" != "429" ] || [ "$retries" -ge 3 ]; then break; fi
+              retries=$((retries + 1))
+              echo "요청 한도에 걸렸어요. 65초 뒤 같은 위치에서 다시 시도해요 (${retries}/3)."
+              sleep 65
+            done
             if [ "$code" != "200" ]; then
               echo "::warning::색인 실패 (HTTP $code, ${round}번째 묶음). ai-maintenance의 reindex로 다시 돌려 주세요."
               echo "- 색인 실패 (HTTP $code, ${round}번째 묶음)" >> "$GITHUB_STEP_SUMMARY"
               head -c 500 index.json || true
-              exit 1
+              break
             fi
             embedded=$((embedded + $(jq '.embedded // 0' index.json)))
             deleted=$((deleted + $(jq '.deleted // 0' index.json)))
             offset=$((offset + INDEX_LIMIT))
+            if [ "$embedded" -ge 300 ]; then
+              echo "- 질문용 임베딩 한도를 위해 멈췄어요. 나머지는 다음 날 갱신해요." >> "$GITHUB_STEP_SUMMARY"
+              break
+            fi
             if jq -e '.remaining == 0' index.json > /dev/null; then break; fi
           done
           echo "- 색인: 새로 임베딩한 조각 ${embedded}개 · 지운 조각 ${deleted}개" >> "$GITHUB_STEP_SUMMARY"
@@ -168,7 +187,9 @@ jobs:
         run: |
           code=$(curl -sS --max-time 300 -o stats.json -w "%{http_code}" -X POST \
             -H "x-collect-token: $COLLECT_TOKEN" \
-            "$API_BASE/collect/kopis-stats?dry_run=$DRY_RUN" || echo "000")
+            "$API_BASE/collect/kopis-stats?dry_run=$DRY_RUN" || true)
+          code=${code:-000}
+          if [ "${#code}" -ne 3 ]; then code=000; fi
           echo "응답 코드: $code"
           if [ "$code" != "200" ]; then
             echo "::error::KOPIS 통계 수집 실패 (HTTP $code)"

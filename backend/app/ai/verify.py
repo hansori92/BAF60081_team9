@@ -50,18 +50,28 @@ def _dates(s):
         (int(m[1]), int(m[2])) for m in re.finditer(SHORT_DATE, s)}
 
 
-def _number_reason(sentence, source):
+def _number_reason(sentence, source, question=None):
     sentence = _man_won(unicodedata.normalize("NFKC", sentence))
     source = _man_won(unicodedata.normalize("NFKC", source))
-    # 날짜는 월·일을 한 쌍으로 대조한다. 11과 15가 서로 다른 날짜에 있어도 통과하지 않는다.
+    question = _man_won(unicodedata.normalize("NFKC", question or ""))
+    question_numbers = {int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*", question)}
+    full_dates = {tuple(map(int, m.groups())) for m in re.finditer(FULL_DATE, source)}
+    # 연도가 붙은 날짜의 월·일은 연도 없는 날짜로 취급하지 않는다.
+    short_source = re.sub(FULL_DATE, "", source)
+    short_dates = {tuple(map(int, m.groups())) for m in re.finditer(SHORT_DATE, short_source)}
     covered = []
     for pattern in (FULL_DATE, SHORT_DATE):
         for match in re.finditer(pattern, sentence):
             month, day = (int(match[2]), int(match[3])) if pattern == FULL_DATE else (int(match[1]), int(match[2]))
-            if (month, day) not in _dates(source):
+            if pattern == FULL_DATE:
+                present = (int(match[1]), month, day) in full_dates or (month, day) in short_dates
+            else:
+                present = (month, day) in _dates(source)
+            if not present:
                 return f"자료에 없는 숫자 '{match[0]}'"
             covered.append(match.span())
-    numbers = {int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*", source)}
+    numbers = {int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*", source)} | question_numbers
+    won_numbers = {int(n.replace(",", "")) for n in re.findall(r"(\d[\d,]*)\s*원", source)} | question_numbers
     for match in re.finditer(FACT, sentence):
         if any(start <= match.start() < end for start, end in covered):
             continue
@@ -69,7 +79,8 @@ def _number_reason(sentence, source):
         number = re.search(r"\d[\d,]*", token)[0].replace(",", "")
         if not re.search(r"원|세|살|개월|분|시간", token) and len(number) < 2:
             continue
-        if int(number) not in numbers:
+        allowed = won_numbers if "원" in token else numbers
+        if int(number) not in allowed:
             return f"자료에 없는 숫자 '{token.strip()}'"
     return None
 
@@ -79,13 +90,13 @@ def title_norm(title):
     return norm(re.sub(r"(?:\s*\[[^\[\]]+\])+\s*$", "", title))
 
 
-def verify(out, sources, other_titles: list[str] | None = None):
+def verify(out, sources, other_titles: list[str] | None = None, question: str | None = None):
     by_ref = {source.ref: source for source in sources}
     valid = [e for e in out.evidence if e.ref in by_ref and norm(e.quote)
              and norm(e.quote) in norm(by_ref[e.ref].text)]
     source_titles = {title_norm(value(source.activity, "title", "")) for source in sources}
     other_names = [(title, title_norm(title)) for title in (other_titles or [])]
-    other_names = [(title, name) for title, name in other_names if len(name) >= 6 and name not in source_titles]
+    other_names = [(title, name) for title, name in other_names if len(name) >= 6 and not any(name in title for title in source_titles)]
     kept, dropped = [], []
     for sentence in out.sentences:
         refs = list(dict.fromkeys(ref for ref in sentence.refs if ref in by_ref))
@@ -98,7 +109,7 @@ def verify(out, sources, other_titles: list[str] | None = None):
             reason = "출처 번호 없음"
         else:
             raw = "\n".join(by_ref[ref].text for ref in refs)
-            reason = _number_reason(sentence.text, raw)
+            reason = _number_reason(sentence.text, raw, question)
             if reason is None:
                 names = "\n".join(value(by_ref[ref].activity, "title", "") for ref in refs)
                 for match in re.finditer(NAMES, unicodedata.normalize("NFKC", unescape_text(sentence.text))):
@@ -108,7 +119,7 @@ def verify(out, sources, other_titles: list[str] | None = None):
                         break
             if reason is None:
                 for title, name in other_names:
-                    if name in norm(sentence.text):
+                    if name in norm(sentence.text) and name not in norm(raw):
                         reason = f"출처에 없는 행사 '{unescape_text(title)}'"
                         break
         if reason:

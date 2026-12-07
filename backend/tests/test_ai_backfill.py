@@ -111,6 +111,7 @@ class BackfillTests(unittest.TestCase):
         # 호출 사이 4초 2번 + 분당 한도에 걸려 60초 쉬고 다시 시도 1번
         self.assertEqual(sleep.call_count, 3)
         self.assertEqual(call.call_count, 4)
+        self.assertTrue(all(item.kwargs["fallback"] is False for item in call.call_args_list))
 
     def test_image_download_failure_is_not_picked_again(self):
         row = self.row(external_id="KOPIS:testfail", intro_images=json.dumps(["https://example.org/a.png"]))
