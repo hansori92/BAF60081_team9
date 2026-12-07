@@ -156,3 +156,35 @@ def read_images(db, limit=10, dry_run=False):
                 result["failed"] += 1
     result["remaining"] = q.count()
     return result
+
+
+def save_image_texts(db, items, overwrite=False, dry_run=False):
+    """서버 밖(로컬 OCR 등)에서 읽은 소개 이미지 글을 저장한다. 한 번에 몰아 채우는 초기 적재용."""
+    result = dict(saved=0, unreadable=0, skipped=0, dry_run=dry_run, reasons={})
+
+    def skip(reason):
+        result["skipped"] += 1
+        result["reasons"][reason] = result["reasons"].get(reason, 0) + 1
+
+    for item in items:
+        row = db.get(Activity, item.activity_id)
+        if row is None:
+            skip("없는 행사")
+            continue
+        if not row.intro_images or row.intro_images == "[]":
+            skip("소개 이미지 없음")
+            continue
+        if row.image_text and not overwrite:
+            skip("이미 판독함")
+            continue
+        # 서버 판독(read_images)과 같은 규칙: 공백 정리, 최대 3000자, 글이 없으면 판독불가로 남긴다.
+        text = " ".join(item.text.split())[:3000]
+        result["saved" if text else "unreadable"] += 1
+        if dry_run:
+            continue
+        row.image_text = text or None
+        row.image_text_model = item.model
+        row.image_text_at = now_kst()
+    if not dry_run:
+        db.commit()
+    return result

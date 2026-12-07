@@ -143,3 +143,38 @@ class BackfillTests(unittest.TestCase):
             self.assertEqual(parts[1]["image_url"]["url"], "data:image/png;base64,YWJj")
             llm.call_structured(ImageTextOut, "지시", "입력", temperature=0)
             self.assertEqual(client.chat.completions.create.call_args.kwargs["messages"][1]["content"], "입력")
+
+    def test_image_text_upload(self):
+        url = "/collect/image-text"
+        headers = {"x-collect-token": "test-token"}
+        target = self.row(intro_images='["https://x/1.jpg"]')
+        done = self.row(external_id="KOPIS:done", intro_images='["https://x/2.jpg"]', image_text="원래 글")
+        no_image = self.row(external_id="KOPIS:none")
+        blank = self.row(external_id="KOPIS:blank", intro_images='["https://x/3.jpg"]')
+        item = lambda aid, text="줄거리\n  첫 줄": {"activity_id": aid, "text": text, "model": "apple-vision-ocr"}
+        body = {"items": [item(target.activity_id), item(done.activity_id), item(no_image.activity_id),
+                          item(99999), item(blank.activity_id, "  ")]}
+        self.assertEqual(self.client.post(url, json=body).status_code, 401)
+        self.assertEqual(self.client.post(url, json={"items": []}, headers=headers).status_code, 422)
+
+        dry = self.client.post(url, json={**body, "dry_run": True}, headers=headers).json()
+        self.assertEqual((dry["saved"], dry["unreadable"], dry["skipped"]), (1, 1, 3))
+        self.db.refresh(target)
+        self.assertIsNone(target.image_text)
+
+        res = self.client.post(url, json=body, headers=headers).json()
+        self.assertEqual(res["reasons"], {"이미 판독함": 1, "소개 이미지 없음": 1, "없는 행사": 1})
+        for row in (target, done, blank):
+            self.db.refresh(row)
+        self.assertEqual((target.image_text, target.image_text_model), ("줄거리 첫 줄", "apple-vision-ocr"))
+        self.assertIsNotNone(target.image_text_at)
+        self.assertEqual(done.image_text, "원래 글")
+        # 글이 없으면 판독불가로 남겨 서버 판독이 다시 고르지 않게 한다.
+        self.assertIsNone(blank.image_text)
+        self.assertIsNotNone(blank.image_text_at)
+        self.assertNotIn(blank.activity_id, [r.activity_id for r in backfill.image_targets(self.db)])
+
+        again = self.client.post(url, json={"items": [item(done.activity_id, "새 글")], "overwrite": True}, headers=headers).json()
+        self.assertEqual(again["saved"], 1)
+        self.db.refresh(done)
+        self.assertEqual(done.image_text, "새 글")

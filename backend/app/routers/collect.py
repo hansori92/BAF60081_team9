@@ -8,6 +8,7 @@ from app.collectors import kopis_stats
 from app.collectors.common import CollectError
 from app.config import get_settings
 from app.database import get_db
+from app.schemas import ImageTextUpload
 
 router = APIRouter(prefix="/collect", tags=["collect"])
 
@@ -114,3 +115,11 @@ def run_read_images(
     from app.ai.backfill import read_images
     check_token(x_collect_token)
     return read_images(db, limit, dry_run)
+
+
+@router.post("/image-text")
+def upload_image_text(body: ImageTextUpload, x_collect_token: str | None = Header(None), db: Session = Depends(get_db)):
+    """로컬에서 읽은 소개 이미지 글을 한 번에 최대 100건 저장한다. 저장 뒤 /ai/reindex를 돌려야 검색에 들어간다."""
+    from app.ai.backfill import save_image_texts
+    check_token(x_collect_token)
+    return save_image_texts(db, body.items, body.overwrite, body.dry_run)
