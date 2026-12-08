@@ -151,7 +151,7 @@ export default function App() {
         ) : route.tab === "ask" ? (
           <Ask items={data.items} demo={demo} onDraft={toDraft} onOpen={open} />
         ) : (
-          <Draft key={route.id ?? "pick"} items={data.items} demo={demo} activityId={route.id} onOpen={open} />
+          <Draft key={route.id ?? "pick"} items={data.items} demo={demo} activityId={route.id} onOpen={open} onSaved={() => loadMeetups().then(setMeetups)} />
         )}
       </main>
 
