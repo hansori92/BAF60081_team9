@@ -7,6 +7,7 @@ import numpy as np
 from google import genai
 from google.genai import types, errors
 
+from app.ai import guard
 from app.ai.llm import LLMError
 from app.config import get_settings
 
@@ -31,8 +32,12 @@ class GeminiEmbedder:
         if not inputs:
             return []
         vectors = []
+        # 요청 전체 마감(guard.deadline)이 있으면 남은 시간만큼만 기다린다.
+        timeout = guard.call_timeout(settings.llm_timeout)
+        if timeout is None:
+            raise LLMError("timeout", "검색을 준비할 시간이 남지 않았어요. 다시 시도해 주세요.")
         with genai.Client(api_key=settings.gemini_api_key,
-                          http_options=types.HttpOptions(timeout=int(settings.llm_timeout * 1000))) as client:
+                          http_options=types.HttpOptions(timeout=int(timeout * 1000))) as client:
             for start in range(0, len(inputs), 50):
                 batch = inputs[start:start+50]
                 for attempt in range(len(self.retry_delays) + 1):
@@ -44,8 +49,9 @@ class GeminiEmbedder:
                         )
                         break
                     except errors.APIError as exc:
-                        if exc.code == 429 and attempt < len(self.retry_delays):
-                            delay = self.retry_delays[attempt]
+                        left = guard.time_left()
+                        delay = self.retry_delays[attempt] if attempt < len(self.retry_delays) else None
+                        if exc.code == 429 and delay is not None and (left is None or left > delay + 2):
                             if self.progress:
                                 self.progress(f"임베딩 요청 제한: {delay}초 뒤 재시도해요.")
                             sleep(delay)

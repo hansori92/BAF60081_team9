@@ -203,7 +203,10 @@ class AnswerFixTests(unittest.TestCase):
         other = self.row("사용자 야간 러닝")
         store, embedder = MemoryStore(), FakeEmbedder()
         index_activities([source], store, embedder, config="A")
-        with patch.object(pipeline, "get_store", return_value=store), \
+        # 운영 기본값(C·0.65)이 아니라 색인과 같은 설정 A·기준 0으로 검색한다.
+        settings = Settings(_env_file=None, rag_config="A", rag_min_sim=0)
+        with patch.object(pipeline, "get_settings", return_value=settings), \
+             patch.object(pipeline, "get_store", return_value=store), \
              patch.object(pipeline, "get_embedder", return_value=embedder), \
              patch.object(llm, "call_structured", side_effect=[
                  (conditions(date_preset="nextweekend"), {}),

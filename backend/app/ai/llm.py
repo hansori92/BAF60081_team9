@@ -12,6 +12,7 @@ from time import perf_counter, sleep
 import openai
 from pydantic import BaseModel, ValidationError
 
+from app.ai import guard
 from app.config import get_settings
 
 
@@ -100,10 +101,23 @@ def call_structured(
         providers = providers[:1]
     if not providers:
         raise LLMError("not_configured", "AI 설정이 아직 준비되지 않았어요.")
+    # 하루 예산을 넘었으면 외부 AI를 부르지 않는다 (guard.budget_scope 안에서만 확인).
+    guard.check_budget()
     started = perf_counter()
     retried = False
     prompt_tokens = completion_tokens = 0
     for index, provider in enumerate(providers):
+        # 요청 전체 마감(guard.deadline)이 있으면 남은 시간만큼만 기다린다.
+        # 남은 시간이 거의 없으면 예비 모델을 부르지 않고 지금까지의 오류로 끝낸다.
+        timeout = guard.call_timeout(get_settings().llm_timeout)
+        if timeout is None:
+            if index == 0:
+                error = LLMError("timeout", "AI 응답을 기다릴 시간이 남지 않았어요. 다시 시도해 주세요.")
+                error.meta = {
+                    "provider": provider.name, "model": provider.model, "latency_ms": 0,
+                    "prompt_tokens": 0, "completion_tokens": 0, "fallback_used": False, "retried": False,
+                }
+            break
         client = None
         try:
             client = make_client(provider)
@@ -121,6 +135,9 @@ def call_structured(
                     }
                     if provider.reasoning:
                         options["reasoning_effort"] = provider.reasoning
+                    if guard.time_left() is not None:
+                        # 재시도 뒤라면 남은 시간이 더 줄었을 수 있어 다시 잰다.
+                        options["timeout"] = guard.call_timeout(timeout, minimum=0.1) or 0.1
                     response = client.chat.completions.create(**options)
                     usage = getattr(response, "usage", None)
                     prompt_tokens += (getattr(usage, "prompt_tokens", 0) or 0)
@@ -134,7 +151,9 @@ def call_structured(
                     }
                 except openai.RateLimitError as exc:
                     retry_after = _retry_after(exc)
-                    if attempt == 0 and retry_after is not None and retry_after <= 5:
+                    left = guard.time_left()
+                    enough_time = retry_after is not None and (left is None or left > retry_after + 2)
+                    if attempt == 0 and retry_after is not None and retry_after <= 5 and enough_time:
                         retried = True
                         sleep(retry_after)
                         continue

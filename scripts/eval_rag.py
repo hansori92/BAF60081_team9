@@ -69,7 +69,7 @@ class CachedEmbedder:
 
         path = Path(path)
         stamp = path.with_suffix(".json")
-        if not path.exists() or (stamp.exists() and json.loads(stamp.read_text()) != self.identity):
+        if not path.exists() or (stamp.exists() and json.loads(stamp.read_text(encoding="utf-8")) != self.identity):
             return 0
         added = 0
         with np.load(path, allow_pickle=False) as data:
@@ -161,7 +161,7 @@ def prepare_index(db, config, embedder, directory, identity, progress=print):
     directory = Path(directory)
     path = directory / f"{config}.npz"
     stamp = path.with_suffix(".json")
-    compatible = path.exists() and (not stamp.exists() or json.loads(stamp.read_text()) == identity)
+    compatible = path.exists() and (not stamp.exists() or json.loads(stamp.read_text(encoding="utf-8")) == identity)
     store = MemoryStore.load(path) if compatible else MemoryStore()
     progress(f"색인 {config}: {'저장본 불러옴' if compatible else '새로 만듦'} ({path})")
     activities = db.query(Activity).order_by(Activity.activity_id).all()

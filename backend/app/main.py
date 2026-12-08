@@ -3,14 +3,17 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.config import get_settings
+from app.config import get_settings, setting_warnings
 from app.database import SessionLocal, init_db
-from app.routers import ai, activities, collect, live, map as map_router, meetups, stats, users
+from app.routers import ai, activities, collect, health, live, map as map_router, meetups, stats, users
 from app.seed import seed_demo_data
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    # 운영에 위험한 설정(운영값과 다른 AI 설정, 빠진 예비 모델 등)을 Render 로그에 남긴다.
+    for warning in setting_warnings(get_settings()):
+        print(f"[설정 경고] {warning}")
     init_db()
     db = SessionLocal()
     try:
@@ -52,6 +55,7 @@ app.include_router(live.router)
 app.include_router(map_router.router)
 app.include_router(collect.router)
 app.include_router(ai.router)
+app.include_router(health.router)
 
 
 @app.get("/health")

@@ -270,7 +270,7 @@ class EvalHarnessTests(unittest.TestCase):
                 self.assertEqual(MemoryStore.load(path).count("A"), 50)
                 with np.load(cached.path, allow_pickle=False) as data:
                     self.assertEqual(len(data["keys"]), 50)
-                self.assertEqual(json.loads(path.with_suffix(".json").read_text()), cached.identity)
+                self.assertEqual(json.loads(path.with_suffix(".json").read_text(encoding="utf-8")), cached.identity)
                 raise llm.LLMError("rate_limit", "제한")
             return fake.embed_texts(texts, kind, titles)
 
@@ -397,7 +397,7 @@ class EvalHarnessTests(unittest.TestCase):
         paths = list((self.directory/"results").glob("*.jsonl"))
         self.assertEqual(len(paths), 4)
         answer_path = next(p for p in paths if "_answer_" in p.name)
-        rows = [json.loads(line) for line in answer_path.read_text().splitlines()]
+        rows = [json.loads(line) for line in answer_path.read_text(encoding="utf-8").splitlines()]
         self.assertEqual(len(rows), 2)
         self.assertTrue(all(not r["result"]["trace"]["cache_hit"] for r in rows))
         self.assertTrue(all(r["result"]["sources"] for r in rows))

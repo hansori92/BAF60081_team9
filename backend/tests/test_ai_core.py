@@ -16,7 +16,7 @@ from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.orm import sessionmaker  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
-from app.ai import llm  # noqa: E402
+from app.ai import guard, llm  # noqa: E402
 from app.ai.prompts import PROMPTS, get_prompt, get_prompt_version  # noqa: E402
 from app.ai.schemas import ParseLLMOut  # noqa: E402
 from app.config import Settings  # noqa: E402
@@ -88,6 +88,7 @@ class AiCoreTests(unittest.TestCase):
         self.network = mock.patch("app.ai.llm.openai.OpenAI", side_effect=AssertionError("테스트에서 실제 LLM을 부르면 안 돼요."))
         self.network.start()
         llm.cache_clear()
+        guard.limiter.reset()  # 분당 한도는 테스트마다 새로 센다
 
     def tearDown(self):
         llm.cache_clear()
