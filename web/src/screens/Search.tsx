@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Activity, City, Conditions, DatePreset, DemoMode, Parsed, Pref } from "../types";
 import { fromApiParsed, parseQuery, toSchemaJson, wait } from "../ai";
-import { aiParse } from "../api";
+import { aiParse, fallbackNote } from "../api";
 import { useRequestSteps } from "../useRequestSteps";
 import { DATE_LABEL, applyConditions, fmtAgeCond, relaxOptions } from "../filters";
 import { ActivityCard, Curation, ErrorBox, Proto, StepLoader, type ErrorKind } from "../components";
@@ -31,7 +31,7 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
   const [q, setQ] = useState("");
   const [phase, setPhase] = useState<Phase>("idle");
   const [step, setStep] = useRequestSteps(phase === "loading" && demo === "normal", STEPS.length);
-  const [fallback, setFallback] = useState(false);
+  const [fallback, setFallback] = useState("");
   const [slow, setSlow] = useState(false);
   const [err, setErr] = useState<ErrorKind>("rate_limit");
   const [parsed, setParsed] = useState<Parsed | null>(null);
@@ -54,7 +54,7 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
     setStep(0);
     setShown(PAGE);
     setShowJson(false);
-    setFallback(false);
+    setFallback("");
 
     if (demo === "slow") await wait(delay);
     if (id !== run.current) return;
@@ -64,13 +64,13 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
       return;
     }
     let p: Parsed;
-    let usedFallback = false;
+    let usedFallback = "";
     if (demo === "normal") {
       try {
         p = fromApiParsed(await aiParse(query), query);
-      } catch {
+      } catch (error) {
         p = parseQuery(query);
-        usedFallback = true;
+        usedFallback = fallbackNote(error);
       }
     } else p = parseQuery(query);
     if (id !== run.current) return;
@@ -104,7 +104,7 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
   // AI 없이 조건을 직접 고르는 길. 오류·지연·낮은 확신 어디서든 이리로 빠질 수 있다.
   function manual() {
     run.current++;
-    setFallback(false);
+    setFallback("");
     setParsed({ conditions: {}, ignored: [], confidence: 1 });
     setCond({});
     setEdited(true);
@@ -115,7 +115,7 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
   // 아래 '공연 · 전시 · 축제' 줄: AI 없이 유형 하나로 바로 찾는다
   function pickType(type: string) {
     run.current++;
-    setFallback(false);
+    setFallback("");
     setParsed({ conditions: { type }, ignored: [], confidence: 1 });
     setCond({ type });
     setEdited(true);
@@ -201,7 +201,7 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
 
       {phase === "error" && <ErrorBox kind={err} onRetry={() => submit(q)} onFallback={manual} fallbackLabel="AI 없이 조건 직접 고르기" />}
 
-      {fallback && (phase === "confirm" || phase === "done") && <p className="small muted">AI 연결 안 됨 · 규칙 기반 결과</p>}
+      {fallback && (phase === "confirm" || phase === "done") && <p className="small muted">{fallback}</p>}
 
       {phase === "confirm" && parsed && (
         <div className="state confirm">

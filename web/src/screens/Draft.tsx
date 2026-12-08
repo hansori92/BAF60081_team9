@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Activity, DemoMode } from "../types";
-import { aiDraft } from "../api";
+import { aiDraft, fallbackNote } from "../api";
 import { useRequestSteps } from "../useRequestSteps";
 import { draftMeetup, toLocalInput, wait, type MeetupDraft, type Tone } from "../ai";
 import { applyConditions, fmtCost, fmtPeriod } from "../filters";
@@ -22,7 +22,7 @@ export default function Draft({ items, demo, activityId, onOpen }: { items: Acti
   const [aiFields, setAiFields] = useState<Set<Field>>(new Set());
   const [phase, setPhase] = useState<"loading" | "error" | "edit" | "confirm" | "created">("loading");
   const [step, setStep] = useRequestSteps(phase === "loading" && demo === "normal", STEPS.length);
-  const [fallback, setFallback] = useState(false);
+  const [fallback, setFallback] = useState("");
   const [warnings, setWarnings] = useState<string[]>([]);
   const [err, setErr] = useState<ErrorKind>("rate_limit");
   const [copied, setCopied] = useState(false);
@@ -32,7 +32,7 @@ export default function Draft({ items, demo, activityId, onOpen }: { items: Acti
     if (!activity) return;
     const id = ++run.current;
     const delay = 2000;
-    setFallback(false);
+    setFallback("");
     setPhase("loading");
     setStep(0);
     if (demo === "slow") await wait(delay);
@@ -47,7 +47,7 @@ export default function Draft({ items, demo, activityId, onOpen }: { items: Acti
     if (id !== run.current) return;
     let draft: MeetupDraft;
     let fields: Field[];
-    let usedFallback = false;
+    let usedFallback = "";
     let nextWarnings: string[] = [];
     if (demo === "normal") {
       try {
@@ -55,10 +55,10 @@ export default function Draft({ items, demo, activityId, onOpen }: { items: Acti
         draft = { ...response.draft, meetAt: toLocalInput(new Date(response.draft.meetAt)) };
         fields = response.ai_fields;
         nextWarnings = response.warnings;
-      } catch {
+      } catch (error) {
         draft = draftMeetup(activity, t);
         fields = ["name", "meetAt", "place", "capacity", "intro"];
-        usedFallback = true;
+        usedFallback = fallbackNote(error);
       }
     } else {
       draft = draftMeetup(activity, t);
@@ -90,7 +90,7 @@ export default function Draft({ items, demo, activityId, onOpen }: { items: Acti
 
   function writeMyself() {
     run.current++;
-    setFallback(false);
+    setFallback("");
     setWarnings([]);
     setForm({ ...EMPTY, place: activity!.place ?? "" });
     setAiFields(new Set());
@@ -155,7 +155,7 @@ export default function Draft({ items, demo, activityId, onOpen }: { items: Acti
           {phase === "loading" && <StepLoader steps={STEPS} current={step} slow={demo === "slow"} onCancel={writeMyself} />}
           {phase === "error" && <ErrorBox kind={err} onRetry={() => generate(tone)} onFallback={writeMyself} fallbackLabel="빈 양식에 직접 쓰기" />}
 
-          {fallback && (phase === "edit" || phase === "confirm") && <p className="small muted">AI 연결 안 됨 · 규칙 기반 결과</p>}
+          {fallback && (phase === "edit" || phase === "confirm") && <p className="small muted">{fallback}</p>}
 
           {(phase === "edit" || phase === "confirm") && (
             <>

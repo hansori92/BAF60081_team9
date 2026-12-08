@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Activity, DemoMode } from "../types";
 import { answerWithRag, fromApiAnswer, wait, type RagAnswer } from "../ai";
-import { aiAsk, aiFeedback } from "../api";
+import { aiAsk, aiFeedback, fallbackNote } from "../api";
 import { useRequestSteps } from "../useRequestSteps";
 import { ErrorBox, SourceRow, Proto, StepLoader, type ErrorKind } from "../components";
 
@@ -9,7 +9,7 @@ const EXAMPLES = ["이번 주말 종로구 공연 추천해줘", "서울에서 �
 const STEPS = ["질문 이해하기", "행사 자료에서 근거 찾기", "근거로만 답변 쓰기", "답변과 출처 대조하기"];
 const DOWN_REASONS = ["질문 조건과 다른 행사", "날짜·가격 정보 불일치", "설명·근거가 부족함"];
 
-type Turn = { q: string; a: RagAnswer; fallback?: boolean; vote?: "up" | "down"; reason?: string; traceOpen?: boolean; copied?: boolean };
+type Turn = { q: string; a: RagAnswer; fallback?: string; vote?: "up" | "down"; reason?: string; traceOpen?: boolean; copied?: boolean };
 
 export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[]; demo: DemoMode; onDraft: (a: Activity) => void; onOpen: (a: Activity) => void }) {
   const [q, setQ] = useState("");
@@ -41,13 +41,13 @@ export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[
       }
     }
     let a: RagAnswer;
-    let fallback = false;
+    let fallback = "";
     if (demo === "normal") {
       try {
         a = fromApiAnswer(await aiAsk(question), question);
-      } catch {
+      } catch (error) {
         a = answerWithRag(question, items);
-        fallback = true;
+        fallback = fallbackNote(error);
       }
     } else a = demo === "empty" ? answerWithRag("", []) : answerWithRag(question, items);
     if (id !== run.current) return;
@@ -130,7 +130,7 @@ export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[
                 </button>
               </div>
 
-              {t.fallback && <p className="small muted">AI 연결 안 됨 · 규칙 기반 결과</p>}
+              {t.fallback && <p className="small muted">{t.fallback}</p>}
 
               {t.traceOpen && (
                 <ol className="trace-box dev-only">
