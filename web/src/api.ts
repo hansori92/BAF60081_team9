@@ -85,13 +85,40 @@ export class AiError extends Error {
 
 const API_BASE = (import.meta.env.VITE_API_BASE || "/api").replace(/\/+$/, "");
 
+// 발표용 우선 토큰: 서버가 남겨 둔 AI 사용량(AI_DAILY_RESERVE)을 발표자 노트북만 쓸 수 있게 한다.
+// 주소 끝에 '#priority=값'을 붙여 한 번 열면 이 브라우저에 저장되고 주소에서는 바로 지운다
+// (# 뒤는 서버로 가지 않고, 화면에 비친 주소에도 남지 않는다).
+const PRIORITY_KEY = "gachi.aiPriority";
+export function capturePriorityToken() {
+  const m = location.hash.match(/(?:^#|&)priority=([^&]*)/);
+  if (!m) return;
+  const value = decodeURIComponent(m[1]);
+  if (value) localStorage.setItem(PRIORITY_KEY, value);
+  else localStorage.removeItem(PRIORITY_KEY);
+  history.replaceState(null, "", location.pathname + location.search);
+}
+function priorityHeader(): Record<string, string> {
+  const token = localStorage.getItem(PRIORITY_KEY);
+  return token ? { "x-ai-priority": token } : {};
+}
+
+// AI가 실패해 규칙 기반 결과로 바꿔 보여 줄 때, 이용자가 이유를 알 수 있게 한 줄로 알려 준다.
+export function fallbackNote(error: unknown): string {
+  const code = error instanceof AiError ? error.code : "";
+  if (code === "daily_budget") return "오늘 AI 사용량을 다 써서 · 기본 검색 결과로 보여 드려요 (한국 시각 오후 5시쯤 다시 돼요)";
+  if (code === "rate_limit") return "AI 요청이 몰려서 · 기본 검색 결과로 보여 드려요 (1분 뒤 다시 시도해 보세요)";
+  if (code === "timeout") return "AI 응답이 늦어져서 · 기본 검색 결과로 보여 드려요";
+  if (code === "offline") return "AI 서버에 연결하지 못해서 · 기본 검색 결과로 보여 드려요";
+  return "AI 연결 안 됨 · 규칙 기반 결과";
+}
+
 async function post<T>(path: string, body: unknown): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 25000);
   try {
     const response = await fetch(`${API_BASE}/ai/${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...priorityHeader() },
       body: JSON.stringify(body),
       signal: controller.signal,
     });
@@ -123,3 +150,82 @@ export const aiAsk = (question: string, includeEnded = false) => post<AiAskRespo
 export const aiDraft = (activityId: number, tone: Tone) => post<AiDraftResponse>("draft", { activity_id: activityId, tone });
 export const aiFeedback = (logId: number, vote: "up" | "down", reason?: string) =>
   post<{ ok: boolean }>("feedback", { log_id: logId, score: vote === "up" ? 1 : -1, ...(reason !== undefined ? { reason } : {}) });
+
+// ── 운영 지표 (발표자 보기) ─────────────────────────────────
+
+async function getJson<T>(path: string, timeoutMs = 20000): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(`${API_BASE}${path}`, { signal: controller.signal });
+    const body = await response.json().catch(() => null);
+    // /health/deep은 DB가 끊기면 503과 함께 원인을 보낸다. 그 내용도 화면에 보여 준다.
+    if (!response.ok && !(response.status === 503 && body)) throw new Error(`HTTP ${response.status}`);
+    return body as T;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export type Usage = {
+  used: number;
+  budget: number;
+  reserve: number;
+  public_limit: number;
+  remaining_public: number;
+  remaining_total: number;
+  resets_at: string;
+  resets_in_s: number;
+  estimated: boolean;
+};
+
+export type Freshness = {
+  last_collect_at: string | null;
+  last_collect_ok: boolean | null;
+  last_collect_errors: number | null;
+  age_hours: number | null;
+  stale_after_hours: number;
+  stale: boolean;
+  activities: number;
+  ongoing: number;
+  ongoing_by_source: Record<string, number>;
+};
+
+export type DeepHealth = {
+  checked_at: string;
+  status: "ok" | "degraded" | "down";
+  db: { ok: boolean; latency_ms?: number; error?: string };
+  data?: Freshness;
+  ai?: { configured: boolean; embed_configured: boolean; fallback_configured: boolean; cache_size: number; usage_today: Usage | null };
+  warnings: string[];
+};
+
+export type Latency = { count: number; p50: number | null; p95: number | null };
+export type Summary = {
+  requests: number;
+  ok: number;
+  protected: number;
+  success_rate: number | null;
+  cache_hit_rate: number | null;
+  fallback_rate: number | null;
+  errors: Record<string, number>;
+  latency_ms: Record<string, Latency>;
+  avg_tokens: { prompt: number | null; completion: number | null };
+  grounded_rate: number | null;
+  feedback: { up: number; down: number };
+};
+export type Slo = { name: string; value: number | null; target: number | null; unit: "ms" | "ratio" | "calls"; lower_is_better: boolean; met: boolean | null };
+export type Metrics = {
+  as_of: string;
+  days: number;
+  overall: Summary;
+  daily: (Summary & { date: string })[];
+  ask_latency_histogram: { from_s: number; to_s: number | null; count: number }[];
+  usage_today: Usage;
+  blocked_by_rate_limit_since_start: number;
+  slo: Slo[];
+  recent_errors: { at: string; endpoint: string; code: string }[];
+};
+
+export const getDeepHealth = () => getJson<DeepHealth>("/health/deep");
+export const getMetrics = (days: number) => getJson<Metrics>(`/ai/metrics?days=${days}`);

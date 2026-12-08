@@ -223,6 +223,18 @@ noEvidence=true이면 근거 있는 추천으로 표시하지 않는다. 후보�
 
 입력 길이·자료형 오류는 422(detail 배열), 호출 한도 초과는 429(Retry-After 헤더),
 키 미설정·상위 모델 오류·출력 형식 오류 등은 503이다.
+
+429는 세 가지 코드로 나뉜다 (2026-12-08, `docs/ai/NFR.md`).
+
+| code | 뜻 | Retry-After |
+|---|---|---|
+| `rate_limit` | 한 사람(IP)이 1분에 10번, 또는 서버 전체가 1분에 30번을 넘김 / AI 회사의 분당 한도 | 다시 될 때까지 초 |
+| `daily_budget` | 오늘 쓸 수 있는 AI 사용량(일반 이용자 몫 400건)을 다 씀. 캐시에 있는 질문은 계속 답한다 | 무료 한도 초기화(한국 오후 4~5시)까지 초 |
+
+`/ai/parse`·`/ai/ask`·`/ai/draft`는 요청 전체 시간 예산(기본 18초) 안에서만 AI를 기다린다.
+남은 시간이 1초보다 적으면 예비 모델을 부르지 않고 `timeout`(503)으로 끝낸다.
+질문 문장 속 전화번호·이메일·주민번호·카드번호는 AI와 `ai_logs`에 보내기 전에 `[전화번호]`처럼 가린다.
+가린 경우 `/ai/parse`는 `server_fixes`에, `/ai/ask`는 `trace.masked`(개수)에 알린다.
 /ai/ask는 조건 추출 실패 시 빈 조건으로 검색을 이어 갈 수 있으며 trace.parse_error에 오류 코드를 남긴다.
 
 ```json
@@ -233,3 +245,28 @@ noEvidence=true이면 근거 있는 추천으로 표시하지 않는다. 후보�
   }
 }
 ```
+
+## GET /health/deep
+
+서버·DB·자료 신선도·AI 사용량을 한 번에 본다. DB가 끊기면 503과 함께 `db.error`(오류 종류만)를 준다.
+
+```json
+{
+  "status": "ok",
+  "db": {"ok": true, "latency_ms": 12.3},
+  "data": {"last_collect_at": "2026-12-08T05:19", "age_hours": 14.3, "stale": false, "stale_after_hours": 36,
+           "activities": 760, "ongoing": 205, "ongoing_by_source": {"KOPIS": 120}},
+  "ai": {"configured": true, "embed_configured": true, "fallback_configured": true, "cache_size": 12,
+         "usage_today": {"used": 42, "public_limit": 400, "budget": 500, "reserve": 100, "resets_at": "2026-12-09T17:00"}},
+  "warnings": []
+}
+```
+
+`status`는 `ok` / `degraded`(자료가 오래됐거나 오늘 일반 이용자 몫을 다 씀) / `down`(DB 끊김).
+
+## GET /ai/metrics?days=7
+
+`ai_logs`로 계산한 비기능 지표 (1~30일). 입력 문장은 내보내지 않는다.
+`overall`·`daily[]`: 요청 수, 성공률(보호 장치로 막은 요청 제외), 캐시 적중률, 예비 모델 전환률, 오류 코드별 수,
+기능별 응답 시간 p50·p95(캐시 제외), 평균 토큰, 근거 검증 통과율, 👍👎 수.
+`ask_latency_histogram`: 질문 답변 응답 시간 분포. `slo[]`: 목표값과 현재값, 달성 여부(`met`, 자료 없으면 null).

@@ -64,3 +64,21 @@ services:
         sync: false
       - key: PROMPT_VERSION
         sync: false
+      # 비기능 보호 장치 (docs/ai/NFR.md). 비워 두면 코드 기본값을 쓴다.
+      - key: AI_RATE_PER_MINUTE
+        sync: false
+      - key: AI_GLOBAL_PER_MINUTE
+        sync: false
+      - key: AI_DAILY_BUDGET
+        sync: false
+      - key: AI_DAILY_RESERVE
+        sync: false
+      # 발표자 노트북용 우선 토큰 (비밀값)
+      - key: AI_PRIORITY_TOKEN
+        sync: false
+      - key: AI_REQUEST_BUDGET
+        sync: false
+      - key: AI_PARSE_BUDGET
+        sync: false
+      - key: DATA_STALE_HOURS
+        sync: false

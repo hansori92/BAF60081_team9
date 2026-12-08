@@ -12,12 +12,33 @@ on:
     - cron: "*/10 23,0-12 * * *"
   workflow_dispatch:
 
+# 12/08부터 /health/deep을 불러 DB(Supabase)도 함께 깨우고, 매일 수집이 멈춰 자료가 오래되면 경고를 띄운다.
+# (Supabase 무료 프로젝트는 오래 안 쓰면 멈춘다.) /health/deep이 아직 없는 서버면 /health로 대신한다.
 jobs:
   ping:
     runs-on: ubuntu-latest
+    env:
+      API_BASE: ${{ vars.API_BASE_URL || 'https://baf60081-team9-1.onrender.com' }}
     steps:
-      - name: GET /health
+      - name: GET /health/deep
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 90 https://baf60081-team9-1.onrender.com/health)
-          echo "health -> HTTP $code"
-          test "$code" = "200"
+          code=$(curl -s -o deep.json -w "%{http_code}" --max-time 90 "$API_BASE/health/deep" || true)
+          echo "health/deep -> HTTP $code"
+          if [ "$code" = "404" ]; then
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 90 "$API_BASE/health" || true)
+            echo "health -> HTTP $code"
+            test "$code" = "200"
+            exit 0
+          fi
+          if [ "$code" != "200" ]; then
+            echo "::error::서버 또는 DB 상태가 좋지 않아요 (HTTP $code)."
+            cat deep.json || true
+            exit 1
+          fi
+          jq -r '"상태 \(.status) · DB \(.db.latency_ms)ms · 마지막 수집 \(.data.last_collect_at) (\(.data.age_hours)시간 전) · 오늘 AI \(.ai.usage_today.used // "-")/\(.ai.usage_today.public_limit // "-")"' deep.json
+          if jq -e '.data.stale == true' deep.json > /dev/null; then
+            echo "::warning::행사 자료가 $(jq -r '.data.age_hours' deep.json)시간 전 것이에요. daily-collect가 멈췄는지 확인해 주세요."
+          fi
+          if jq -e '(.warnings | length) > 0' deep.json > /dev/null; then
+            jq -r '.warnings[] | "::warning::설정 경고 - " + .' deep.json
+          fi

@@ -440,3 +440,97 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .browse-row { margin-top: 34px; }
 }
 .ex-label { flex: none; white-space: nowrap; }
+
+/* ─────────────────────────────────────────────────────────────
+   운영 지표 (발표자 보기 · screens/Ops.tsx)
+   차트 색은 색약 검사기(dataviz validate_palette)를 통과한 4색만 쓴다.
+   사이트 코발트(#0b1bd1)는 차트 막대로는 너무 어두워(밝기 띠 밖) 버튼·강조에만 둔다.
+   ───────────────────────────────────────────────────────────── */
+.ops {
+  --series-1: #257de0; /* AI가 새로 답함 · 한 계열 차트 */
+  --series-2: #00b894; /* 캐시로 답함 */
+  --series-3: #f2a600; /* 보호 장치로 막음 */
+  --series-4: #ec4647; /* 실패 */
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --ink-2: #666666;
+  --good: #006c10;
+  --bad: #c22a2b;
+}
+.ops-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 22px 0 18px; }
+.ops-body { transition: opacity 0.2s; }
+.ops-body.refetch { opacity: 0.55; }
+.warn-list { margin: 4px 0 0; padding-left: 18px; flex-basis: 100%; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--line); border-bottom: 1px solid var(--hair); margin-bottom: 18px; }
+.kpi { padding: 16px 18px 18px; border-right: 1px solid var(--hair); min-width: 0; }
+.kpi:last-child { border-right: 0; }
+.kpi-label { margin: 0; font-size: 13px; font-weight: 800; color: var(--ink-2); }
+.kpi-value { margin: 2px 0; font-size: clamp(30px, 3.6vw, 44px); font-weight: 900; letter-spacing: -0.04em; line-height: 1.15; }
+.kpi .small { margin: 0 0 6px; }
+.verdict { display: inline-block; font-size: 12.5px; font-weight: 800; padding: 1px 8px; white-space: nowrap; }
+.verdict.good { background: var(--ok-soft); color: var(--good); }
+.verdict.bad { background: var(--red-soft); color: var(--bad); }
+.verdict.none { background: var(--soft); color: var(--ink-2); }
+.ops-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 18px; }
+.meter-card, .viz-card { border: 1.5px solid var(--line); padding: 16px 18px; margin: 0 0 18px; min-width: 0; }
+.ops-grid > .meter-card, .ops-grid > .viz-card { margin: 0; }
+.meter-card h3, .viz-card h3 { font-size: 16px; font-weight: 900; letter-spacing: -0.02em; margin-bottom: 10px; }
+.meter { position: relative; height: 10px; background: var(--blue-soft); border-radius: 999px; margin: 6px 0 10px; }
+.meter-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--series-1); border-radius: 999px; min-width: 2px; }
+.meter-fill.warn { background: var(--series-3); }
+.meter-fill.bad { background: var(--bad); }
+.meter-reserve { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+.bars { list-style: none; padding: 0; margin: 10px 0 6px; display: grid; gap: 6px; }
+.bars li { display: grid; grid-template-columns: minmax(70px, 120px) minmax(0, 1fr) 44px; align-items: center; gap: 8px; font-size: 13px; }
+.bars li b { text-align: right; font-variant-numeric: tabular-nums; }
+.bar-track { height: 8px; }
+.bar-fill { display: block; height: 8px; background: var(--series-1); border-radius: 0 4px 4px 0; min-width: 2px; }
+.viz-card figcaption { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+.viz-card figcaption h3 { margin-bottom: 0; }
+.viz-card figcaption .small { margin: 2px 0 0; }
+.viz-card figcaption .link { white-space: nowrap; flex: none; }
+.viz-card figure, figure.viz-card { margin: 0 0 18px; }
+.viz { position: relative; width: 100%; }
+.viz svg { display: block; overflow: visible; }
+.viz .grid { stroke: var(--grid); stroke-width: 1; }
+.viz .axis { stroke: var(--axis); stroke-width: 1; }
+.viz .tick { fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.viz .target { stroke: var(--ink); stroke-width: 1; }
+.viz .target-label { fill: var(--ink); font-size: 11px; font-weight: 800; }
+.viz .value-label { fill: var(--ink); font-size: 12px; font-weight: 800; }
+.viz .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.viz .dot { stroke: #fff; stroke-width: 2; }
+.viz .crosshair { stroke: var(--ink-2); stroke-width: 1; }
+.viz .hit { outline: none; cursor: default; }
+.viz .hit:hover .mark, .viz .hit:focus .mark { filter: brightness(1.12); }
+.viz .hit:focus-visible rect[fill="transparent"] { stroke: var(--blue); stroke-width: 2; }
+.viz-tip { position: absolute; transform: translate(-50%, -100%); pointer-events: none; background: #fff; border: 1px solid rgba(11, 11, 11, 0.16); padding: 8px 10px; font-size: 12.5px; white-space: nowrap; z-index: 5; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); }
+.viz-tip-title { color: var(--ink-2); font-weight: 700; margin-bottom: 2px; }
+.viz-tip-row { display: flex; align-items: center; gap: 6px; }
+.viz-tip-row i { width: 12px; height: 2px; display: inline-block; }
+.viz-tip-row b { font-weight: 900; }
+.viz-tip-row span { color: var(--ink-2); }
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 0; margin: 0 0 6px; font-size: 12.5px; color: var(--ink-2); }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; display: inline-block; border-radius: 2px; }
+.viz-table { overflow-x: auto; }
+.ops table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.ops th, .ops td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+.ops th { font-size: 12px; color: var(--ink-2); font-weight: 800; border-bottom: 1.5px solid var(--line); }
+.ops td:last-child, .ops th:last-child { text-align: right; }
+.ops td { font-variant-numeric: tabular-nums; }
+.ops code { font-family: var(--mono); font-size: 12px; background: var(--soft); padding: 1px 5px; }
+@media (max-width: 900px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi:nth-child(2) { border-right: 0; }
+  .kpi:nth-child(-n + 2) { border-bottom: 1px solid var(--hair); }
+  .ops-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .kpi { padding: 12px 10px 14px; }
+  .slo-table th:nth-child(2), .slo-table td:nth-child(2) { display: none; }
+}
+
+/* 행사 정보 기준 시각 (App.tsx) */
+.freshness { font-size: 12.5px; color: var(--muted); margin: -12px 0 18px; }
+.freshness b { color: var(--ink); }

@@ -17,7 +17,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.ai import ask as ask_module, embed, llm
+from app.ai import ask as ask_module, embed, guard, llm
 from app.ai.chunking import CONFIGS, build_chunks, split_text
 from app.ai.embed import FakeEmbedder
 from app.ai.filters import allowed_ids, date_range, min_cost
@@ -237,7 +237,7 @@ class RagApiTests(unittest.TestCase):
         self.db = sessionmaker(bind=self.engine)()
         app.dependency_overrides[get_db] = lambda: self.db
         self.client = TestClient(app)
-        self.settings = Settings(_env_file=None, rag_min_sim=0, rag_top_k=3, collect_token="test-token")
+        self.settings = Settings(_env_file=None, rag_config="A", rag_min_sim=0, rag_top_k=3, collect_token="test-token")
         self.store, self.embedder = MemoryStore(), FakeEmbedder()
         self.today = date(2026, 11, 14)
         self.patches = [patch.object(ask_module, "get_settings", return_value=self.settings),
@@ -245,11 +245,13 @@ class RagApiTests(unittest.TestCase):
                         patch.object(ask_module, "get_embedder", return_value=self.embedder),
                         patch.object(ask_module, "now_kst", return_value=datetime(2026, 11, 14, 12)),
                         patch("app.routers.collect.get_settings", return_value=self.settings),
+                        patch("app.routers.ai.get_settings", return_value=self.settings),
                         patch("app.ai.llm.openai.OpenAI", side_effect=AssertionError("실제 LLM 호출 금지")),
                         patch("app.ai.embed.genai.Client", side_effect=AssertionError("실제 임베딩 호출 금지"))]
         for p in self.patches:
             p.start()
         llm.cache_clear()
+        guard.limiter.reset()  # 분당 한도는 테스트마다 새로 센다
 
     def tearDown(self):
         llm.cache_clear()

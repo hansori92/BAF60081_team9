@@ -34,7 +34,13 @@ Render → 서비스 → Environment. 비밀값은 `backend/.env`에서 복사.
 | **RAG_CONFIG** | **C** (청킹 실험 결과. 빠뜨리면 기본값 A라 색인·검색이 어긋남) |
 | RAG_TOP_K | 3 |
 | RAG_MIN_SIM | 0.65 (거절 기준 실험 결과) |
-| **PROMPT_VERSION** | **v4** (12/07 v5 측정 결과가 더 좋으면 v5로 바꿈) |
+| **PROMPT_VERSION** | **v5** (12/07 측정 29/30으로 결정) |
+| AI_PRIORITY_TOKEN | 아무도 모르는 긴 값 (발표자 노트북에서 `#priority=값`으로 한 번 열기, `docs/ai/NFR.md` 6절) |
+| AI_RATE_PER_MINUTE / AI_GLOBAL_PER_MINUTE | 비워 두면 10 / 30 |
+| AI_DAILY_BUDGET / AI_DAILY_RESERVE | 비워 두면 500 / 100 |
+| AI_REQUEST_BUDGET / AI_PARSE_BUDGET | 비워 두면 18 / 6 (초) |
+
+12/08부터 RAG_CONFIG·RAG_MIN_SIM·PROMPT_VERSION의 코드 기본값이 위 운영값(C·0.65·v5)과 같다. 값이 운영값과 다르면 `/ai/status`와 `/health/deep`의 `warnings`, Render 시작 로그(`[설정 경고]`)에 나온다.
 저장하면 Render가 다시 배포한다. 확인: `https://baf60081-team9-1.onrender.com/ai/status` → 모델·예비 모델·조각 수(0) 표시.
 
 ## 4. 자료 보강과 색인 (GitHub → Actions → ai-maintenance → Run workflow)
