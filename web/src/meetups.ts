@@ -21,13 +21,14 @@ export function useMeetups(activityId: number): Meetup[] {
 }
 
 const TIMEOUT_MS = 15000;
+const API_BASE = (import.meta.env.VITE_API_BASE || "/api").replace(/\/+$/, "");
 
 export async function loadMeetups(): Promise<MeetupIndex> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   const index: MeetupIndex = new Map();
   try {
-    const res = await fetch("/api/meetups", { signal: ctrl.signal });
+    const res = await fetch(`${API_BASE}/meetups`, { signal: ctrl.signal });
     if (!res.ok) return index;
     const list = (await res.json()) as Meetup[];
     if (!Array.isArray(list)) return index;
@@ -54,3 +55,76 @@ export function fmtMeetAt(s: string | null) {
   const mm = String(d.getMinutes()).padStart(2, "0");
   return `${d.getMonth() + 1}.${d.getDate()}(${dow}) ${hh}:${mm}`;
 }
+
+// ── 모임 저장 (모임 초안 → POST /users, POST /meetups) ─────────────────
+// 모임을 만들려면 모임장(host_id)이 필요하다. 처음 한 번 닉네임으로 이용자를 만들고 이 브라우저에 기억해 둔다.
+
+export type Me = { user_id: number; nickname: string };
+const ME_KEY = "gachi.me";
+
+export function getMe(): Me | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(ME_KEY) || "null");
+    return v && typeof v.user_id === "number" && typeof v.nickname === "string" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveMe(me: Me | null) {
+  try {
+    if (me) localStorage.setItem(ME_KEY, JSON.stringify({ user_id: me.user_id, nickname: me.nickname }));
+    else localStorage.removeItem(ME_KEY);
+  } catch {
+    // 저장소를 못 쓰는 브라우저(사생활 보호 모드 등)는 이번 접속 동안만 기억한다
+  }
+}
+
+export type NewMeetup = {
+  activity_id: number;
+  host_id: number;
+  name: string;
+  meet_at: string | null; // "2026-12-13T14:00" (한국 시각, 시간대 표시 없이)
+  capacity: number;
+  place_name: string | null;
+  how: string | null;
+};
+export type CreatedMeetup = Meetup & { host_id: number; how: string | null };
+
+export class SaveError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+    this.name = "SaveError";
+  }
+}
+
+// 서버 오류 문구: 직접 쓴 안내(문자열)는 그대로, 입력 검사(422)는 첫 항목의 문구만 보여 준다
+function detailMessage(detail: unknown, status: number): string {
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail) && typeof detail[0]?.msg === "string") return detail[0].msg.replace(/^Value error, /, "");
+  return `저장하지 못했어요 (${status}). 잠시 뒤 다시 시도해 주세요.`;
+}
+
+async function send<T>(path: string, body: unknown): Promise<T> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 30000); // 서버가 잠들어 있으면 깨는 데 30초 가까이 걸린다
+  try {
+    const res = await fetch(`${API_BASE}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: ctrl.signal,
+    });
+    const payload = await res.json().catch(() => null);
+    if (!res.ok) throw new SaveError(res.status, detailMessage(payload?.detail, res.status));
+    return payload as T;
+  } catch (error) {
+    if (error instanceof SaveError) throw error;
+    throw new SaveError(0, "서버에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요. (서버가 잠들어 있으면 30초쯤 걸려요)");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export const createUser = (nickname: string) => send<Me>("/users", { nickname });
+export const createMeetup = (meetup: NewMeetup) => send<CreatedMeetup>("/meetups", meetup);

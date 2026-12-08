@@ -5,6 +5,7 @@ import { useRequestSteps } from "../useRequestSteps";
 import { draftMeetup, toLocalInput, wait, type MeetupDraft, type Tone } from "../ai";
 import { applyConditions, fmtCost, fmtPeriod } from "../filters";
 import { ErrorBox, Proto, StepLoader, type ErrorKind } from "../components";
+import { SaveError, createMeetup, createUser, getMe, saveMe, type CreatedMeetup, type Me } from "../meetups";
 
 const STEPS = ["행사 정보 읽기", "모임 초안 쓰기"];
 const TONES: [Tone, string][] = [
@@ -15,7 +16,19 @@ const TONES: [Tone, string][] = [
 type Field = keyof MeetupDraft;
 const EMPTY: MeetupDraft = { name: "", meetAt: "", place: "", capacity: 4, intro: "" };
 
-export default function Draft({ items, demo, activityId, onOpen }: { items: Activity[]; demo: DemoMode; activityId: number | null; onOpen: (a: Activity) => void }) {
+export default function Draft({
+  items,
+  demo,
+  activityId,
+  onOpen,
+  onSaved,
+}: {
+  items: Activity[];
+  demo: DemoMode;
+  activityId: number | null;
+  onOpen: (a: Activity) => void;
+  onSaved?: () => void;
+}) {
   const activity = items.find((a) => a.activity_id === activityId) ?? null;
   const [tone, setTone] = useState<Tone>("friendly");
   const [form, setForm] = useState<MeetupDraft>(EMPTY);
@@ -26,6 +39,12 @@ export default function Draft({ items, demo, activityId, onOpen }: { items: Acti
   const [warnings, setWarnings] = useState<string[]>([]);
   const [err, setErr] = useState<ErrorKind>("rate_limit");
   const [copied, setCopied] = useState(false);
+  // 저장: 모임장(이 브라우저에 기억한 이용자), 처음이면 닉네임 입력, 저장 중·오류·저장된 모임
+  const [me, setMe] = useState<Me | null>(() => getMe());
+  const [nickname, setNickname] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [saved, setSaved] = useState<CreatedMeetup | null>(null);
   const run = useRef(0);
 
   async function generate(t: Tone) {
@@ -95,6 +114,54 @@ export default function Draft({ items, demo, activityId, onOpen }: { items: Acti
     setForm({ ...EMPTY, place: activity!.place ?? "" });
     setAiFields(new Set());
     setPhase("edit");
+  }
+
+  // 확인 창의 "네, 만들기": 처음이면 닉네임으로 이용자를 만들고, POST /meetups 로 저장한다 (모임장은 자동 참여).
+  // 시연 모드(느림·한도·서버 다운)에서는 저장하지 않고 화면 흐름만 보여 준다.
+  async function save() {
+    if (demo !== "normal") {
+      setSaved(null);
+      setPhase("created");
+      return;
+    }
+    setSaving(true);
+    setSaveError("");
+    try {
+      let host = me;
+      if (!host) {
+        const nick = nickname.trim();
+        if (!nick) {
+          setSaveError("모임장 닉네임을 적어 주세요.");
+          return;
+        }
+        host = await createUser(nick);
+        saveMe(host);
+        setMe(host);
+      }
+      const meetup = await createMeetup({
+        activity_id: activity!.activity_id,
+        host_id: host.user_id,
+        name: form.name.trim(),
+        meet_at: form.meetAt || null,
+        capacity: form.capacity,
+        place_name: form.place.trim() || null,
+        how: form.intro.trim() || null,
+      });
+      setSaved(meetup);
+      onSaved?.();
+      setPhase("created");
+    } catch (error) {
+      if (error instanceof SaveError && error.status === 404 && error.message.includes("호스트")) {
+        // 기억해 둔 이용자가 서버에 없을 때 (DB를 새로 만든 경우 등): 잊고 닉네임을 다시 받는다
+        saveMe(null);
+        setMe(null);
+        setSaveError("기억해 둔 내 정보를 서버에서 찾지 못했어요. 닉네임을 다시 적어 주세요.");
+      } else {
+        setSaveError(error instanceof SaveError ? error.message : "모임을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+      }
+    } finally {
+      setSaving(false);
+    }
   }
 
   // 단톡방에 붙여 넣을 초대 문구
@@ -231,10 +298,16 @@ export default function Draft({ items, demo, activityId, onOpen }: { items: Acti
               <div className="state ok-state">
                 <div className="state-ico">🎉</div>
                 <div>
-                  <h3>모임을 만들었어요 (시연)</h3>
+                  <h3>{saved ? "모임을 만들었어요" : "모임을 만들었어요 (시연)"}</h3>
                   <p>
-                    이제 같이 갈 사람을 불러 볼까요? 아래 초대장을 단톡방에 보내면 돼요.
-                    <span className="dev-only"> 프로토타입이라 실제로 저장하지는 않았어요. 실제 서비스에서는 여기서 POST /meetups 를 불러 모임을 만들고 내가 모임장으로 자동 참여해요.</span>
+                    {saved
+                      ? `${me?.nickname ?? "내"}님이 모임장으로 참여했어요 (1/${saved.capacity}명). 이제 같이 갈 사람을 불러 볼까요? 아래 초대장을 단톡방에 보내면 돼요.`
+                      : "이제 같이 갈 사람을 불러 볼까요? 아래 초대장을 단톡방에 보내면 돼요."}
+                    <span className="dev-only">
+                      {saved
+                        ? ` POST /users·POST /meetups 로 모임 #${saved.meetup_id}을 저장했어요. 행사 카드의 모임 수에도 바로 반영돼요.`
+                        : " 시연 모드라 저장하지 않았어요. 보통 모드에서는 POST /meetups 로 모임을 만들고 내가 모임장으로 자동 참여해요."}
+                    </span>
                   </p>
                 </div>
               </div>
@@ -264,9 +337,11 @@ export default function Draft({ items, demo, activityId, onOpen }: { items: Acti
                     공유하기
                   </button>
                 )}
-                <button className="btn-ghost" onClick={() => setPhase("edit")}>
-                  다시 고치기
-                </button>
+                {!saved && (
+                  <button className="btn-ghost" onClick={() => setPhase("edit")}>
+                    다시 고치기
+                  </button>
+                )}
                 <a className="link" href="#search">
                   다른 행사 둘러보기 →
                 </a>
@@ -296,11 +371,45 @@ export default function Draft({ items, demo, activityId, onOpen }: { items: Acti
               <dd>{form.capacity}명</dd>
             </dl>
             {aiFields.size > 0 && <p className="ignored">AI가 쓴 내용을 그대로 둔 칸이 {aiFields.size}개 있어요. 한 번 더 읽어 봐 주세요.</p>}
+            {demo === "normal" &&
+              (me ? (
+                <p className="small muted">
+                  모임장: <b>{me.nickname}</b>{" "}
+                  <button
+                    className="link"
+                    disabled={saving}
+                    onClick={() => {
+                      saveMe(null);
+                      setMe(null);
+                    }}
+                  >
+                    다른 이름으로
+                  </button>
+                </p>
+              ) : (
+                <label className="field">
+                  <span>모임장 닉네임</span>
+                  <input value={nickname} maxLength={64} onChange={(e) => setNickname(e.target.value)} placeholder="같이 갈래?에서 쓸 이름" />
+                  <span className="small muted">처음 한 번만 물어봐요. 이 브라우저에 기억해 둬요.</span>
+                </label>
+              ))}
+            {saveError && (
+              <ul className="problems" role="alert">
+                <li>{saveError}</li>
+              </ul>
+            )}
             <div className="row">
-              <button className="btn" onClick={() => setPhase("created")}>
-                네, 만들기
+              <button className="btn" disabled={saving} onClick={save}>
+                {saving ? "만드는 중…" : "네, 만들기"}
               </button>
-              <button className="btn-ghost" onClick={() => setPhase("edit")}>
+              <button
+                className="btn-ghost"
+                disabled={saving}
+                onClick={() => {
+                  setSaveError("");
+                  setPhase("edit");
+                }}
+              >
                 더 고칠래요
               </button>
             </div>
@@ -308,7 +417,7 @@ export default function Draft({ items, demo, activityId, onOpen }: { items: Acti
         </div>
       )}
 
-      <Proto>프로토타입: 초안은 규칙으로 만든 시연용 문장이에요. 실제 서비스는 LLM이 초안을 쓰고, 사람이 확인해야만 저장해요.</Proto>
+      <Proto>초안은 AI가 쓰고(AI가 안 되면 규칙 기반 초안), 사람이 확인해야만 저장해요. 시연 모드에서는 저장하지 않아요.</Proto>
     </section>
   );
 }
