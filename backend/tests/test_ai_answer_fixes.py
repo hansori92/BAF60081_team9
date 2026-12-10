@@ -103,6 +103,16 @@ class AnswerFixTests(unittest.TestCase):
         checked = verify(output("무료 공연은 전석 무료입니다.", "가격: 전석무료"), free)
         self.assertTrue(checked.grounded)
         self.assertEqual(checked.dropped, [])
+        # 제3자 검토(codex)에서 찾은 오판 3가지는 정상 답변으로 남아야 한다.
+        paid = [SourceDoc(1, {"title": "유료 공연"}, "행사명: 유료 공연 | 가격: 전석 20,000원")]
+        for text in ("유료 공연은 무료가 아니라 전석 20,000원입니다.", "유료 공연은 무료는 아니고 전석 20,000원입니다."):
+            checked = verify(output(text, "가격: 전석 20,000원"), paid)
+            self.assertTrue(checked.grounded, text)
+        slang = [SourceDoc(1, {"title": "동네 공연"}, "행사명: 동네 공연 | 가격: 공짜")]
+        self.assertTrue(verify(output("동네 공연은 무료입니다.", "가격: 공짜"), slang).grounded)
+        privacy = [SourceDoc(1, {"title": "사용자 러닝"}, "행사명: 사용자 러닝 | 사전 제출할 개인정보는 없으며 현장에서 바로 참여합니다.")]
+        checked = verify(output("사용자 러닝은 사전 제출할 개인정보는 없으며 현장에서 바로 참여합니다.", "사전 제출할 개인정보는 없으며"), privacy)
+        self.assertTrue(checked.grounded)
 
     def test_ask_prompt_v5_keeps_v4_rules_and_adds_condition_and_refusal_rules(self):
         v4, v5 = get_prompt("ask", "v4")["system"], get_prompt("ask", "v5")["system"]
