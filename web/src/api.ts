@@ -45,19 +45,20 @@ export type AiActivity = Activity & {
   lng: number | null;
   created_at: string;
 };
-export type AiChunk = { chunk_id: string; kind: string; content: string };
+export type AiChunk = { chunk_id: string; kind: "meta" | "detail" | "image"; content: string };
 export type AiDropped = { text: string; reason: string };
 export type AiTrace = {
-  conditions: AiConditions;
+  conditions: Partial<AiConditions>;
   candidates: number;
   retrieved: { chunk_id: string; score: number }[];
   prompt_version: string;
-  model: string;
+  model: string | null;
   tokens: { prompt_tokens: number; completion_tokens: number };
   timings_ms: { parse: number; filter: number; embed: number; search: number; generate: number; verify: number };
   reason: string | null;
   cache_hit: boolean;
   parse_error?: string;
+  masked?: number;
 };
 export type AiAskResponse = {
   sentences: { text: string; refs: number[] }[];
@@ -143,6 +144,26 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   } finally {
     clearTimeout(timer);
   }
+}
+
+// GET /activities/{id}의 상세 설명. 목록에는 포함되지 않는다.
+export type ActivityDetailResponse = {
+  activity: Activity;
+  detail: {
+    detail_text: string | null;
+    detail_source: string | null;
+    text_hash: string | null;
+    intro_images: string[];
+    detail_checked_at: string | null;
+    image_text: string | null;
+    image_text_model: string | null;
+  } | null;
+};
+
+export async function getActivityDetail(id: number, signal: AbortSignal): Promise<ActivityDetailResponse> {
+  const response = await fetch(`${API_BASE}/activities/${id}`, { signal });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
 }
 
 export const aiParse = (text: string) => post<AiParseResponse>("parse", { text });

@@ -1,15 +1,96 @@
 import { useEffect, useRef, useState } from "react";
-import type { Activity, DemoMode } from "../types";
+import type { Activity, Conditions, DemoMode } from "../types";
 import { answerWithRag, fromApiAnswer, wait, type RagAnswer } from "../ai";
 import { aiAsk, aiFeedback, fallbackNote } from "../api";
 import { useRequestSteps } from "../useRequestSteps";
 import { ErrorBox, SourceRow, Proto, StepLoader, type ErrorKind } from "../components";
+import { DATE_LABEL, fmtAgeCond } from "../filters";
+import { PREF_LABEL } from "../prefs";
 
-const EXAMPLES = ["이번 주말 종로구 공연 추천해줘", "서울에서 볼 만한 전시 있어?", "대전 공연 알려줘", "주식 투자는 어떻게 시작해?"];
+const EXAMPLES = [
+  "진시황 관련 연극 있어?",
+  "'V 에버 애프터 [대학로]'랑 '브로큰 넘버스 (BROKEN NUMBERS)' 티켓 가격과 공연장 비교해줘.",
+  "서울 강남구 '강남아이즈 미디어 윈터페스타' 행사장 주차장 위치랑 주차 요금 알려줘.",
+  "'대전예술의전당 송년음악회: Romantic Winter Night'랑 '제201회 대전시립연정국악단 정기공연: 송년음악회' 가격과 장소 비교해줘.",
+];
 const STEPS = ["질문 이해하기", "행사 자료에서 근거 찾기", "근거로만 답변 쓰기", "답변과 출처 대조하기"];
 const DOWN_REASONS = ["질문 조건과 다른 행사", "날짜·가격 정보 불일치", "설명·근거가 부족함"];
 
 type Turn = { q: string; a: RagAnswer; fallback?: string; vote?: "up" | "down"; reason?: string; traceOpen?: boolean; copied?: boolean };
+
+function conditionSummary(c: Conditions) {
+  const parts = [
+    c.city, c.region, c.type,
+    c.date ? DATE_LABEL[c.date] : null,
+    c.dateFrom || c.dateTo ? `${c.dateFrom ?? "시작일 제한 없음"} ~ ${c.dateTo ?? "종료일 제한 없음"}` : null,
+    c.free ? "무료" : null,
+    c.maxCost !== undefined ? `${c.maxCost.toLocaleString()}원 이하` : null,
+    c.ageMonths !== undefined ? fmtAgeCond(c.ageMonths) : null,
+    c.maxRuntime !== undefined ? `${c.maxRuntime}분 이하` : null,
+    ...(c.prefs ?? []).map((p) => PREF_LABEL[p]),
+  ].filter(Boolean);
+  return parts.length ? parts.join(" · ") : "지역·날짜·유형 등 제한 조건 없음";
+}
+
+function VerificationBadge({ a }: { a: RagAnswer }) {
+  const dropped = a.dropped?.length ?? 0;
+  if (a.noEvidence) return <span className="badge warn">⚠️ 근거 없음 · 답변 보류</span>;
+  if (a.trace?.reason === "price_unknown") {
+    return <span className="badge warn">가격이 자료에 없어 무료·예산 조건을 확인할 수 없어요{dropped > 0 ? ` (${dropped}문장 제외)` : ""}</span>;
+  }
+  if (dropped > 0) return <span className="badge ok">검증을 통과한 문장만 보여요 ({dropped}문장 제외)</span>;
+  if (a.trace?.model) return <span className="badge ok">✓ 답변을 코드로 출처와 대조했어요</span>;
+  return <span className="badge">행사 자료를 바탕으로 안내해요</span>;
+}
+
+function AnswerTrace({ a }: { a: RagAnswer }) {
+  const trace = a.trace;
+  const times = trace?.timings_ms;
+  const ms = (value?: number) => value === undefined ? "시간 기록 없음" : `${Math.round(value).toLocaleString()} ms`;
+  const searchMs = times ? times.filter + times.embed + times.search : undefined;
+  const scores = trace?.retrieved?.map((hit) => hit.score).filter(Number.isFinite) ?? [];
+  const topScore = scores.length ? Math.max(...scores).toFixed(2) : "기록 없음";
+  const dropped = a.dropped?.length ?? 0;
+  const verified = trace?.reason === "price_unknown"
+    ? "가격 미기재 안내를 코드로 작성"
+    : dropped > 0 ? `제거된 문장 ${dropped}개`
+    : a.noEvidence ? "근거 부족으로 답변 보류"
+    : trace?.model ? "통과" : "코드 검증 기록 없음";
+  return (
+    <div className="trace-box">
+      {trace?.cache_hit && <p className="trace-cache">같은 질문 저장본(외부 AI 0건)</p>}
+      <ol className="trace-steps">
+        <li>
+          <b>① 조건 추출</b>
+          <span>{conditionSummary(a.parsed.conditions)} · {ms(times?.parse)}{trace?.parse_error ? " · AI 조건 추출 실패" : ""}</span>
+        </li>
+        <li>
+          <b>② 검색</b>
+          <span>
+            {trace
+              ? `후보 ${trace.candidates ?? 0}건 · 상위 근거 ${trace.retrieved?.length ?? 0}개 · 답변 출처 ${a.sources.length}건 · 최고 유사도 ${topScore}`
+              : `규칙 검색 · 답변 출처 ${a.sources.length}건 · 유사도 기록 없음`} · {ms(searchMs)}
+            {times && <small>조건 필터 {ms(times.filter)} · 임베딩 {ms(times.embed)} · 검색 {ms(times.search)}</small>}
+          </span>
+        </li>
+        <li>
+          <b>③ 생성</b>
+          <span>
+            {trace?.model ?? (trace ? "AI 답변 생성 안 함" : "규칙으로 자료 안내")} · 프롬프트 {trace?.prompt_version ?? "기록 없음"} · {trace?.tokens
+              ? `토큰 입력 ${trace.tokens.prompt_tokens.toLocaleString()} / 출력 ${trace.tokens.completion_tokens.toLocaleString()}`
+              : "토큰 기록 없음"} · {ms(times?.generate)}
+          </span>
+        </li>
+        <li><b>④ 코드 검증</b><span>{verified} · {ms(times?.verify)}</span></li>
+      </ol>
+      {!!trace?.masked && <p>개인정보로 보이는 글 {trace.masked}곳을 가리고 처리했어요.</p>}
+      <details className="trace-raw">
+        <summary>원본 JSON 보기</summary>
+        <pre>{JSON.stringify({ trace: trace ?? null, dropped: a.dropped ?? [] }, null, 2)}</pre>
+      </details>
+    </div>
+  );
+}
 
 export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[]; demo: DemoMode; onDraft: (a: Activity) => void; onOpen: (a: Activity) => void }) {
   const [q, setQ] = useState("");
@@ -103,7 +184,7 @@ export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[
             <div className="state-ico">🧭</div>
             <div>
               <h3>이렇게 물어보세요 (클릭하면 바로 질문해요)</h3>
-              <p className="small muted">이번 주 행사 자료에서 근거를 찾아 답해요. <span className="dev-only">근거가 없는 질문("주식 투자는 어떻게 시작해?")에서 환각을 어떻게 차단하는지도 확인해 보세요.</span></p>
+              <p className="small muted">행사 내용부터 가격·장소 비교까지, 자료에서 확인한 내용으로 답해요.</p>
               <div className="row">
                 {EXAMPLES.map((ex) => (
                   <button key={ex} className="chip-ex" onClick={() => ask(ex)}>
@@ -120,36 +201,15 @@ export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[
             <div className="bubble me">{t.q}</div>
             <div className={`bubble ai ${t.a.noEvidence ? "noev" : ""}`}>
               <div className="bubble-head">
-                {t.a.noEvidence ? (
-                  <span className="badge warn">⚠️ 근거 없음 · 답변 보류<span className="dev-only"> (No-Evidence Abstain)</span></span>
-                ) : (
-                  <span className="badge ok">✓ 답변의 행사·날짜·가격이 모두 출처 카드에 있어요</span>
-                )}
-                <button className="trace-btn dev-only" onClick={() => updateTurn(ti, { traceOpen: !t.traceOpen })}>
-                  {t.traceOpen ? "실행 단계(Trace) 접기 ▴" : "🔍 실행 단계(Trace) 보기 ▾"}
+                <VerificationBadge a={t.a} />
+                <button className="trace-btn" onClick={() => updateTurn(ti, { traceOpen: !t.traceOpen })}>
+                  {t.traceOpen ? "처리 과정 접기 ▴" : "처리 과정 보기 ▾"}
                 </button>
               </div>
 
               {t.fallback && <p className="small muted">{t.fallback}</p>}
 
-              {t.traceOpen && (
-                <ol className="trace-box dev-only">
-                  <li>
-                    <b>① 질문 조건 추출</b>: {t.a.trace ? JSON.stringify({ conditions: t.a.trace.conditions, parse_error: t.a.trace.parse_error }) : Object.keys(t.a.parsed.conditions).length > 0 ? JSON.stringify(t.a.parsed.conditions) : "명시된 지역·유형 조건 없음"}
-                  </li>
-                  <li>
-                    <b>② 후보 문서 검색 (RAG Retrieval)</b>: {t.a.trace ? JSON.stringify({ candidates: t.a.trace.candidates, retrieved: t.a.trace.retrieved }) : <>공공 데이터 {items.length}건 중 조건·키워드 매칭 상위 <b>{t.a.sources.length}건</b> 추출</>}
-                  </li>
-                  <li>
-                    <b>③ 근거 기반 생성 (Grounded Generation)</b>: {t.a.trace ? JSON.stringify({ model: t.a.trace.model, tokens: t.a.trace.tokens, timings_ms: t.a.trace.timings_ms, prompt_version: t.a.trace.prompt_version, cache_hit: t.a.trace.cache_hit }) : t.a.noEvidence ? "근거 0건 → 할루시네이션 방지를 위해 생성 중단 및 보류 안내" : `검색된 ${t.a.sources.length}건만 프롬프트 [자료] 구획에 주입해 문장별 출처 번호 부착`}
-                  </li>
-                  {(t.a.trace || !t.a.noEvidence) && (
-                    <li>
-                      <b>④ 사후 출처 대조 (Fact Verification)</b>: {t.a.trace ? JSON.stringify({ reason: t.a.trace.reason, dropped: t.a.dropped }) : "생성 문장 내 행사명·기간·가격이 원본 카드와 100% 일치함"}
-                    </li>
-                  )}
-                </ol>
-              )}
+              {t.traceOpen && <AnswerTrace a={t.a} />}
 
               <p>
                 {t.a.sentences.map((s, si) => (
@@ -204,12 +264,12 @@ export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[
             {t.a.sources.length > 0 && (
               <div className="sources">
                 <p className="small muted">
-                  근거 {t.a.sources.length}건 · 답변의 [1][2]를 누르면 해당 줄이 강조돼요<span className="dev-only"> · 숫자는 질문과의 유사도(시연값)</span>
+                  근거 {t.a.sources.length}건 · 답변의 [1][2]를 누르면 해당 줄이 강조돼요{t.a.trace && " · 유사도는 질문과 자료가 얼마나 가까운지 나타내요"}
                 </p>
                 <div className="src-list">
-                  {t.a.sources.map(({ item, score }, i) => (
+                  {t.a.sources.map(({ item, score, chunks }, i) => (
                     <div key={item.activity_id} id={`t${ti}-ref-${i + 1}`} className={`src-wrap ${hl === `t${ti}-ref-${i + 1}` ? "hl" : ""}`}>
-                      <SourceRow a={item} refNo={i + 1} score={score} onOpen={onOpen} onDraft={onDraft} prefs={t.a.parsed.conditions.prefs} />
+                      <SourceRow a={item} refNo={i + 1} score={t.a.trace ? score : undefined} chunks={chunks} onOpen={onOpen} onDraft={onDraft} prefs={t.a.parsed.conditions.prefs} />
                     </div>
                   ))}
                 </div>
@@ -243,7 +303,7 @@ export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[
         🔒 <b>AI 고지</b>: 동행 플래너는 수집된 공공 데이터 근거로만 답하며, 실명·연락처 등 개인정보는 입력하지 마세요.
       </p>
 
-      <Proto>프로토타입: 실제 서비스는 행사 설명을 임베딩해 Supabase pgvector에서 찾고, LLM이 찾은 자료만으로 답해요. 지금은 키워드 점수로 흉내 냈어요.</Proto>
+      <Proto>Gemini 3.5 Flash-Lite가 조건을 추출하고 답변해요. Supabase pgvector에서 관련 자료를 찾고, 코드는 답변을 출처와 대조해 확인해요. AI 연결에 실패하면 예비 Groq를 쓰고, 둘 다 실패하면 규칙 검색으로 안내해요.</Proto>
     </section>
   );
 }
