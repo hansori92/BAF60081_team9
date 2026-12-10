@@ -15,6 +15,9 @@
 | 선행 과목 (10월) | KOPIS 공연 통계 수집, 분석 화면 지표 A·B·C | `collectors/kopis_stats.py`, `GET /stats/kopis`, `frontend/stats.html` |
 | 이번 과목 | 매일 자동 수집 구성 (지호와 함께) | `.github/workflows/daily-collect.yml` |
 | 이번 과목 | 기존 DB의 HTML 기호(`&ndash;` 등) 정리 | `docs/ai/handoff/youngsun_data_quality.md` — **12/10 확인 결과 남은 것 0건, 끝남** |
+| 이번 과목 (기능 개선) | AI 모임 초안(`/ai/draft`)을 실제 모임 저장(`POST /meetups`)에 연결 | PR #33 — **끝남** |
+
+AI 작업을 나눌 때 영선님 몫은 '기능 개선'(위 HTML 기호 정리와 모임 초안 저장 연결)이었고, 둘 다 끝났습니다. 그래서 이어받을 일은 아래 확인 작업뿐입니다.
 
 ## 2. 매일 할 일 (1분)
 
