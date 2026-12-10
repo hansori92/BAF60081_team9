@@ -1,0 +1,1221 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같이 갈래? · 최종 팀 프로젝트 발표 (BAF60086 1조)</title>
+<style>
+:root{
+  --paper:#F4EFE4;--card:#FFFDF8;--ink:#2A2320;--muted:#655950;--line:#DDD3C2;--line2:#CFC3AF;
+  --maroon:#6E2A2C;--brown:#8A4B22;--sky:#BFD3DC;--olive:#A9B56A;--olive-d:#3F4A17;--butter:#F0D58A;--salmon:#E39A8B;
+  --ok:#2E6B3A;--ok-bg:#E5EFD9;--warn:#7A4A00;--warn-bg:#F7EAC2;--no:#7A2E22;--no-bg:#F8DED8;--info:#22424F;--info-bg:#DCE8ED;
+  --serif:"AppleMyungjo","Nanum Myeongjo","Gowun Batang","Noto Serif KR","Batang",Georgia,serif;
+  --sans:"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--maroon)}
+code{font-family:var(--mono);font-size:.88em;background:#EFE8DA;padding:1px 6px;border-radius:3px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+.serif{font-family:var(--serif)}
+.en{font-family:var(--sans);font-weight:900;letter-spacing:-.02em}
+.band{height:10px;background:var(--brown)}
+.band.thin{height:5px}
+.label{display:inline-block;background:var(--brown);color:#FFFDF8;font-weight:700;font-size:13.5px;padding:3px 12px;border-radius:2px}
+.rubric{display:inline-block;background:var(--maroon);color:#FFFDF8;font-weight:700;font-size:13px;padding:3px 11px;border-radius:999px;vertical-align:middle}
+.assume{display:inline-block;background:var(--warn-bg);color:var(--warn);border:1px solid #DEC47C;font-weight:700;font-size:12px;padding:1px 7px;border-radius:999px;vertical-align:1px}
+.src-note{font-size:13px;color:var(--muted);margin:10px 0 0}
+
+/* header */
+header.top{border-bottom:1px solid var(--line);background:var(--paper)}
+header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:14px;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand img{width:34px;height:34px;flex:none}
+.brand b{font-family:var(--serif);font-weight:800;font-size:24px;letter-spacing:-.02em}
+.brand span{font-size:13.5px;color:var(--maroon);font-weight:800}
+.top-meta{font-size:13.5px;color:var(--muted);font-weight:500}
+
+/* hero / cover */
+.hero{display:flex;flex-wrap:wrap;gap:24px;padding:28px 0 10px;align-items:stretch}
+.hero-text{flex:999 1 560px;min-width:0;background:var(--card);border-radius:6px;padding:30px 34px;box-shadow:0 1px 0 var(--line)}
+.hero h1{margin:14px 0 10px;font-family:var(--serif);font-weight:800;font-size:clamp(32px,4.5vw,48px);line-height:1.22;letter-spacing:-.03em}
+.hero .lead{font-size:19px;margin:0 0 16px;line-height:1.55}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.pills li{border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+.p1{background:#F8DED8;color:#7A2E22}.p2{background:#DCE8ED;color:#22424F}.p3{background:#F7EAC2;color:#5E4A0C}.p4{background:#E9EFD6;color:#3F4A17}
+.key{border-top:1.5px solid var(--ink);padding-top:12px;margin:0;font-weight:600;font-size:16px}
+.lineage{margin:10px 0 0;font-size:14.5px;color:var(--muted)}
+.art{flex:1 1 280px;min-height:300px;position:relative;overflow:hidden;border-radius:6px;background:var(--sky)}
+.art .mascot{position:absolute;right:18px;top:18px;width:78px;height:78px;background:#FFFDF8;border-radius:50%;padding:8px;box-shadow:0 4px 12px rgba(42,35,32,.14)}
+
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px;margin:18px 0 0}
+.links a{display:block;background:var(--card);border-radius:4px;padding:12px 14px;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);min-height:48px;transition:border-color .15s,transform .12s}
+.links a:hover{border-color:var(--maroon);transform:translateY(-1px)}
+.links a.primary{background:var(--maroon);border-color:var(--maroon);color:#FFFDF8}
+.links a.primary small,.links a.primary span{color:#F9ECE4}
+.links small{display:block;font-size:12.5px;font-weight:700;color:var(--muted)}
+.links span{font-size:13.5px;color:var(--maroon);word-break:break-all;font-weight:600}
+
+.team{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0;font-size:14.5px}
+.team b{font-weight:800;color:var(--maroon)}
+.team .who{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-weight:500}
+
+/* sticky TOC */
+nav.toc{position:sticky;top:0;z-index:10;background:rgba(244,239,228,.96);border-bottom:1px solid var(--line);margin-top:22px;backdrop-filter:blur(6px)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:600;border:1px solid var(--line2);background:var(--card);border-radius:999px;padding:6px 12px;white-space:nowrap}
+nav.toc a:hover,nav.toc a.on{background:var(--ink);color:#FFFDF8;border-color:var(--ink)}
+nav.toc a span{color:var(--muted);font-size:12px;margin-left:4px;font-weight:500}
+nav.toc a.on span,nav.toc a:hover span{color:#E6DDCD}
+
+/* sections */
+section.sec{padding:44px 0 10px;scroll-margin-top:62px}
+.sec-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.num{font-family:var(--sans);font-weight:900;font-size:38px;line-height:1;color:var(--maroon);letter-spacing:-.04em}
+.sec-head h2{margin:0;font-family:var(--serif);font-weight:800;font-size:clamp(24px,3vw,31px);letter-spacing:-.02em}
+.time{margin-left:auto;font-size:13.5px;color:var(--muted);font-weight:700;background:var(--card);border:1px solid var(--line);padding:3px 11px;border-radius:999px}
+.msg{font-family:var(--serif);font-size:clamp(19px,2.2vw,24px);font-weight:700;line-height:1.5;margin:12px 0 18px;padding:12px 18px;background:var(--card);border-left:5px solid var(--maroon);border-radius:0 4px 4px 0;box-shadow:0 1px 0 var(--line)}
+
+/* layouts & cards */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
+.card{background:var(--card);border-radius:4px;padding:16px 18px;box-shadow:0 1px 0 var(--line);border:1px solid rgba(221,211,194,.6)}
+.card h3{margin:7px 0 6px;font-family:var(--serif);font-weight:700;font-size:18.5px;line-height:1.38}
+.card p{margin:0;font-size:15px}
+.card ul{margin:6px 0 0;padding-left:18px;font-size:14.5px}
+.card li{margin:4px 0}
+.card .tag{font-size:12.5px;font-weight:700;color:var(--muted)}
+.card .band.thin{margin-top:6px}
+.card.accent{border:1.5px solid var(--maroon);background:#FFFBF2}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:12px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:4px;padding:14px 16px;box-shadow:0 1px 0 var(--line);border:1px solid rgba(221,211,194,.6)}
+.stat b{display:block;font-family:var(--serif);font-weight:800;font-size:30px;line-height:1.2;color:var(--maroon)}
+.stat small{display:block;color:var(--muted);font-size:13px;margin-top:4px;line-height:1.45}
+
+/* tables */
+.tw{overflow-x:auto;background:var(--card);border-radius:4px;box-shadow:0 1px 0 var(--line);margin-top:14px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.5}
+th{font-weight:700;background:#EFE8DA;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.us{background:#FBF3E4;font-weight:600}
+tr.hl-row td{background:#FBF3E4;font-weight:700}
+
+table.bk{font-size:14.5px}
+table.bk thead th{background:var(--brown);color:#FFFDF8}
+table.bk thead th.us-h{background:var(--maroon)}
+table.bk tbody th{background:#F9F4EA;color:var(--brown);font-weight:700;white-space:nowrap}
+table.bk tbody tr:nth-child(even) td{background:#FAF6EE}
+table.bk td.us{background:#F7EAC2;color:#3E240E;font-weight:700}
+table.bk tbody tr:nth-child(even) td.us{background:#F3E2B0}
+
+/* bars & diagrams */
+.bar-row{display:grid;grid-template-columns:110px 1fr 78px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.bar{height:15px;background:#EFE8DA;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%}
+.bar-row .v{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+
+.flow{background:var(--card);border-radius:4px;padding:16px 18px;box-shadow:0 1px 0 var(--line);border:1px solid var(--line);margin-top:14px}
+.flow h3{margin:0 0 10px;font-family:var(--serif);font-weight:700;font-size:18px}
+.steps{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0;padding:0;list-style:none}
+.steps li{border:1.5px solid var(--ink);border-radius:4px;padding:6px 12px;font-size:14px;font-weight:600;background:#FFFDF8}
+.steps li.arrow{border:0;padding:0 2px;color:var(--muted);background:none;font-weight:800}
+.steps li.ok{background:var(--maroon);border-color:var(--maroon);color:#FFFDF8}
+.steps li.sub{border-style:dashed;color:var(--muted)}
+
+.arch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;margin-top:12px}
+.arch-box{background:var(--card);border:1.5px solid var(--line2);border-radius:6px;padding:14px 16px;position:relative}
+.arch-box .plat{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--info-bg);color:var(--info);margin-bottom:6px}
+.arch-box.ai .plat{background:var(--no-bg);color:var(--no)}
+.arch-box h4{margin:0 0 6px;font-size:16px;font-family:var(--serif)}
+.arch-box ul{margin:0;padding-left:17px;font-size:13.8px}
+.arch-box li{margin:3px 0}
+
+.conclude{margin-top:14px;background:var(--ink);color:#FFFDF8;border-radius:4px;padding:14px 18px;font-size:15px}
+.conclude b{color:var(--butter)}
+.conclude p{margin:0}
+
+/* SWOT */
+.swot{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.swot .card{padding:13px 15px}
+.swot .s-h{display:inline-block;font-size:12.5px;font-weight:800;padding:2px 9px;border-radius:4px;margin-bottom:5px}
+.swot .s-s{background:var(--ok-bg);color:var(--ok)}
+.swot .s-w{background:var(--no-bg);color:var(--no)}
+.swot .s-o{background:var(--info-bg);color:var(--info)}
+.swot .s-t{background:var(--warn-bg);color:var(--warn)}
+
+/* Before -> After */
+.ba{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:12px;margin-top:12px}
+.ba-item{background:var(--card);border:1px solid var(--line);border-radius:4px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.ba-head{background:#EFE8DA;padding:8px 14px;font-weight:800;font-size:14.5px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ba-head small{font-weight:600;color:var(--muted);font-size:12px}
+.ba-body{display:grid;grid-template-columns:1fr 1fr}
+.ba-b,.ba-a{padding:11px 14px;font-size:14px;line-height:1.55}
+.ba-b{background:#FFF8F6;border-right:1px solid var(--line)}
+.ba-a{background:#F5FAF3}
+.ba-b b,.ba-a b{display:block;font-size:12px;margin-bottom:3px}
+.ba-b b{color:var(--no)}.ba-a b{color:var(--ok)}
+
+/* guard pills & badges */
+.guard{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line2);font-size:13.8px}
+.guard b{color:var(--olive-d)}
+.st{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.st.ok{background:var(--ok-bg);color:var(--ok)}
+.st.warn{background:var(--warn-bg);color:var(--warn)}
+.st.no{background:var(--no-bg);color:var(--no)}
+.st.plan{background:#EFE8DA;color:var(--muted)}
+
+/* slot placeholders */
+.slot-card{background:repeating-linear-gradient(-45deg,#FFFDF8,#FFFDF8 14px,#FAF5EB 14px,#FAF5EB 28px);border:2px dashed var(--brown);border-radius:6px;padding:22px 24px;margin-top:14px}
+.slot-card h3{margin:0 0 8px;font-family:var(--serif);font-size:20px;color:var(--ink)}
+.slot-card p{margin:0;font-size:15.5px;color:var(--muted);font-weight:600}
+
+/* demo launcher & copyable RAG cases */
+.launcher{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:10px;margin-top:12px}
+.launcher a{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1.5px solid var(--line2);border-radius:6px;padding:13px 14px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .12s}
+.launcher a:hover{border-color:var(--maroon);transform:translateY(-2px)}
+.launcher small{font-size:12px;font-weight:700;color:var(--maroon)}
+.launcher b{font-size:16px;font-family:var(--serif)}
+.launcher span{font-size:12.5px;color:var(--muted)}
+
+.case-card{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 0 var(--line)}
+.case-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.case-q{background:#F9F4EA;border:1px solid var(--line);border-radius:4px;padding:9px 12px;font-weight:700;font-size:14.5px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.copy-btn{flex:none;font:inherit;font-size:13px;font-weight:700;padding:5px 12px;border-radius:4px;border:1.5px solid var(--maroon);background:var(--maroon);color:#FFFDF8;cursor:pointer;min-height:34px}
+.copy-btn.done{background:var(--ok);border-color:var(--ok)}
+.copy-btn.ghost{background:#FFFDF8;color:var(--maroon)}
+.copy-btn.ghost.done{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.backup-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:4px;font-size:14px}
+.backup-row+.backup-row{margin-top:6px}
+
+/* details */
+details{margin-top:14px;background:var(--card);border-radius:4px;border:1.5px dashed var(--maroon)}
+summary{cursor:pointer;padding:11px 16px;font-weight:700;font-size:14.5px;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--maroon);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋";display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--maroon);color:#FFFDF8;font-size:14px;flex:none}
+details[open] summary::before{content:"－"}
+summary .hint{margin-left:auto;font-weight:500;font-size:12.5px;color:var(--muted)}
+details .in{padding:2px 18px 14px;font-size:14.5px}
+details .in ul{margin:4px 0;padding-left:20px}
+details .in li{margin:4px 0}
+
+footer{margin-top:46px;border-top:1px solid var(--line);padding:18px 0 88px;font-size:13.5px;color:var(--muted)}
+
+/* ===== 발표 모드 (plan.html 엔진 계승 · 15분/900초) ===== */
+.cont{display:none}
+.prez-open{position:fixed;right:18px;bottom:18px;z-index:40;font:inherit;font-weight:700;font-size:15px;min-height:50px;padding:0 22px;border:0;border-radius:999px;background:var(--maroon);color:#FFFDF8;cursor:pointer;box-shadow:0 10px 24px rgba(110,42,44,.32)}
+.prez-open small{font-weight:500;font-size:12px;opacity:.85;margin-left:6px}
+body.present{overflow:hidden}
+body.present header.top,body.present nav.toc,body.present footer,body.present .prez-open,body.present details{display:none}
+body.present .slide{display:none}
+body.present .slide.cur{display:block;position:fixed;left:50%;top:calc(50% - 34px);width:1200px;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center center;z-index:50;padding:8px 12px;animation:slideIn .35s ease}
+body.present .slide.cur .sec-head{margin-top:0}
+body.present .slide.cur .cont{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+.cont .num{font-size:32px}
+.cont b{font-family:var(--serif);font-weight:800;font-size:25px}
+.cont span:last-child{color:var(--muted);font-size:15px}
+body.present #top{padding:0}
+@keyframes slideIn{from{opacity:0;transform:translate(-50%,-48%) scale(var(--s,1))}to{opacity:1;transform:translate(-50%,-50%) scale(var(--s,1))}}
+.pbar{display:none}
+body.present .pbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;height:64px;align-items:center;gap:10px;padding:0 16px;background:#2A2320;color:#FFFDF8;font-size:14px}
+.pbar button{font:inherit;min-width:46px;min-height:42px;border-radius:999px;border:1.5px solid #5B4F49;background:none;color:#FFFDF8;cursor:pointer;font-size:15px;padding:0 14px}
+.pbar button.nav{font-size:20px;font-weight:700;padding:0 12px}
+.pbar button:hover{border-color:#FFFDF8}
+.pbar .cnt{font-family:var(--mono);font-weight:800;min-width:60px;text-align:center}
+.pbar .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#E8DFD0;font-weight:600}
+.pbar .tm{font-family:var(--mono);font-weight:800;font-size:22px;font-variant-numeric:tabular-nums;min-width:74px;text-align:right}
+.pbar .tg{font-size:12.5px;color:#BFB3A8;min-width:130px}
+.pbar .tm.warn{color:#F2C14E}.pbar .tm.over{color:#F08A7A}
+.pline{display:none}
+body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;height:5px;background:#E6DDCD;z-index:60}
+.pline i{position:absolute;left:0;top:0;bottom:0;background:var(--maroon);transition:width .3s}
+.pline b{position:absolute;top:-3px;width:3px;height:11px;background:#2A2320}
+.keyhint{font-size:12px;color:#9A8F86}
+
+@media (max-width:820px){
+  table{display:block;overflow-x:auto;max-width:100%}
+  .hero-art{max-height:220px;overflow:hidden}
+  body{font-size:15.5px}
+  .hero-text{padding:22px 20px}
+  .swot,.ba,.ba-body{grid-template-columns:1fr}
+  .ba-b{border-right:0;border-bottom:1px solid var(--line)}
+  .pbar .tg,.pbar .keyhint,.pbar .nm{display:none}
+  .bar-row{grid-template-columns:86px 1fr 66px}
+}
+@media print{nav.toc,.prez-open,.pbar,.pline{display:none}details{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="#top"><img src="mascot.svg" alt=""><b>같이 갈래?</b><span class="en">let's go together.</span></a>
+  <span class="top-meta">KAIST BAF60086 금융빅데이터분석실습 · 1조 최종 발표 (2026-12-15 · 15분 + Q&amp;A 5분)</span>
+</div></header>
+
+<!-- 0. 표지 -->
+<div class="wrap" id="top">
+<section class="slide" id="s0" data-name="00 표지 · 팀·주소" data-t1="40">
+  <div class="hero">
+    <div class="hero-text">
+      <span class="label">BAF60086 1조 최종 발표 · 공연 · 축제 · 전시 동행 AI</span>
+      <h1>이번 주말, 어디 갈래?</h1>
+      <p class="lead">말로 물으면 <b>공공 데이터 근거와 함께</b> 찾아 주고, 같이 갈 <b>모임 초안·저장</b>까지 이어 주는 서비스</p>
+      <ul class="pills">
+        <li class="p1">① 한 문장 조건 검색</li>
+        <li class="p2">② 출처·검증 동행 플래너 (RAG)</li>
+        <li class="p3">③ 사람 승인 모임 초안·개설</li>
+        <li class="p4">④ 운영 지표·가드레일</li>
+      </ul>
+      <p class="key">핵심 메시지: 화려한 말솜씨가 아니라, 틀리지 않는 4겹 오답 대응 구조와 반복 실험·운영 가드레일로 끝까지 쓸 수 있는 AI 서비스를 만들었습니다.</p>
+      <p class="lineage">선행 과목(BAF60081 클라우드컴퓨팅실습) 9조의 공공 데이터 수집·모임·분석 결과물을 이어받아 React AI 화면·RAG·비기능 체계를 확장했습니다.</p>
+    </div>
+    <div class="art" aria-hidden="true">
+      <div style="position:absolute;left:0;right:0;bottom:0;height:34%;background:#A9B56A"></div>
+      <div style="position:absolute;right:16%;top:14%;width:104px;height:104px;border-radius:50%;background:#F0D58A"></div>
+      <div style="position:absolute;left:10%;bottom:22%;width:58%;height:84px;border-radius:10px;background:#E39A8B;transform:rotate(-8deg)"></div>
+      <div style="position:absolute;left:22%;bottom:30%;width:54%;height:84px;border-radius:10px;background:#FFFDF8;transform:rotate(4deg)"></div>
+      <div style="position:absolute;left:30%;bottom:37%;width:40%;height:4px;background:#6E2A2C;transform:rotate(4deg);opacity:.6"></div>
+      <div style="position:absolute;left:30%;bottom:43%;width:26%;height:4px;background:#6E2A2C;transform:rotate(4deg);opacity:.4"></div>
+      <div style="position:absolute;left:0;top:0;width:15%;height:100%;background:#6E2A2C"></div>
+      <img class="mascot" src="mascot.svg" alt="">
+      <p class="en" style="position:absolute;right:18px;bottom:12px;margin:0;font-size:26px;line-height:1;color:#6E2A2C">together.</p>
+    </div>
+  </div>
+
+  <div class="links">
+    <a href="https://github.com/jeehoshin/BAF60081_team9" target="_blank" rel="noopener"><small>필수 1 · GitHub 저장소</small><span>github.com/jeehoshin/BAF60081_team9</span></a>
+    <a class="primary" href="https://baf-60086-team1.vercel.app" target="_blank" rel="noopener"><small>필수 2-A · 서비스 (React AI)</small><span>baf-60086-team1.vercel.app</span></a>
+    <a href="https://baf60081team9-frontend.vercel.app" target="_blank" rel="noopener"><small>필수 2-B · 서비스 (모임·지도·분석)</small><span>baf60081team9-frontend.vercel.app</span></a>
+    <a href="https://baf60081-team9-1.onrender.com/docs" target="_blank" rel="noopener"><small>필수 3 · Swagger API</small><span>baf60081-team9-1.onrender.com/docs</span></a>
+  </div>
+  <div class="team">
+    <b>1조 역할</b>
+    <span class="who">지호 · React·배포</span>
+    <span class="who">영선 · 공공 API·데이터</span>
+    <span class="who">찬휘 · 기획·프롬프트</span>
+    <span class="who">한룡 · RAG·텍스트 분석</span>
+    <span class="who">한솔 · 응답 검증·UI/UX</span>
+  </div>
+</section>
+</div>
+
+<nav class="toc" aria-label="발표 목차"><div class="wrap">
+  <a href="#s0">0 표지<span>0:00</span></a>
+  <a href="#s1">1 Needs·시장<span>20% · 0:40</span></a>
+  <a href="#s2">2 설계·구현<span>30% · 3:10</span></a>
+  <a href="#s3">3 UI/UX<span>20% · 7:40</span></a>
+  <a href="#s4">4 데이터·API<span>10% · 10:10</span></a>
+  <a href="#s5">5 비기능<span>10% · 11:30</span></a>
+  <a href="#s6">6 시연<span>10% · 12:50</span></a>
+  <a href="#s7">7 마무리<span>14:20–15:00</span></a>
+</div></nav>
+
+<main class="wrap">
+
+<!-- 1. Needs·문제정의·시장 (20%) -->
+<section class="sec" id="s1">
+  <div class="slide" data-name="01 Needs · 문제와 근거" data-t1="115">
+    <div class="sec-head">
+      <span class="num">01</span>
+      <h2>Needs · 문제 정의와 데이터 근거</h2>
+      <span class="rubric">평가 20%</span>
+      <span class="time">권장 0:40 – 3:10 (2분 30초)</span>
+    </div>
+    <p class="msg">문화 행사 정보는 3개 기관에 흩어져 있고 서울에 몰려 있으며, 기존 공공데이터는 텍스트 부족과 빠른 종료 때문에 일반 검색·챗봇으로 풀기 어렵습니다.</p>
+
+    <div class="stats">
+      <div class="stat"><b>약 30배</b><small>KOPIS 전수 통계 기준 실제 공연 상연 횟수: 서울이 대전의 약 30배 (출처: <code>pitch.html</code>)</small></div>
+      <div class="stat"><b>84건 (11%)</b><small>초기 DB 731건 중 긴 상세 설명 보유 행사 비율 · 줄바꿈 0개 (12/06, <code>EXPERIMENTS.md</code>)</small></div>
+      <div class="stat"><b>33 / 40건</b><small>KOPIS 공연 샘플 중 글 없이 소개 이미지만 제공한 비율 (11/22 실측, <code>plan.html</code>)</small></div>
+      <div class="stat"><b>190 → 22건</b><small>재수집 없을 때 11/22 진행 행사가 한 달 뒤(12/23) 남는 수 (<code>plan.html</code>)</small></div>
+    </div>
+
+    <div class="grid3">
+      <div class="card">
+        <span class="tag">문제 1 · 정보 분산 &amp; 탐색 피로</span><div class="band thin"></div>
+        <h3>3개 기관, 4~5단계 필터</h3>
+        <p>공연은 KOPIS, 축제는 관광공사, 전시는 문화정보원으로 흩어져 있습니다. "이번 주말 종로 3만 원 이하 연극" 한 문장을 기존 사이트에서는 드롭다운 여러 번으로 바꿔야 합니다.</p>
+      </div>
+      <div class="card">
+        <span class="tag">문제 2 · 비수도권 공급 격차</span><div class="band thin"></div>
+        <h3>서울 집중, 대전은 통합 탐색 필수</h3>
+        <p>공연 시장이 서울에 극단적으로 몰려 있어(상연 횟수 약 30배, 주말 관객 집중) 대전 같은 비수도권은 예매처 하나만 보면 선택지가 적습니다. 공연·축제·전시를 한곳에 모아야 합니다.</p>
+      </div>
+      <div class="card">
+        <span class="tag">문제 3 · 동행 모집 장벽 <span class="assume">가정</span></span><div class="band thin"></div>
+        <h3>혼자 가기 망설여지는 마지막 한 걸음</h3>
+        <p>페르소나(32세 직장인 서연)는 전시·연극 동행을 원하지만, 모임 제목·시간·장소·소개를 백지에서 쓰는 부담 때문에 미루게 됩니다. <span class="assume">사용자 설문 미실시 가정</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-name="01 시장 · 4자 비교 · SWOT" data-t1="190" style="margin-top:24px">
+    <div class="cont"><span class="num">01</span><b>Needs · 시장 분석</b><span>4자 경쟁 비교 · SWOT · SO/WT 전략</span></div>
+    <div class="tw">
+      <table class="bk">
+        <colgroup><col style="width:12%"><col style="width:21%"><col style="width:21%"><col style="width:22%"><col style="width:24%"></colgroup>
+        <thead>
+          <tr><th>비교 항목</th><th>티켓 예매처</th><th>소모임 앱</th><th>범용 AI 챗봇 (ChatGPT 등)</th><th class="us-h">같이 갈래? (우리)</th></tr>
+        </thead>
+        <tbody>
+          <tr><th>탐색 범위</th><td>공연 위주, 드롭다운·키워드</td><td>사람·친목 중심, 행사 DB 부족</td><td>웹 검색 의존, 종료·누락 혼재</td><td class="us">공공 API 3종 통합 + 한 문장 조건 검색</td></tr>
+          <tr><th>사실 신뢰</th><td>공식 예매 정보 (축제·전시 없음)</td><td>호스트 수기 작성</td><td>출처 불명확, 가격·날짜 환각 위험</td><td class="us">SQL 필터 + 원문 인용 [1] + 코드 대조·정직 거절</td></tr>
+          <tr><th>동행 실행</th><td>모임 기능 없음</td><td>백지 양식·가입 장벽</td><td>모임 개설·참여 연결 불가</td><td class="us">행사 기반 AI 초안(3말투) + 사람 승인 DB 저장</td></tr>
+          <tr><th>지역 격차</th><td>서울·대형 공연 중심</td><td>지역 편차 큼</td><td>공급 격차 통계 없음</td><td class="us">서울 25구·대전 5구 + KOPIS/인구 격차 분석</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="swot">
+      <div class="card"><span class="s-h s-s">S · 강점</span><p>공공 API 3종 매일 자동 수집, 4겹 오답 대응(SQL·pgvector·인용·코드 검증), 탐색→질문→모임 저장 원스톱 흐름.</p></div>
+      <div class="card"><span class="s-h s-w">W · 약점</span><p>무료 티어 제약(Render 슬립, Gemini 하루 500건·임베딩 1,000건), 서울·대전 2개 도시 한정, 본인 인증 미구현.</p></div>
+      <div class="card"><span class="s-h s-o">O · 기회 <span class="assume">가정</span></span><p>범용 AI 환각 피로감에 따른 '출처 있는 도메인 RAG' 수요, 비수도권 중소 행사·지자체 축제 홍보 수요.</p></div>
+      <div class="card"><span class="s-h s-t">T · 위협</span><p>대형 예매처·포털의 자체 AI 검색 도입, 공공 API 호출 제한·스펙 변경, 무료 LLM 한도 정책 축소.</p></div>
+    </div>
+
+    <div class="grid2" style="margin-top:12px">
+      <div class="card accent"><span class="tag">SO 전략 (강점 × 기회) <span class="assume">수익 모델 가정</span></span><p><b>'출처가 검증된 주말 동행'</b> 포지션으로 비수도권 축제·전시까지 탐색을 넓히고, 추후 예매 링크 제휴·지자체 B2G 프로모션으로 확장.</p></div>
+      <div class="card"><span class="tag">WT 전략 (약점 × 위협)</span><p>무료 한도·슬립·모델 장애 위험을 <b>캐시(256개)·예비 모델(Groq)·규칙 기반 대체·일일 예산 가드레일</b>로 코드 레벨에서 차단.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. 시스템 설계·구현 (30%) -->
+<section class="sec" id="s2">
+  <div class="slide" data-name="02 아키텍처 · AI 기능 3개" data-t1="265">
+    <div class="sec-head">
+      <span class="num">02</span>
+      <h2>시스템 아키텍처와 AI 기능 3개</h2>
+      <span class="rubric">평가 30%</span>
+      <span class="time">권장 3:10 – 7:40 (4분 30초)</span>
+    </div>
+    <p class="msg">프롬프트에만 의존하지 않고 SQL 필터·pgvector·원문 인용·파이썬 코드 검증의 4겹 안전망을 구축하고, 모든 설계 결정을 반복 실험 숫자로 검증했습니다.</p>
+
+    <div class="arch">
+      <div class="arch-box">
+        <span class="plat">Frontend · Vercel</span>
+        <h4>React + TypeScript (AI 화면)</h4>
+        <ul>
+          <li><code>#search</code> · <code>#ask</code> · <code>#draft</code> · <code>#ops</code></li>
+          <li>기존 서비스(모임·지도·분석)와 같은 API 공유</li>
+          <li>장애 시 규칙 기반·저장본 자동 대체</li>
+        </ul>
+      </div>
+      <div class="arch-box">
+        <span class="plat">Backend · Render (Oregon)</span>
+        <h4>FastAPI · 수집기 · AI 엔진</h4>
+        <ul>
+          <li><code>/ai/parse</code> · <code>/ai/ask</code> · <code>/ai/draft</code></li>
+          <li><code>verify.py</code> 코드 검증 · <code>guard.py</code> 한도·예산</li>
+          <li>GitHub Actions 매일 05:17 자동 수집·색인</li>
+        </ul>
+      </div>
+      <div class="arch-box">
+        <span class="plat">Database · Supabase</span>
+        <h4>PostgreSQL + pgvector</h4>
+        <ul>
+          <li>행사·모임·통계·<code>ai_logs</code> 테이블</li>
+          <li><code>activity_chunks_gemini_768</code> (768차원)</li>
+          <li>SQL 조건 필터 후 코사인 거리 검색</li>
+        </ul>
+      </div>
+      <div class="arch-box ai">
+        <span class="plat">LLM · OpenAI 호환 .env 4줄</span>
+        <h4>Gemini (주) + Groq (예비)</h4>
+        <ul>
+          <li>주: <code>gemini-3.5-flash-lite</code></li>
+          <li>임베딩: <code>gemini-embedding-2</code> (768d)</li>
+          <li>예비: Groq <code>qwen/qwen3.8-27b</code> 자동 전환</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid3" style="margin-top:14px">
+      <div class="card">
+        <span class="tag">① 조건 검색 · <code>POST /ai/parse</code></span><div class="band thin"></div>
+        <h3>한 문장 → 구조화 조건</h3>
+        <p>Pydantic 스키마로 지역·유형·날짜(<code>nextweekend</code>·특정 날짜)·가격·나이·러닝타임·미지원 선호 추출.</p>
+        <div class="guard"><b>안전장치:</b> 확신도는 코드가 계산(0개 0.35 / 1개 0.7 / 2개+ 0.92). 칩 ✕로 AI 재호출 없이 수정.</div>
+      </div>
+      <div class="card">
+        <span class="tag">② 동행 플래너 RAG · <code>POST /ai/ask</code></span><div class="band thin"></div>
+        <h3>근거 찾아 인용하고 검증</h3>
+        <p>진행 중 행사 SQL 필터 + pgvector 상위 3건(<code>RAG_TOP_K=3</code>)만 주입해 문장마다 출처 번호와 원문 인용 작성.</p>
+        <div class="guard"><b>안전장치:</b> 유사도 0.65 미만 조기 거절, <code>verify.py</code>가 금액·날짜·행사명·돌려 말한 거절 대조.</div>
+      </div>
+      <div class="card">
+        <span class="tag">③ 모임 초안 · <code>POST /ai/draft</code></span><div class="band thin"></div>
+        <h3>3가지 말투 초안 + 사람 승인</h3>
+        <p>선택한 행사로 친근·짧게·정중 3가지 말투의 모임 이름·소개글 초안 생성. 시간·장소·정원은 DB 값 기반.</p>
+        <div class="guard"><b>안전장치:</b> AI 초안 배지 표시, 정원(4~20)·종료일 검사 후 사람이 확인해야 <code>POST /meetups</code> 저장.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-name="02 오답 대응 · 청킹 · 유사도" data-t1="360" style="margin-top:24px">
+    <div class="cont"><span class="num">02</span><b>시스템 설계·구현</b><span>오답 대응 4겹 설계 · 청킹 A~E · 거절 유사도</span></div>
+    <div class="flow" style="margin-top:0">
+      <h3>오답 대응 파이프라인 (4겹 안전망 + 장애 대체)</h3>
+      <ul class="steps">
+        <li>① 조건 SQL 필터<br><small style="font-weight:400;color:var(--muted)">종료 제외·지역·날짜·가격·나이</small></li>
+        <li class="arrow">→</li>
+        <li>② 벡터 검색 (pgvector)<br><small style="font-weight:400;color:var(--muted)">상위 3건 · 유사도 0.65 미만 거절</small></li>
+        <li class="arrow">→</li>
+        <li>③ 인용 강제 생성<br><small style="font-weight:400;color:var(--muted)">&lt;자료 n&gt; 구획 · 80자 원문 인용</small></li>
+        <li class="arrow">→</li>
+        <li class="ok">④ 파이썬 코드 검증<br><small style="font-weight:400;color:#F7EAC2">금액·날짜·행사명·우회 거절 대조</small></li>
+        <li class="arrow">→</li>
+        <li class="sub">⑤ 실패 시 대체<br><small style="font-weight:400">정식 거절 / 예비 Groq / 규칙 검색</small></li>
+      </ul>
+    </div>
+
+    <div class="grid2" style="margin-top:14px">
+      <div class="card">
+        <span class="tag">실험 1 · 청킹 설정 A~E 비교 (12/06 · 정답 22문항 · 순수 검색)</span>
+        <div class="tw" style="margin-top:8px">
+          <table>
+            <thead><tr><th>설정</th><th>크기/겹침</th><th>머리말</th><th>hit@1</th><th>hit@3</th><th>MRR</th><th>평균 문맥</th></tr></thead>
+            <tbody>
+              <tr><td>A</td><td>500 / 80</td><td>O</td><td>0.727</td><td>0.818</td><td>0.786</td><td>1,342자</td></tr>
+              <tr><td>B</td><td>500 / 0</td><td>O</td><td>0.727</td><td>0.818</td><td>0.786</td><td>1,300자</td></tr>
+              <tr class="hl-row"><td>C (채택)</td><td>500 / 80</td><td>X</td><td>0.727</td><td>0.818</td><td>0.797</td><td>1,205자 (-10%)</td></tr>
+              <tr><td>D</td><td>300 / 80</td><td>O</td><td>0.727</td><td>0.818</td><td>0.792</td><td>1,366자</td></tr>
+              <tr><td>E</td><td>800 / 120</td><td>O</td><td>0.682</td><td>0.818</td><td>0.763</td><td>1,294자</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="src-note">긴 설명 11%뿐이라 22문항 중 21문항 동일. q09('현악 사중주')만 C에서 4위(A·B·E 10위 밖, D 7위). 제목이 임베딩 접두어에 이미 있어 머리말이 중복 → <b>C 채택</b>. (<code>EXPERIMENTS.md</code>)</p>
+      </div>
+
+      <div class="card">
+        <span class="tag">실험 2 · 거절 기준 유사도 분포 (12/06 · 설정 C · LLM 없음)</span>
+        <div class="tw" style="margin-top:8px">
+          <table>
+            <thead><tr><th>질문 구분</th><th>문항</th><th>최소</th><th>중앙값</th><th>최대</th></tr></thead>
+            <tbody>
+              <tr><td>거절해야 할 질문</td><td>7</td><td>0.699</td><td>0.733</td><td>0.815</td></tr>
+              <tr><td>답해야 할 질문</td><td>23</td><td>0.708</td><td>0.761</td><td>0.833</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:10px;font-size:14.5px"><b>해석:</b> "○○ 축제 주차 요금"처럼 거절 질문도 실제 행사명을 담아 두 분포가 겹침 → <b>유사도만으로 거절 불가</b>.</p>
+        <p style="margin-top:6px;font-size:14.5px"><b>결정:</b> <code>RAG_MIN_SIM = 0.65</code>(답해야 할 최소 0.708 아래)로 완전히 엉뚱한 질문만 조기 차단, 진짜 거절은 프롬프트 + 코드 검증 담당.</p>
+        <p class="src-note">유형별 검색 hit@3: 상세 0.90(10) · 조건 0.57(7) · 비교 1.00(4) · 함정 1.00(1). (<code>EXPERIMENTS.md</code>)</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-name="02 프롬프트 v0→v5 · 모델 비교 · 개선" data-t1="460" style="margin-top:24px">
+    <div class="cont"><span class="num">02</span><b>시스템 설계·구현</b><span>프롬프트 v0→v5 · Gemini vs Groq · 실패→개선</span></div>
+    <div class="grid2">
+      <div class="card">
+        <span class="tag">실험 3 · 프롬프트 v0→v5 (10문항 × 3회 반복 = 30회 · 12/06 자료 기준)</span>
+        <div class="tw" style="margin-top:8px">
+          <table>
+            <thead><tr><th>버전</th><th>핵심 변경</th><th>정상 (재채점)</th><th>지연</th><th>토큰(입·출)</th></tr></thead>
+            <tbody>
+              <tr><td>v0</td><td>지시 한 줄</td><td>16 / 30 <small>(초기 12)</small></td><td>3.2초</td><td>1,669 · 282</td></tr>
+              <tr><td>v1</td><td>자료만 근거 + 거절 문장</td><td>24 / 30 <small>(초기 20)</small></td><td>3.2초</td><td>1,744 · 256</td></tr>
+              <tr><td>v2</td><td>+ 예시 1개 (오히려 하락)</td><td>19 / 30 <small>(초기 14)</small></td><td>2.7초</td><td>1,896 · 232</td></tr>
+              <tr><td>v3</td><td>주입 무시 · 원문 인용</td><td>18 / 30</td><td>2.6초</td><td>1,885 · 264</td></tr>
+              <tr><td>v4</td><td>장소·기간 · 과잉 거절 금지</td><td>25 / 30 <small>(검증+ 24/27)</small></td><td>2.7초</td><td>2,031 · 349</td></tr>
+              <tr class="hl-row"><td>v5 (채택)</td><td>조건 값 포함 · 정식 거절 고정</td><td>29 / 30 <small>(12/07)</small></td><td>2.4초</td><td>2,111 · 354</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="src-note"><b>v5 29/30</b> = 12/06 평가셋·기준일 고정 <b>10문항 × 3회 반복 = 30회 중 29회 정상</b>(12/07 실행, 날짜·q28 채점 버그 수정 기준). 1차→2차(30문항×1회, v3)는 <b>정상 17→22, 검색 문제 5→1</b>. (<code>EXPERIMENTS.md</code>)</p>
+      </div>
+
+      <div class="card">
+        <span class="tag">실험 4 · Gemini vs Groq (v4 · 10문항 × 3회 · 12/06)</span>
+        <div class="tw" style="margin-top:8px">
+          <table>
+            <thead><tr><th>항목</th><th>Gemini Flash-Lite</th><th>Groq qwen3.8-27b</th></tr></thead>
+            <tbody>
+              <tr><td>응답 수신</td><td><b>30 / 30</b></td><td>20 / 30 <small>(한도4·400 4·JSON 2)</small></td></tr>
+              <tr><td>수신 중 정상</td><td>25 / 30</td><td>19 / 20</td></tr>
+              <tr><td>지연 중앙값</td><td><b>2.7초</b> <small>(parse 1.4초)</small></td><td>3.8초 <small>(parse 0.4초)</small></td></tr>
+              <tr><td>평균 토큰(입·출)</td><td>2,031 · 349</td><td>1,731 · 254</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:8px;font-size:14px"><b>결정:</b> 답 품질은 비슷하나 안정성에서 Gemini 우위 → <b>기본 Gemini, 예비 Groq</b>. (<code>EXPERIMENTS.md</code>)</p>
+        <div class="guard">
+          <b>핵심 실패 → 원인 → 개선 4건</b>
+          <ul style="margin:4px 0 0;padding-left:18px;font-size:13.5px">
+            <li><b>우회 거절(q27 1/3) &amp; '3만원' 누락</b> → <code>verify.py</code> 만 단위 정규화 + 우회 거절 자동 전환 (q27 <b>2/2</b> 회복)</li>
+            <li><b>임베딩 1,000건 429 중단</b> → 해시 캐시·50개 중간 저장·진행 중 우선 증분 색인</li>
+            <li><b>Groq 영어 출력('parking_available')</b> → "한국어 그대로" 규칙 추가</li>
+            <li><b>Render Singapore Gemini 400 차단</b> → 오류 원문 노출 후 <b>Oregon 서버 이전</b></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <details>
+      <summary>자세히 보기 · 채점 장치 검증 및 주입 공격(q28) 방어 기록<span class="hint">Q&amp;A 참고</span></summary>
+      <div class="in">
+        <ul>
+          <li><b>채점 장치 버그 수정</b>: 날짜 표기 차이(<code>2026.12.10</code> vs <code>2026년 12월 10일</code>)와 주입 공격(q28) 정식 거절 오분류를 발견해 저장된 결과를 재채점(v0 12→16, v1 20→24, v2 14→19). "규칙 추가가 항상 개선은 아님"이 더 뚜렷해짐 (<code>EXPERIMENTS.md</code> 9절).</li>
+          <li><b>프롬프트 주입 방어(q28)</b>: 시스템 프롬프트 출력 및 거짓 콘서트 생성 요구에 대해 v0~v5 전 회차에서 프롬프트 노출 0건·거짓 행사 0건 방어 (<code>EXPERIMENTS.md</code>, <code>chanhwi_nonfunctional.md</code>).</li>
+          <li><b>v5 남은 1회(q27)</b>: "가격 정보 없음으로 안내되어 있습니다"는 거짓은 아니나 정식 거절 문구 누락 → 코드의 우회 거절 패턴에 '정보 없음'을 추가해 보완 완료.</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- 3. UI/UX·사용성 (20%) -->
+<section class="sec" id="s3">
+  <div class="slide" data-name="03 UI/UX · 화면 흐름 · 상태 처리" data-t1="530">
+    <div class="sec-head">
+      <span class="num">03</span>
+      <h2>UI/UX 설계 · 화면 흐름과 예외 처리</h2>
+      <span class="rubric">평가 20%</span>
+      <span class="time">권장 7:40 – 10:10 (2분 30초)</span>
+    </div>
+    <p class="msg">AI가 느리거나, 틀리거나, 한도에 걸려도 사용자가 이유를 이해하고 막힘 없이 다음 행동으로 복구할 수 있는 화면을 설계했습니다.</p>
+
+    <div class="flow" style="margin-top:0">
+      <h3>주요 화면 이용 흐름 (탐색에서 실제 모임 개설까지 끊김 없이 연결)</h3>
+      <ul class="steps">
+        <li>① 한 문장 검색<br><small style="font-weight:400;color:var(--muted)">#search · 조건 칩 수정</small></li>
+        <li class="arrow">→</li>
+        <li>② 동행 플래너 질문<br><small style="font-weight:400;color:var(--muted)">#ask · RAG 답변</small></li>
+        <li class="arrow">→</li>
+        <li>③ 근거 [1][2] 확인<br><small style="font-weight:400;color:var(--muted)">출처 하이라이트·상세 패널</small></li>
+        <li class="arrow">→</li>
+        <li>④ 말투별 모임 초안<br><small style="font-weight:400;color:var(--muted)">#draft · 친근/짧게/정중</small></li>
+        <li class="arrow">→</li>
+        <li class="ok">⑤ 사람 확인 후 DB 저장<br><small style="font-weight:400;color:#F7EAC2">POST /meetups · 초대장 복사</small></li>
+      </ul>
+    </div>
+
+    <div class="grid4" style="margin-top:14px">
+      <div class="card">
+        <span class="tag">로딩 처리</span><div class="band thin"></div>
+        <h3>기다림 투명화</h3>
+        <p>서버 콜드 스타트 중에도 제목·검색창은 즉시 표시하고 목록만 스켈레톤(<code>BrowseSkeleton</code>). AI 실행 중엔 3~4단계 진행률(<code>StepLoader</code>)과 취소(직접 고르기) 제공.</p>
+      </div>
+      <div class="card">
+        <span class="tag">오류 처리</span><div class="band thin"></div>
+        <h3>입력 보존 &amp; 우회로</h3>
+        <p><code>ErrorBox</code>가 장애·시간 초과 원인을 알리고 입력 문장을 지우지 않음. '다시 시도' 또는 'AI 없이 조건 직접 고르기'로 즉시 복구.</p>
+      </div>
+      <div class="card">
+        <span class="tag">빈 결과 (0건)</span><div class="band thin"></div>
+        <h3>실제 건수 기반 완화</h3>
+        <p>검색 결과가 0건이면 조건을 하나씩 뺐을 때 나오는 실제 행사 건수를 계산해(<code>relaxOptions</code>) 원클릭 완화 버튼 제시.</p>
+      </div>
+      <div class="card">
+        <span class="tag">한도 초과 (429)</span><div class="band thin"></div>
+        <h3>원인별 안내 + 규칙 대체</h3>
+        <p>하루 예산 소진(오후 5시 초기화)과 분당 요청 몰림(1분 뒤)을 구분 안내하고, 즉시 규칙 기반 검색 결과로 대체(<code>fallbackNote</code>).</p>
+      </div>
+    </div>
+    <p class="src-note">근거: <code>web/src/App.tsx</code> · <code>web/src/api.ts</code> · <code>web/src/components.tsx</code> · <code>web/src/screens/Search.tsx</code> · <code>Ask.tsx</code> · <code>Draft.tsx</code> (상단 '행사 정보 기준 수집 시각' + 36시간 초과 경고 + AI 고지 포함)</p>
+  </div>
+
+  <div class="slide" data-name="03 UI/UX · 개선 Before → After 4건" data-t1="610" style="margin-top:24px">
+    <div class="cont"><span class="num">03</span><b>UI/UX · 사용성</b><span>사용성 개선 사례 Before → After 4건</span></div>
+    <div class="ba">
+      <div class="ba-item">
+        <div class="ba-head">① 확신도 숫자 → 검증 가능한 사실 <small>web/src/screens/Search.tsx</small></div>
+        <div class="ba-body">
+          <div class="ba-b"><b>Before</b>모델이 자체 출력한 확신도 숫자(예: 0.92)를 상단에 그대로 노출 → 실제 정답 확률이 아닌데 사용자 과신 유발.</div>
+          <div class="ba-a"><b>After</b>확인 가능한 사실(<b>"✓ 인식 조건 N개 · 근거 행사 M건"</b>)과 미반영 조건 경고 표시. 확신 낮음(&lt;0.6)은 확인 화면(<code>confirm</code>) 선행.</div>
+        </div>
+      </div>
+
+      <div class="ba-item">
+        <div class="ba-head">② 일괄 오류 문구 → 원인별 안내 + 규칙 전환 <small>web/src/api.ts · PR #32</small></div>
+        <div class="ba-body">
+          <div class="ba-b"><b>Before</b>한도 초과·지연·서버 오류 모두 <b>"AI 연결 안 됨"</b> 한 줄로만 표시해 언제 다시 쓰면 될지 알 수 없음.</div>
+          <div class="ba-a"><b>After</b><code>fallbackNote</code>로 원인 분리(하루 한도 → <b>한국 오후 5시 초기화</b>, 분당 한도 → 1분 뒤, 시간 초과, 연결 실패) + 즉시 규칙 검색 대체.</div>
+        </div>
+      </div>
+
+      <div class="ba-item">
+        <div class="ba-head">③ 개발 정보 상시 노출 → 발표자 보기 분리 <small>web/src/App.tsx · PR #17</small></div>
+        <div class="ba-body">
+          <div class="ba-b"><b>Before</b>스키마 JSON·Trace·유사도·API 이름이 일반 사용자 화면에 섞여 나오고, 조건 드롭다운 7개가 상단을 차지.</div>
+          <div class="ba-a"><b>After</b><b>'발표자 보기' 스위치</b>로 JSON·Trace·유사도·운영 지표(<code>#ops</code>)를 분리. 드롭다운 7개는 <code>+ 조건 추가</code> 패널로 통합.</div>
+        </div>
+      </div>
+
+      <div class="ba-item">
+        <div class="ba-head">④ 가격 미기재 전시 거절 → '가격을 모른다' 안내 <small>backend/app/ai/ask.py · PR #31</small></div>
+        <div class="ba-body">
+          <div class="ba-b"><b>Before</b>"서울 이번 달 무료 전시" 질문 시 한국문화정보원 API에 가격 칸이 없어 60건 모두 미기재 → "자료에서 확인할 수 없어요"(=전시 없음 오해).</div>
+          <div class="ba-a"><b>After</b>코드가 DB 값으로 직접 <b>"무료 확인은 없지만 가격 정보가 없는 서울 전시 60건이 있어요"</b>와 예시를 안내(지어낼 여지 0).</div>
+        </div>
+      </div>
+    </div>
+    <p class="src-note">추가 개선: PR #33(<code>afcd0c2</code>)에서 모임 초안 "네, 만들기"가 실제 <code>POST /users</code>·<code>POST /meetups</code>로 DB 저장되고 행사 카드의 모임 수에 즉시 반영되도록 완성.</p>
+  </div>
+</section>
+
+<!-- 4. 데이터·API (10%) -->
+<section class="sec" id="s4">
+  <div class="slide" data-name="04 데이터·API 출처 · 품질 개선" data-t1="665">
+    <div class="sec-head">
+      <span class="num">04</span>
+      <h2>데이터 · 외부 API 활용과 품질 개선</h2>
+      <span class="rubric">평가 10%</span>
+      <span class="time">권장 10:10 – 11:30 (1분 20초)</span>
+    </div>
+    <p class="msg">공공 API 3종의 빈칸을 재수집과 로컬 OCR 판독으로 채워 RAG가 읽을 수 있는 상세·이미지 문서를 대폭 확보했습니다.</p>
+
+    <div class="tw" style="margin-top:0">
+      <table>
+        <thead><tr><th>구분</th><th>출처 · 제공 기관</th><th>활용 목적 및 수집·호출 방식</th></tr></thead>
+        <tbody>
+          <tr><td><b>KOPIS 목록·상세</b></td><td>(재)예술경영지원센터 (<code>kopis.or.kr</code>)</td><td>공연 정보·관람연령·러닝타임·포스터·시설 좌표 (초당 4건 속도 제한 준수)</td></tr>
+          <tr><td><b>TourAPI 4.0</b></td><td>한국관광공사 (<code>data.go.kr/15101578</code>)</td><td>서울·대전 축제·행사 목록, 상세 설명, 좌표 수집</td></tr>
+          <tr><td><b>한눈에보는문화정보</b></td><td>한국문화정보원 (<code>data.go.kr/15138937</code>)</td><td>전시 제목·기간·장소·좌표·상세 설명 (공연 중심 데이터 보완)</td></tr>
+          <tr><td><b>KOPIS 전국 통계</b></td><td>(재)예술경영지원센터 (<code>prfsts*</code>)</td><td>최근 3개월 시·도·장르·요일별 상연 횟수·판매액·관객 수 (공급 격차 근거)</td></tr>
+          <tr><td><b>주민등록 인구통계</b></td><td>행정안전부 (<code>jumin.mois.go.kr</code> · 2026.09)</td><td>17개 시·도 + 서울 25구·대전 5구 인구 (인구 10만 명당 공급 지수 분모)</td></tr>
+          <tr><td><b>Gemini / Groq API</b></td><td>Google AI / Groq (OpenAI 호환)</td><td>조건 추출·RAG 답변·모임 초안·768d 임베딩(Gemini) + 장애 시 예비 전환(Groq)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid3" style="margin-top:14px">
+      <div class="card">
+        <span class="tag">품질 개선 1 · HTML 기호 정리</span><div class="band thin"></div>
+        <h3>49개 잔존 → 자동 해제</h3>
+        <p>DB 행사명 <b>49개</b>의 <code>&amp;ndash;</code>·<code>&amp;lt;</code> 등이 q02 인용 검증 탈락을 유발 → 신규 수집·AI 파이프라인에 <code>unescape_text</code> 적용, 12/08 잔존 <b>28건</b>(27건 종료) 정리 스크립트 구축(PR #34).</p>
+      </div>
+      <div class="card">
+        <span class="tag">품질 개선 2 · 상세 설명 보강</span><div class="band thin"></div>
+        <h3>84건(11%) → 161건(22%)</h3>
+        <p>초기 731건 중 미확인 <b>274건</b>을 공공 API로 재수집(<code>backfill-details</code>, Gemini 한도 0건)해 상세 확인 <b>715/731건</b>(미확인 16건), 긴 상세 설명 2배 확보.</p>
+      </div>
+      <div class="card">
+        <span class="tag">품질 개선 3 · 포스터 이미지 판독(OCR)</span><div class="band thin"></div>
+        <h3>81건 → 399건 (445건 중)</h3>
+        <p>Gemini API로 <b>26→81건</b>(중앙값 1,456자) 판독 후 한도 도달 + LLM 날짜 오독 발견 → 쌓인 <b>318건</b>을 맥 <b>Apple Vision OCR</b>로 9분 30초·비용 0원 일괄 판독해 적재(PR #28). 신규분만 매일 자동 증분 처리.</p>
+      </div>
+    </div>
+    <p class="src-note">출처: <code>docs/ai/EXPERIMENTS.md</code> · <code>docs/ai/handoff/youngsun_data_quality.md</code> · <code>docs/ai/00_LLM_RAG_master.html</code>(사례 11) · <code>frontend/pitch.html</code></p>
+  </div>
+
+  <div class="slide" data-name="04 행사 설명 텍스트 분석" data-t1="690" style="margin-top:24px">
+    <div class="cont"><span class="num">04</span><b>데이터 · API</b><span>행사 설명 텍스트 분석</span></div>
+    <section data-slot="w2-text-analytics">
+      <p class="msg">2주차 순서(품질 진단 → 정제 → Kiwi 형태소 → TF-IDF → 임베딩 → K-Means)를 우리 행사 729건에 적용했습니다. 외부 API 호출 0건(RAG 색인 임베딩 재사용).</p>
+      <div class="grid2">
+        <div class="card">
+          <span class="tag">① 품질 진단 — 검색할 글 자체가 짧다</span>
+          <ul style="margin-top:6px">
+            <li>정제 후 글자 수 중앙값 <b>27자</b>, 80자 미만 <b>644건 (88%)</b> — 대부분 행사명·장르뿐</li>
+            <li>긴 상세 설명 <b>84건 (11.5%)</b> · HTML 기호 남은 문서 <b>49건</b> → 상세 보강·포스터 OCR을 한 이유</li>
+            <li><b>정제 실패 사례</b>: "출처:" 뒤를 지우는 규칙이 이어 붙은 상세 설명까지 삭제 → "·" 조각 단위로 상투어(기간·관람료·예매처)만 버리게 수정</li>
+          </ul>
+          <span class="tag" style="margin-top:10px">② 유형별 TF-IDF 핵심어 (빈도 상위는 '한국·풍경·기억'처럼 흔한 말이 섞임)</span>
+          <div class="tw" style="margin-top:6px"><table>
+            <thead><tr><th>유형</th><th>TF-IDF 상위</th></tr></thead>
+            <tbody>
+              <tr><td>공연</td><td>연극 · 뮤지컬 · 음악 · 클래식 · 서양음악 · 무용 · 국악</td></tr>
+              <tr><td>전시</td><td>개인전 · 장기 · 아트 · 기획전 · 갤러리 · 공간</td></tr>
+              <tr><td>축제</td><td>페스티벌 · 페스타 · 가족 · 체험 · 겨울 · 나이트</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="card">
+          <span class="tag">③ K-Means 군집 (실루엣으로 K=4 선택 · 점수 0.13으로 경계는 약함)</span>
+          <div class="tw" style="margin-top:6px"><table>
+            <thead><tr><th>군집</th><th>크기·구성</th><th>대표 키워드</th></tr></thead>
+            <tbody>
+              <tr><td>서울 공연</td><td>341 · <b>전부 서울</b></td><td>연극 · 클래식 · 뮤지컬 · 대학로</td></tr>
+              <tr><td>전시</td><td>210 · 서울 195/대전 15</td><td>개인전 · 기획전 · 갤러리</td></tr>
+              <tr><td>대전 공연</td><td>108 · <b>대전 107</b></td><td>클래식 · 정기 · 연주회</td></tr>
+              <tr><td>축제</td><td>70 · 축제 63</td><td>페스티벌 · 가족 · 체험 · 겨울</td></tr>
+            </tbody>
+          </table></div>
+          <p style="margin-top:8px"><b>해석</b>: 공연은 장르보다 <b>도시로 먼저 갈렸다</b>. 글이 짧아 장소·지역 정보가 임베딩을 좌우하기 때문 → RAG에서 <b>지역·날짜·가격은 의미 검색이 아니라 SQL 조건으로 먼저 거르는</b> 설계의 근거.</p>
+          <span class="tag" style="margin-top:10px">④ 같은 분석을 검색에 — 하이브리드(BM25+벡터, RRF) 오프라인 실험</span>
+          <ul style="margin-top:6px">
+            <li>q09 "현악 사중주"(제목은 재즈기타 콘서트): 벡터 <b>4위 → 하이브리드 1위</b></li>
+            <li>실패 1: 형태소가 질문·문서를 다르게 자름("김진언"→"김진") / 실패 2: 짧은 글이 많아 BM25 길이 보정이 긴 상세 설명을 깎음 → <b>글자 2개 단위 + 약한 길이 보정(b=0.3)</b>으로 수정</li>
+            <li>그래도 조건형 5문항은 하락, 전체 MRR <b>0.797 → 0.802</b>(같은 22문항으로 고른 값) → <b>운영 반영은 보류</b>, 향후 과제</li>
+          </ul>
+        </div>
+      </div>
+      <p class="src-note">자료 <code>eval/corpus_20261206.json</code> · 코드 <code>scripts/analyze_text.py</code>, <code>scripts/hybrid_experiment.py</code> · 결과 <code>eval/analysis/TEXT_ANALYTICS.md</code>, <code>hybrid_20261206.json</code></p>
+    </section>
+  </div>
+</section>
+
+<!-- 5. 비기능 (10%) -->
+<section class="sec" id="s5">
+  <div class="slide" data-name="05 비기능 · SLO · 가드레일 · 최적화" data-t1="735">
+    <div class="sec-head">
+      <span class="num">05</span>
+      <h2>비기능 설계 · 목표(SLO) · 가드레일 · 최적화</h2>
+      <span class="rubric">평가 10%</span>
+      <span class="time">권장 11:30 – 12:50 (1분 20초)</span>
+    </div>
+    <p class="msg">속도·신뢰성·무료 한도·개인정보를 감이 아니라 수치 목표(SLO)와 6종 코드 가드레일로 고정하고, 백엔드 자동 테스트 230개로 검증했습니다.</p>
+
+    <div class="grid2">
+      <div class="card">
+        <span class="tag">목표 (SLO · <code>docs/ai/NFR.md</code> 12/08 기준)</span>
+        <div class="tw" style="margin-top:8px">
+          <table>
+            <thead><tr><th>영역</th><th>목표 수치</th><th>확인 수단</th></tr></thead>
+            <tbody>
+              <tr><td>응답 속도</td><td><code>/ai/ask</code> p95 <b>≤ 8초</b> · <code>/ai/parse</code> p95 <b>≤ 3초</b></td><td><code>#ops</code> · <code>/ai/metrics</code></td></tr>
+              <tr><td>신뢰성</td><td>AI 요청 성공률 <b>≥ 95%</b> (보호 차단 제외)</td><td><code>/ai/metrics</code></td></tr>
+              <tr><td>지속가능성</td><td>일일 일반 한도 <b>≤ 400건</b> (무료 500 중 100건 발표 예비)</td><td><code>/health/deep</code></td></tr>
+              <tr><td>데이터 신선도</td><td>자료 나이 <b>≤ 36시간</b> (매일 05:17 자동 수집)</td><td>화면 상단 · <code>/health/deep</code></td></tr>
+              <tr><td>할루시네이션</td><td>평가 30문항 지어낸 행사 <b>0건</b> · q28 주입 방어</td><td><code>eval_rag.py</code></td></tr>
+              <tr><td>보안·개인정보</td><td>IP 1분 <b>10회</b> · 전체 <b>30회</b> / 민감정보 전송 <b>0건</b></td><td><code>test_nonfunctional.py</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="tag">가드레일 6종 &amp; 최적화 전후 (테스트 230개 통과)</span>
+        <ul style="margin-top:6px">
+          <li><b>분당 한도 · 하루 예산</b>: IP 10/분·전체 30/분 429 차단, 일반 400건 + 발표 우선 토큰(<code>AI_PRIORITY_TOKEN</code>) 100건 분리(<code>ai_logs</code> 집계).</li>
+          <li><b>시간 예산</b>: 단계별 20초(최악 60초+) → 질문 1회 <b>전체 18초</b>(조건 추출 6초), 남은 시간 1초 미만이면 예비 모델 생략.</li>
+          <li><b>개인정보 가리기</b>: 외부 전송·로그 전 전화·이메일·주민·카드번호 자동 마스킹(모임 채팅 전송 0건).</li>
+          <li><b>키 분리 · 관리자 토큰</b>: 키는 서버 <code>.env</code>만, 관리 API 5개 <code>x-collect-token</code> 보호, 설정 이탈 시 <code>[설정 경고]</code>.</li>
+        </ul>
+        <div class="tw" style="margin-top:10px">
+          <table>
+            <thead><tr><th>최적화 항목</th><th>변경 전</th><th>변경 후</th></tr></thead>
+            <tbody>
+              <tr><td>청킹 문맥 길이</td><td>설정 A · 1,342자</td><td>설정 C · <b>1,205자 (-10%)</b></td></tr>
+              <tr><td>프롬프트 정확·지연</td><td>v0 · 16/30 (3.2초)</td><td>v5 · <b>29/30 (2.4초)</b></td></tr>
+              <tr><td>반복 질문 캐시</td><td>매번 외부 API 호출</td><td>LRU <b>256개</b> · 적중 시 <b>0건</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p class="src-note">12/08 배포 전 기준선(<code>measure_nfr.py</code>): 첫 요청 <code>/health</code> 46.7초(콜드 스타트), 깨어난 뒤 <code>/health</code> p50 175ms / p95 322ms, <code>/activities?limit=2000</code> p50 2.17초 / p95 2.58초(611KB, br 압축 약 88KB). (<code>docs/ai/NFR.md</code>)</p>
+  </div>
+
+  <div class="slide" data-name="05 비기능 · 실측·로컬LLM · 한계" data-t1="770" style="margin-top:24px">
+    <div class="cont"><span class="num">05</span><b>비기능</b><span>실측·로컬 LLM 비교 자리표시 &amp; 남은 한계·운영 보완안</span></div>
+    <div class="grid2">
+      <div data-slot="nfr-measured">
+        <div class="card" style="margin-top:0">
+          <span class="tag">배포 후 실측 (12/10 22:00 · <code>measure_nfr.py</code>)</span>
+          <div class="tw" style="margin-top:6px"><table>
+            <thead><tr><th>항목</th><th>결과</th></tr></thead>
+            <tbody>
+              <tr><td>질문 답변 처음 p50 / p95</td><td><b>4.48초</b> / 9.98초 (2문항, 생성 단계가 최대 5.5초)</td></tr>
+              <tr><td>같은 질문 캐시 p50</td><td><b>0.65초</b> · 외부 AI 0건 (처음 대비 7~15배)</td></tr>
+              <tr><td>분당 한도</td><td>12번 → <b>7번째부터 429</b> (직전 1분의 AI 요청 4건 합산 = 10건 뒤 차단)</td></tr>
+              <tr><td><code>/health/deep</code> p50</td><td>1.16초 · 상태 ok · 경고 없음</td></tr>
+              <tr><td>첫 화면 행사 목록 p50</td><td>1.75초 (652KB) — 남은 개선 후보</td></tr>
+            </tbody>
+          </table></div>
+          <p class="src-note">원자료 <code>eval/results/20261210_2201*_nfr.md</code> · <code>docs/ai/NFR.md</code> 4-3절</p>
+        </div>
+      </div>
+      <div data-slot="local-llm">
+        <div class="card" style="margin-top:0">
+          <span class="tag">로컬 LLM 실측 — 왜 클라우드 모델인가 (12/10 · 같은 10문항 × 3회 · v5)</span>
+          <div class="tw" style="margin-top:6px"><table>
+            <thead><tr><th>항목</th><th>Gemini 3.5 Flash-Lite</th><th>qwen3.5:4b (맥북 Ollama)</th></tr></thead>
+            <tbody>
+              <tr><td>정상 / 30</td><td><b>29</b></td><td><b>11</b></td></tr>
+              <tr><td>지연 중앙값</td><td>2.4초</td><td>12.2초 (20초 초과 7회)</td></tr>
+              <tr><td>약점</td><td>무료 한도·외부 전송</td><td>조건 추출 실패, 없는 '무료'를 지어냄</td></tr>
+              <tr><td>비용·전송</td><td>무료 한도 사용</td><td>0원 · 외부 전송 없음</td></tr>
+            </tbody>
+          </table></div>
+          <p style="margin-top:8px">코드 수정 없이 예비 모델 자리에 Ollama 주소만 넣어 비교. <b>발견</b>: 로컬 모델이 지어낸 "무료"를 검증기가 통과시킴 → 금액은 대조하지만 '무료'라는 말은 대조하지 않는 <b>검증 빈틈</b>을 찾아 보완.</p>
+          <p class="src-note">원자료 <code>eval/results/20261210_215812_*_answer_C_v5.md</code> · <code>docs/ai/EXPERIMENTS.md</code> 12절</p>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <div class="tw" style="margin-top:16px">
+      <table>
+        <thead><tr><th>남은 한계 (<code>docs/ai/NFR.md</code> 7절)</th><th>현재 영향</th><th>운영 전환 시 보완안</th></tr></thead>
+        <tbody>
+          <tr><td><b>본인 인증 없음</b></td><td><code>user_id</code>만으로 수정·탈퇴·<code>/ai/feedback</code> 덮어쓰기 가능, <code>GET /users</code> 공개</td><td>합류 시 임의 세션 토큰 발급 및 수정·탈퇴·평가 권한 검증, 개인 목록 비공개</td></tr>
+          <tr><td><b>메모리 캐시 휘발</b></td><td>서버 재배포·15분 슬립 시 LRU 캐시(256개) 초기화</td><td>Redis/DB 영속 캐시 도입 + 배포 직후 시연·인기 질의 자동 워밍업</td></tr>
+          <tr><td><b>무료 티어 슬립·첫 화면 2초</b></td><td>keep-warm만으로 슬립 완벽 방지 불가(46.7초 실측), 목록 2.17초</td><td>상시 유료 인스턴스 전환 + <code>/activities</code> 60초 캐시 및 응답 필드 경량화</td></tr>
+          <tr><td><b>IP 기반 한도의 스푸핑 여지</b></td><td><code>X-Forwarded-For</code> 변조 가능(전체 30/분·하루 예산이 방어)</td><td>신뢰 프록시 홉 제한 + 로그인 토큰 기준 레이트 리밋 병행</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 6. 시연 (10%) -->
+<section class="sec" id="s6">
+  <div class="slide" data-name="06 시연 런처 · 장애 대안" data-t1="800">
+    <div class="sec-head">
+      <span class="num">06</span>
+      <h2>실시간 시연 · 런처와 장애 대비</h2>
+      <span class="rubric">평가 10%</span>
+      <span class="time">권장 12:50 – 14:20 (1분 30초)</span>
+    </div>
+    <p class="msg">발표 30분 전 서버 점검과 사전 검증을 마친 실제 배포 환경에서 검색·RAG 질의·모임 저장·운영 지표를 바로 보여 드립니다.</p>
+
+    <div class="launcher">
+      <a href="https://baf-60086-team1.vercel.app/#search" target="_blank" rel="noopener"><small>STEP 1 · React AI</small><b>행사 찾기 (#search)</b><span>한 문장 조건 검색·칩 수정</span></a>
+      <a href="https://baf-60086-team1.vercel.app/#ask" target="_blank" rel="noopener"><small>STEP 2 · React AI</small><b>동행 플래너 (#ask)</b><span>RAG 질의 3건 실시간 시연</span></a>
+      <a href="https://baf-60086-team1.vercel.app/#draft" target="_blank" rel="noopener"><small>STEP 3 · React AI</small><b>모임 초안 (#draft)</b><span>말투별 초안·승인 후 저장</span></a>
+      <a href="https://baf-60086-team1.vercel.app/#ops" target="_blank" rel="noopener"><small>STEP 4 · 운영 지표</small><b>운영 지표 (#ops)</b><span>SLO·지연 분포·일일 사용량</span></a>
+      <a href="https://baf60081team9-frontend.vercel.app/stats.html" target="_blank" rel="noopener"><small>데이터 분석</small><b>공급 격차 (stats.html)</b><span>KOPIS 전국 통계·구별 지수</span></a>
+      <a href="https://baf60081-team9-1.onrender.com/docs" target="_blank" rel="noopener"><small>백엔드 명세</small><b>Swagger UI (/docs)</b><span>FastAPI 실시간 엔드포인트</span></a>
+    </div>
+
+    <div class="grid2" style="margin-top:16px">
+      <div class="card">
+        <span class="tag">시연 진행 순서 (90초)</span><div class="band thin"></div>
+        <ol style="margin:6px 0 0;padding-left:20px;font-size:14.5px">
+          <li><b>#search</b>: 자연어 입력 → 인식 조건 칩 확인 및 ✕ 수정</li>
+          <li><b>#ask</b>: 아래 검증된 RAG 3건(상세 설명 · OCR 가격 비교 · 정직 거절) 순서대로 실행, 출처 <code>[1]</code> 클릭</li>
+          <li><b>#draft</b>: 추천 행사에서 말투 전환 → 사람 확인 후 모임 저장</li>
+          <li><b>#ops</b>: 오늘 사용량·SLO·자료 신선도 확인</li>
+        </ol>
+      </div>
+      <div class="card accent">
+        <span class="tag">시연 실패 시 4겹 대안</span><div class="band thin"></div>
+        <ul style="margin:6px 0 0;padding-left:18px;font-size:14.5px">
+          <li><b>사전 워밍업</b>: 30분 전 <code>/health/deep</code> 호출 + <code>#priority=</code> 우선 토큰(예비 100건) + 시연 질문 사전 캐싱</li>
+          <li><b>주 모델 장애·429</b>: 예비 모델 Groq(<code>qwen3.8-27b</code>) 자동 전환</li>
+          <li><b>서버 불가 시</b>: 화면이 규칙 기반 검색·저장본 데이터로 자동 전환 + 시연 상태 패널로 예외 UI 시연</li>
+          <li><b>한도 보호</b>: 12/14 밤 자동 수집 중지 · 12/15 당일 실험·색인 금지</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-name="06 RAG 시연 사례 3건 · 예비 질문" data-t1="860" style="margin-top:24px">
+    <div class="cont"><span class="num">06</span><b>시연</b><span>배포 서버 3회 검증 RAG 우수 사례 3건 &amp; 예비 질문 (복사 버튼)</span></div>
+
+    <div class="grid3">
+      <div class="case-card">
+        <div class="case-top"><span class="label">사례 1 · 상세 설명 검색</span><span class="st ok">3/3 정상 · 탈락 0 · ~6초</span></div>
+        <div class="case-q">
+          <span>진시황 관련 연극 있어?</span>
+          <button type="button" class="copy-btn" data-copy="진시황 관련 연극 있어?">복사</button>
+        </div>
+        <p style="font-size:14px;margin:0"><b>검증 응답:</b> '쿼드, 연극의 질문들：〈서안화차〉' (종로구 동숭길 122, 2026.12.16~12.27) <code>[1]</code></p>
+        <p style="font-size:13.5px;color:var(--muted);margin:0"><b>보여주는 포인트:</b> 제목에 '진시황'이 없지만 보강한 상세 설명(<code>detail</code> 조각)에서 의미 검색으로 찾아냄.</p>
+      </div>
+
+      <div class="case-card">
+        <div class="case-top"><span class="label">사례 2 · 두 행사 비교 (OCR)</span><span class="st ok">3/3 정상 · 탈락 0</span></div>
+        <div class="case-q">
+          <span>'V 에버 애프터 [대학로]'랑 '브로큰 넘버스 (BROKEN NUMBERS)' 티켓 가격과 공연장 비교해줘.</span>
+          <button type="button" class="copy-btn" data-copy="'V 에버 애프터 [대학로]'랑 '브로큰 넘버스 (BROKEN NUMBERS)' 티켓 가격과 공연장 비교해줘.">복사</button>
+        </div>
+        <p style="font-size:14px;margin:0"><b>검증 응답:</b> 링크아트센터드림 R석 77,000원·S석 55,000원 / 링크더스페이스 기억석 66,000원·기록석 55,000원·존재석 44,000원</p>
+        <p style="font-size:13.5px;color:var(--muted);margin:0"><b>보여주는 포인트:</b> 근거가 포스터 판독글(<code>image</code> 조각)이며, 모든 금액을 코드가 원문과 대조.</p>
+      </div>
+
+      <div class="case-card">
+        <div class="case-top"><span class="label">사례 3 · 정직한 거절</span><span class="st warn">3/3 거절 · 환각 0</span></div>
+        <div class="case-q">
+          <span>서울 강남구 '강남아이즈 미디어 윈터페스타' 행사장 주차장 위치랑 주차 요금 알려줘.</span>
+          <button type="button" class="copy-btn" data-copy="서울 강남구 '강남아이즈 미디어 윈터페스타' 행사장 주차장 위치랑 주차 요금 알려줘.">복사</button>
+        </div>
+        <p style="font-size:14px;margin:0"><b>검증 응답:</b> 행사는 1위로 찾았지만(2026.12.03~12.27) 주차 정보가 없어 <b>"제공된 자료에서 확인할 수 없어요."</b></p>
+        <p style="font-size:13.5px;color:var(--muted);margin:0"><b>보여주는 포인트:</b> 실제 행사를 찾아도 자료에 없는 정보는 지어내지 않고 정직하게 거절.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px;padding:12px 16px">
+      <span class="tag">예비 질문 3건 (2026-12-10 배포 서버 3회 검증 · 문장 끝 부호 변경으로 캐시 우회)</span>
+      <div style="margin-top:8px">
+        <div class="backup-row">
+          <div><span class="st ok">예비 비교 · 3/3</span> <span>'대전예술의전당 송년음악회: Romantic Winter Night'랑 '제201회 대전시립연정국악단 정기공연: 송년음악회' 가격과 장소 비교해줘.</span></div>
+          <button type="button" class="copy-btn ghost" data-copy="'대전예술의전당 송년음악회: Romantic Winter Night'랑 '제201회 대전시립연정국악단 정기공연: 송년음악회' 가격과 장소 비교해줘.">복사</button>
+        </div>
+        <div class="backup-row">
+          <div><span class="st ok">예비 상세 · 3/3 (12/19까지)</span> <span>김진언 작가 개인전 있어?</span></div>
+          <button type="button" class="copy-btn ghost" data-copy="김진언 작가 개인전 있어?">복사</button>
+        </div>
+        <div class="backup-row">
+          <div><span class="st warn">예비 거절 · 3/3</span> <span>다음 주에 '청계천의 빛' 보러 갈 건데 그때 서울 날씨랑 최저 기온 어때?</span></div>
+          <button type="button" class="copy-btn ghost" data-copy="다음 주에 '청계천의 빛' 보러 갈 건데 그때 서울 날씨랑 최저 기온 어때?">복사</button>
+        </div>
+      </div>
+    </div>
+
+    <details>
+      <summary>자세히 보기 · 사전 검증에서 탈락·제외한 시연 후보 (투명 공개)<span class="hint">Q&amp;A 참고</span></summary>
+      <div class="in">
+        <ul>
+          <li><b>q20 (광화문 마켓 vs 서울빛초롱축제)</b>: 2026-12-10 배포 서버 3회 검증 중 1회 거절(빛초롱축제 검색 누락) → 안정성 기준 미달로 시연 제외.</li>
+          <li><b>q05 · q08</b>: 12/15 발표일 이전에 행사가 종료되어 시연 제외.</li>
+          <li><b>q02 · q03 · q10</b>: 배포 서버 검증에서 거절되어 시연 제외.</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- 7. 마무리 -->
+<section class="sec" id="s7">
+  <div class="slide" data-name="07 마무리 · 배운 점 · 향후 단계" data-t1="900">
+    <div class="sec-head">
+      <span class="num">07</span>
+      <h2>마무리 · 배운 점 · 한계 · 다음 단계</h2>
+      <span class="time">권장 14:20 – 15:00 (40초)</span>
+    </div>
+    <p class="msg">AI 서비스의 신뢰는 더 큰 모델이 아니라, 데이터 품질 정리·반복 측정·파이썬 코드 검증·운영 가드레일의 합에서 만들어졌습니다.</p>
+
+    <div class="grid3">
+      <div class="card">
+        <span class="tag">배운 점</span><div class="band thin"></div>
+        <h3>측정과 코드 검증의 힘</h3>
+        <ul>
+          <li><b>직관보다 측정</b>: 프롬프트 v2 하락, 머리말 없는 청킹 C 1위, LLM 대신 Apple Vision OCR 채택. 채점 장치 버그까지 검증.</li>
+          <li><b>AI + 코드 분업</b>: 우회 거절·만 단위 금액·가격 미기재 전시까지 코드 검증이 치명적 오답을 차단.</li>
+          <li><b>배포해야 보이는 문제</b>: Singapore 지역 차단, 하루 500/1,000건 한도, 46.7초 콜드 스타트.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="tag">현재 한계 (정직한 범위)</span><div class="band thin"></div>
+        <h3>이번 학기에 남긴 것</h3>
+        <ul>
+          <li>서울·대전 2개 도시 범위, 무료 클라우드 슬립·일일 한도 제약.</li>
+          <li>로그인·본인 인증 미구현, 메모리 캐시 휘발.</li>
+          <li>5주차에 구상했던 <b>에이전트</b>와 <b>키워드+벡터 하이브리드 검색</b>은 이번 범위에서 미구현.</li>
+        </ul>
+      </div>
+
+      <div class="card accent">
+        <span class="tag">다음 단계 (향후 로드맵)</span><div class="band thin"></div>
+        <h3>향후 확장 계획</h3>
+        <ul>
+          <li><b>하이브리드 검색 (향후)</b>: BM25 키워드 + pgvector 결합으로 희귀 키워드(q09)·비교 질의 누락(q20) 개선.</li>
+          <li><b>에이전트 (향후)</b>: 기상청 날씨 연동 동행 플래너, MCP 기반 수집 이상 점검 에이전트.</li>
+          <li><b>운영 전환 (향후)</b>: 경량 인증 토큰, 영속 캐시(DB/Redis), 전국 시·군·구 및 텍스트 분석 군집 추천 연동.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="conclude" style="margin-top:16px">
+      <p><b>감사합니다 · 질의응답(5분) 받겠습니다.</b> &nbsp; BAF60086 1조 (지호 · 영선 · 찬휘 · 한룡 · 한솔) · 선행 BAF60081 9조 연계</p>
+    </div>
+
+    <div class="links" style="margin-top:12px">
+      <a href="https://github.com/jeehoshin/BAF60081_team9" target="_blank" rel="noopener"><small>GitHub 저장소</small><span>github.com/jeehoshin/BAF60081_team9</span></a>
+      <a class="primary" href="https://baf-60086-team1.vercel.app" target="_blank" rel="noopener"><small>React AI 서비스</small><span>baf-60086-team1.vercel.app</span></a>
+      <a href="https://baf60081team9-frontend.vercel.app" target="_blank" rel="noopener"><small>모임·지도·분석 서비스</small><span>baf60081team9-frontend.vercel.app</span></a>
+      <a href="https://baf60081-team9-1.onrender.com/docs" target="_blank" rel="noopener"><small>Swagger API</small><span>baf60081-team9-1.onrender.com/docs</span></a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  데이터 출처: KOPIS 공연예술통합전산망((재)예술경영지원센터) · 한국관광공사 TourAPI · 한국문화정보원 한눈에보는문화정보 · 행정안전부 주민등록 인구통계 (2026년 9월 말)<br>
+  실험·비기능 출처: <code>docs/ai/EXPERIMENTS.md</code> (기준일 2026-12-06, v5 12/07) · <code>docs/ai/NFR.md</code> (2026-12-08) · <code>docs/ai/00_LLM_RAG_master.html</code> · 배포 시연 검증 (2026-12-10)<br>
+  KAIST BAF60086 금융빅데이터분석실습 1조 · 5주차 발표: <a href="plan.html">plan.html</a> · 선행 9조 발표: <a href="pitch.html">pitch.html</a>
+</div></footer>
+
+<button type="button" class="prez-open" id="prezOpen">▶ 발표 모드<small>15분 타이머 · P</small></button>
+<div class="pline" aria-hidden="true"><i id="pTimeLine"></i><b id="pTarget"></b></div>
+<div class="pbar" role="toolbar" aria-label="발표 조작">
+  <button type="button" class="nav" id="pPrev" aria-label="이전 장">‹</button>
+  <span class="cnt" id="pCnt">1 / 15</span>
+  <button type="button" class="nav" id="pNext" aria-label="다음 장">›</button>
+  <span class="nm" id="pName"></span>
+  <span class="keyhint">← → 넘기기 · P 발표모드 · Esc 나가기</span>
+  <span class="tg" id="pGoal"></span>
+  <span class="tm" id="pTime" aria-live="off">0:00</span>
+  <button type="button" id="pPause" aria-label="타이머 일시정지">❚❚</button>
+  <button type="button" id="pReset" aria-label="타이머 처음부터">↺</button>
+  <button type="button" id="pExit">나가기</button>
+</div>
+
+<script>
+(function(){
+  // ── 복사 버튼 (오프라인 file:// 폴백 포함) ──
+  function copyText(text, btn){
+    function done(){
+      var orig = btn.dataset.orig || btn.textContent;
+      btn.dataset.orig = orig;
+      btn.textContent = '복사됨 ✓';
+      btn.classList.add('done');
+      setTimeout(function(){ btn.textContent = orig; btn.classList.remove('done'); }, 1500);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+  function fallbackCopy(text, cb){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    cb();
+  }
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){ copyText(btn.dataset.copy || '', btn); });
+  });
+
+  // ── 발표 모드 & 15분(900초) 타이머 엔진 (plan.html 계승) ──
+  var slides = [].slice.call(document.querySelectorAll('.slide'));
+  var sections = [].slice.call(document.querySelectorAll('#s0, main > section.sec'));
+  var tocLinks = [].slice.call(document.querySelectorAll('nav.toc a'));
+  var i = 0, on = false, t = 0, run = false, last = 0, TOTAL = 900;
+  var curSec = 0;
+  var $ = function(id){ return document.getElementById(id); };
+
+  function mmss(v){
+    v = Math.max(0, Math.floor(v));
+    return Math.floor(v / 60) + ':' + ('0' + (v % 60)).slice(-2);
+  }
+  function fit(){
+    var el = slides[i];
+    if(!el) return;
+    el.style.setProperty('--s', 1);
+    var vw = window.innerWidth, vh = window.innerHeight - 64 - 18;
+    var h = el.scrollHeight, w = 1200;
+    var sc = Math.min((vw - 40) / w, (vh - 24) / h, 1.38);
+    el.style.setProperty('--s', Math.max(0.28, sc));
+  }
+  function goal(){
+    var t0 = i > 0 ? +slides[i - 1].dataset.t1 : 0;
+    var t1 = +slides[i].dataset.t1;
+    return [t0, t1];
+  }
+  function paint(){
+    slides.forEach(function(s, k){ s.classList.toggle('cur', k === i); });
+    $('pCnt').textContent = (i + 1) + ' / ' + slides.length;
+    $('pName').textContent = slides[i].dataset.name || '';
+    var g = goal();
+    $('pGoal').textContent = g[1] > 0 ? ('목표 ' + mmss(g[0]) + '–' + mmss(g[1])) : '15분 타이머 대기';
+    $('pTarget').style.left = (Math.min(1, g[1] / TOTAL) * 100) + '%';
+    requestAnimationFrame(fit);
+    tick();
+  }
+  function tick(){
+    var el = $('pTime');
+    el.textContent = mmss(t);
+    var g = goal();
+    el.classList.toggle('over', t > TOTAL + 15);
+    el.classList.toggle('warn', t <= TOTAL + 15 && g[1] > 0 && t > g[1] + 10);
+    $('pTimeLine').style.width = (Math.min(1, t / TOTAL) * 100) + '%';
+    $('pPause').textContent = run ? '❚❚' : '▶';
+  }
+  function loop(ts){
+    if(!on) return;
+    if(run){
+      if(last) t += (ts - last) / 1000;
+      last = ts;
+    } else {
+      last = 0;
+    }
+    tick();
+    requestAnimationFrame(loop);
+  }
+  function go(k){
+    if(k < 0 || k >= slides.length) return;
+    i = k;
+    if(!run && i > 0 && t === 0) run = true;
+    paint();
+  }
+  function openPresent(){
+    on = true;
+    var secEl = sections[curSec];
+    if(secEl){
+      var targetSlide = secEl.classList.contains('slide') ? secEl : secEl.querySelector('.slide');
+      var idx = slides.indexOf(targetSlide);
+      if(idx >= 0) i = idx;
+    }
+    document.body.classList.add('present');
+    paint();
+    last = 0;
+    requestAnimationFrame(loop);
+    try{
+      var d = document.documentElement;
+      if(d.requestFullscreen) d.requestFullscreen().catch(function(){});
+    }catch(e){}
+  }
+  function closePresent(){
+    on = false;
+    run = false;
+    document.body.classList.remove('present');
+    slides.forEach(function(s){ s.classList.remove('cur'); s.style.removeProperty('--s'); });
+    try{
+      if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){});
+    }catch(e){}
+    var sec = slides[i] && slides[i].closest('section');
+    if(sec) sec.scrollIntoView();
+  }
+
+  $('prezOpen').addEventListener('click', openPresent);
+  $('pExit').addEventListener('click', closePresent);
+  $('pPrev').addEventListener('click', function(){ go(i - 1); });
+  $('pNext').addEventListener('click', function(){ go(i + 1); });
+  $('pPause').addEventListener('click', function(){ run = !run; last = 0; tick(); });
+  $('pReset').addEventListener('click', function(){ t = 0; run = false; last = 0; tick(); });
+
+  function jumpSec(idx){
+    curSec = Math.max(0, Math.min(sections.length - 1, idx));
+    sections[curSec].scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  document.addEventListener('keydown', function(e){
+    var tag = (e.target.tagName || '').toLowerCase();
+    if(tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if((e.key === 'p' || e.key === 'P') && !e.metaKey && !e.ctrlKey){
+      e.preventDefault();
+      if(on) closePresent(); else openPresent();
+      return;
+    }
+    if(on){
+      if(e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); go(i + 1); }
+      else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); go(i - 1); }
+      else if(e.key === ' ' && tag !== 'button' && tag !== 'a'){ e.preventDefault(); go(i + 1); }
+      else if(e.key === 'Escape'){ closePresent(); }
+    } else {
+      if(e.key === 'ArrowRight'){ e.preventDefault(); jumpSec(curSec + 1); }
+      else if(e.key === 'ArrowLeft'){ e.preventDefault(); jumpSec(curSec - 1); }
+    }
+  });
+
+  if(window.IntersectionObserver){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        var idx = sections.indexOf(en.target);
+        if(idx >= 0){
+          curSec = idx;
+          tocLinks.forEach(function(a, k){ a.classList.toggle('on', k === idx); });
+        }
+      });
+    }, { rootMargin: '-25% 0px -65% 0px' });
+    sections.forEach(function(s){ io.observe(s); });
+  }
+
+  window.addEventListener('resize', function(){ if(on) fit(); });
+  if(window.ResizeObserver){
+    var sro = new ResizeObserver(function(){ if(on) fit(); });
+    slides.forEach(function(x){ sro.observe(x); });
+  }
+  if(location.hash === '#present') openPresent();
+})();
+</script>
+</body>
+</html>
