@@ -1,5 +1,11 @@
 """명세 05 회귀 검사. 사용자 러닝과 가짜 AI만 사용한다."""
-import unittest
+import os
+
+# 이 파일은 테스트 중 가장 먼저 실행된다. app을 불러오기 전에 메모리 DB로 정해 두지 않으면
+# backend/.env의 실제 Supabase 주소로 연결돼 테스트 데이터가 운영 DB에 들어간다 (2026-12-10 사고).
+os.environ["USE_MEMORY"] = "1"
+
+import unittest  # noqa: E402
 from datetime import date, datetime, timedelta
 from unittest.mock import MagicMock, patch
 
