@@ -110,6 +110,16 @@ class AnswerFixTests(unittest.TestCase):
             self.assertTrue(checked.grounded, text)
         slang = [SourceDoc(1, {"title": "동네 공연"}, "행사명: 동네 공연 | 가격: 공짜")]
         self.assertTrue(verify(output("동네 공연은 무료입니다.", "가격: 공짜"), slang).grounded)
+        # 축제는 가격 칸이 비고 소개글에 '입장료 없음'처럼 적는 경우가 많다. 이런 표현도 무료 근거로 인정한다.
+        for source in ("행사명: 겨울 축제 | 가격: 가격 정보 없음\n입장료 없음, 누구나 참여", "행사명: 겨울 축제\n관람료는 없습니다.",
+                       "행사명: 겨울 축제\n별도 참가비 없이 현장 참여", "행사명: 겨울 축제\n입장료: 없음"):
+            festival = [SourceDoc(1, {"title": "겨울 축제"}, source)]
+            self.assertTrue(verify(output("겨울 축제는 무료로 즐길 수 있어요.", "겨울 축제"), festival).grounded, source)
+        # '가격 정보 없음', '입장료 정보 없음'은 무료 근거가 아니다.
+        for source in ("행사명: 겨울 축제 | 가격: 가격 정보 없음", "행사명: 겨울 축제\n입장료 정보 없음"):
+            festival = [SourceDoc(1, {"title": "겨울 축제"}, source)]
+            checked = verify(output("겨울 축제는 무료로 즐길 수 있어요.", "겨울 축제"), festival)
+            self.assertFalse(checked.grounded, source)
         privacy = [SourceDoc(1, {"title": "사용자 러닝"}, "행사명: 사용자 러닝 | 사전 제출할 개인정보는 없으며 현장에서 바로 참여합니다.")]
         checked = verify(output("사용자 러닝은 사전 제출할 개인정보는 없으며 현장에서 바로 참여합니다.", "사전 제출할 개인정보는 없으며"), privacy)
         self.assertTrue(checked.grounded)
