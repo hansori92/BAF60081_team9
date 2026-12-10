@@ -1,21 +1,27 @@
 # CLAUDE.md
 
-같이 갈래? — 클라우드컴퓨팅실습(BAF60081) 9조 시연 서비스. Claude Code가 이 저장소에서 일할 때 먼저 읽는 안내다.
+같이 갈래? — 금융빅데이터분석실습(BAF60086) 1조 서비스 (선행: 클라우드컴퓨팅실습(BAF60081) 9조 시연 서비스). Claude Code가 이 저장소에서 일할 때 먼저 읽는 안내다.
 사람이 읽는 설명은 README.md와 docs/에 있다.
 
 ## 프로젝트
 
 - 공연·축제·전시·러닝 활동을 찾고 → 모임을 열거나 참여하고 → 모임 채팅으로 만나는 서비스. 발표장에서 청중이 QR로 합류하면 라이브 보드(`live.html`)와 분석(`stats.html`) 숫자가 바뀌는 걸 보여준다.
-- 최종 발표: 2026-10-21(수). 그 전까지는 큰 구조 변경보다 시연이 안정적으로 도는 것이 우선이다.
+- 기말 발표: **2026-12-15**. 발표 15분 + 질의응답 5분, 슬라이드 대신 팀 페이지(`frontend/final.html`)로 진행. 그 전까지는 큰 구조 변경보다 시연이 안정적으로 도는 것이 우선이다. (선행 과목 발표는 2026-10-21에 끝남)
+- 이번 과목에서 더한 것: React 앱(`web/`), AI 기능(`backend/app/ai/`, `/ai/*`: 조건 추출·RAG 답변·모임 초안), 평가셋(`eval/`). AI 문서는 `docs/ai/` (EXPERIMENTS·NFR·DEMO_CASES).
+- 발표일(12/15)에는 평가 스크립트·대량 색인·`measure_nfr.py --ai/--burst`를 돌리지 않는다 (시연과 같은 무료 한도를 쓴다).
 - 팀 5명 중 개발자는 1명이다. 설명·문서·커밋 메시지·PR 설명은 비개발자도 읽을 수 있는 쉬운 한국어로 쓴다. git 명령을 쓸 때는 무엇을 왜 하는지 한 줄로 알려준다.
-- 역할: 지호(저장소 주인 `jeehoshin`, 프론트·배포), 동주(백엔드·QR), 영선(외부 API), 연경(발표), 찬휘(기획, KOPIS·TourAPI 키 보유).
+- 역할 (이번 과목 1조): 지호(저장소 주인 `jeehoshin`, React·배포·LLM/RAG), 영선(공공 API·데이터), 찬휘(기획·프롬프트·비기능), 한룡(RAG·텍스트 분석·발표 자료), 한솔(응답 검증·UI/UX·발표).
+- 선행 과목 9조 역할: 지호(프론트·배포), 동주(백엔드·QR), 영선(외부 API), 연경(발표), 찬휘(기획, KOPIS·TourAPI 키 보유).
 - 기획 요구사항은 `docs/PLANNING.md`(기획 문서 사본)에 있다. 맨 위 '지금 코드와 다른 점'을 먼저 본다.
 
 ## 구조
 
 | 위치 | 내용 | 배포 |
 |---|---|---|
-| `frontend/` | 빌드 없는 HTML/CSS/JS. 공통 함수는 `app.js`의 `window.Gachi` | Vercel (Root Directory = `frontend`) |
+| `web/` | React + Vite AI 앱 (검색·동행 플래너·모임 초안·운영 지표). `/api/*`를 Render로 넘김 | Vercel (Root Directory = `web`, baf-60086-team1.vercel.app) |
+| `frontend/` | 빌드 없는 HTML/CSS/JS. 공통 함수는 `app.js`의 `window.Gachi`. 팀 페이지 `final.html` | Vercel (Root Directory = `frontend`) |
+| `backend/app/ai/` | LLM·RAG (Gemini 3.5 Flash-Lite, 예비 Groq, gemini-embedding-2, pgvector), 응답 검증 `verify.py`, 보호 장치 `guard.py` | Render |
+| `eval/`, `scripts/eval_rag.py` | 골든셋 30문항과 평가 스크립트. 결과는 `eval/results/` | — |
 | `backend/app/` | FastAPI + SQLAlchemy. 기능별 API는 `routers/` | Render (`render.yaml`, Python 3.12.7, TZ=Asia/Seoul) |
 | `backend/app/collectors/` | 공공 API 수집기 (KOPIS 공연, 한국관광공사 TourAPI 축제·행사, 한국문화정보원 전시) | `POST /collect` |
 | `scripts/collect_activities.py` | 같은 수집기를 로컬에서 돌리는 CLI | — |
@@ -62,7 +68,7 @@ python -m unittest discover tests -v
 - TourAPI: `https://apis.data.go.kr/B551011/KorService2/searchFestival2`. 지역 필터는 `areaCode`가 아니라 `lDongRegnCd`(서울 11 / 대전 30). 분류는 `lclsSystm2`(EV01 축제, EV02 공연, EV03 행사). 키는 공공데이터포털 Decoding 키. 개발계정은 하루 1,000건.
 - 같은 행사는 `external_id`(`KOPIS:…`, `TOUR:…`)로 알아보고 고쳐 쓴다. 끝난 행사는 지우지 않는다 (모임이 걸려 있을 수 있다).
 
-## 진행 상황 (2026-10-17 기준)
+## 진행 상황 (선행 과목, 2026-10-17 기준 — 이번 과목 진행은 docs/ai/ 문서 참고)
 
 - [x] `feat/public-api-collect` 브랜치(공공 API 수집)를 GitHub에 올리고 PR #1 merge 완료.
 - [x] Render 환경변수에 `KOPIS_API_KEY`, `TOUR_API_KEY`, `COLLECT_TOKEN`을 넣고 실제 수집 실행 완료.

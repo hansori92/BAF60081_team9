@@ -1,6 +1,27 @@
-# 같이 갈래? (Activity First) — 9조
+# 같이 갈래? (Activity First) — 금융빅데이터분석실습 1조 (선행: 클라우드컴퓨팅실습 9조)
 
-날짜·지역·취향에 맞는 활동(공연·축제·전시·러닝)을 찾고, **함께할 사람과 실시간으로 연결**하는 시연용 서비스.
+날짜·지역·취향에 맞는 활동(공연·축제·전시·러닝)을 찾고, **함께할 사람과 실시간으로 연결**하는 서비스.
+클라우드컴퓨팅실습(9조)에서 만든 수집·모임 서비스 위에, 금융빅데이터분석실습(1조)에서 **React 화면과 AI(LLM·RAG) 기능**을 더했다.
+
+## 발표용 주소 (2026-12-15 기말 발표)
+
+| 무엇 | 주소 |
+|---|---|
+| 최종 팀 페이지 (발표 자료) | https://baf60081team9-frontend.vercel.app/final.html |
+| React AI 서비스 (검색·동행 플래너·모임 초안·운영 지표) | https://baf-60086-team1.vercel.app |
+| 모임·지도·분석 화면 | https://baf60081team9-frontend.vercel.app |
+| Swagger UI (FastAPI) | https://baf60081-team9-1.onrender.com/docs |
+
+## AI(LLM·RAG) 문서 — 먼저 볼 것
+
+| 문서 | 내용 |
+|---|---|
+| [docs/ai/EXPERIMENTS.md](docs/ai/EXPERIMENTS.md) | 청킹·프롬프트·모델 비교, 실패→원인→개선 기록 (원자료 `eval/results/`) |
+| [docs/ai/DEMO_CASES.md](docs/ai/DEMO_CASES.md) | 발표 시연 RAG 질의·응답 3건과 3회 반복 검증 결과 |
+| [docs/ai/NFR.md](docs/ai/NFR.md) | 비기능 목표(속도·비용·한도·개인정보)와 배포 후 실측 |
+| [eval/analysis/TEXT_ANALYTICS.md](eval/analysis/TEXT_ANALYTICS.md) | 행사 설명 텍스트 분석 (형태소·TF-IDF·K-Means 군집) |
+| [eval/README.md](eval/README.md) | 평가셋(골든셋 30문항)과 평가 스크립트 사용법 |
+| [web/README.md](web/README.md) | React 앱 실행·배포 |
 
 ## 아키텍처
 

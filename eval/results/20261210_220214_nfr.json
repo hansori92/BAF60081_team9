@@ -1,0 +1,113 @@
+{
+  "base": "https://baf60081-team9-1.onrender.com",
+  "started_at": "2026-12-10T22:01:43",
+  "runs": 1,
+  "first_request": {
+    "status": 200,
+    "ms": 272.3,
+    "note": "서버가 잠들어 있었다면 깨어나는 시간 포함"
+  },
+  "endpoints": [
+    {
+      "name": "GET /health (서버만)",
+      "count": 1,
+      "ok": 1,
+      "p50_ms": 161.3,
+      "p95_ms": 161.3,
+      "max_ms": 161.3,
+      "statuses": [
+        "200"
+      ],
+      "avg_kb": 0.1
+    },
+    {
+      "name": "GET /health/deep (DB·자료 확인)",
+      "count": 1,
+      "ok": 1,
+      "p50_ms": 1218.9,
+      "p95_ms": 1218.9,
+      "max_ms": 1218.9,
+      "statuses": [
+        "200"
+      ],
+      "avg_kb": 0.6
+    },
+    {
+      "name": "GET /activities?limit=2000 (첫 화면 자료)",
+      "count": 1,
+      "ok": 1,
+      "p50_ms": 1780.9,
+      "p95_ms": 1780.9,
+      "max_ms": 1780.9,
+      "statuses": [
+        "200"
+      ],
+      "avg_kb": 651.9
+    },
+    {
+      "name": "GET /ai/status",
+      "count": 1,
+      "ok": 1,
+      "p50_ms": 672.9,
+      "p95_ms": 672.9,
+      "max_ms": 672.9,
+      "statuses": [
+        "200"
+      ],
+      "avg_kb": 0.6
+    }
+  ],
+  "health": {
+    "status": "ok",
+    "db": {
+      "ok": true,
+      "latency_ms": 373.1
+    },
+    "data": {
+      "last_collect_at": "2026-12-10T17:53",
+      "last_collect_ok": true,
+      "last_collect_errors": 0,
+      "age_hours": 4.1,
+      "stale_after_hours": 36,
+      "stale": false,
+      "activities": 823,
+      "ongoing": 394,
+      "ongoing_by_source": {
+        "한국관광공사": 14,
+        "KOPIS": 304,
+        "한국문화정보원": 76
+      }
+    },
+    "warnings": [],
+    "usage_today": {
+      "used": 62,
+      "budget": 500,
+      "reserve": 100,
+      "public_limit": 400,
+      "remaining_public": 338,
+      "remaining_total": 438,
+      "resets_at": "2026-12-11T17:00",
+      "resets_in_s": 68292,
+      "estimated": true
+    }
+  },
+  "burst": {
+    "limit": 10,
+    "codes": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      429,
+      429,
+      429,
+      429,
+      429,
+      429
+    ],
+    "blocked": 6
+  },
+  "finished_at": "2026-12-10T22:02:14"
+}

@@ -1,0 +1,4 @@
+# scripts/analyze_text.py 전용 (백엔드 배포에는 넣지 않는다)
+numpy>=2.0
+scikit-learn>=1.5
+kiwipiepy>=0.20
