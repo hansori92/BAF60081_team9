@@ -10,7 +10,10 @@ from app.collectors.common import unescape_text
 
 REFUSAL = "제공된 자료에서 확인할 수 없어요."
 # 정해진 거절 문장 대신 돌려 말한 거절 ("가격 정보는 자료에서 확인할 수 없습니다").
-HEDGE = r"확인(?:할|하실)\s*수\s*없|(?:자료|정보)에\s*(?:는\s*)?없|정보가\s*없|정보\s*없음|나와\s*있지\s*않|알\s*수\s*없"
+HEDGE = r"확인(?:할|하실)\s*수\s*없|(?:자료|정보)에\s*(?:는\s*)?없|정보(?:가|는)\s*없|정보\s*없음|나와\s*있지\s*않|알\s*수\s*없"
+# 금액 숫자는 _number_reason이 대조하지만 '무료'라는 말은 숫자가 없어 빠져 있었다 (12/10 로컬 모델 실측 q27).
+FREE_CLAIM = r"무료|공짜"
+FREE_SOURCE = r"무료|(?<!\d)0\s*원|free"
 FULL_DATE = r"(?<!\d)(\d{4})[.\-/년]\s*(\d{1,2})[.\-/월]\s*(\d{1,2})일?(?!\d)"
 SHORT_DATE = r"(?<!\d)(\d{1,2})월\s*(\d{1,2})일"
 FACT = r"(?:만\s*)?\d[\d,]*\s*(?:개월|시간|세|살|분|원)|(?<!\d)\d[\d,]*(?!\d)"
@@ -110,6 +113,8 @@ def verify(out, sources, other_titles: list[str] | None = None, question: str | 
         else:
             raw = "\n".join(by_ref[ref].text for ref in refs)
             reason = _number_reason(sentence.text, raw, question)
+            if reason is None and re.search(FREE_CLAIM, sentence.text) and not re.search(FREE_SOURCE, raw, re.I):
+                reason = "자료에 없는 '무료'"
             if reason is None:
                 names = "\n".join(value(by_ref[ref].activity, "title", "") for ref in refs)
                 for match in re.finditer(NAMES, unicodedata.normalize("NFKC", unescape_text(sentence.text))):

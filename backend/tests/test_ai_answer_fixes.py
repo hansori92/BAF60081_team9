@@ -86,6 +86,24 @@ class AnswerFixTests(unittest.TestCase):
         self.assertTrue(checked.grounded)
         self.assertEqual([s.text for s in checked.kept], ["장소는 한빛탑 광장입니다."])
 
+    def test_free_claim_without_source_is_dropped(self):
+        # 12/10 로컬 모델 실측(q27): 입장료가 자료에 없는데 "무료이며 입장료 정보는 없습니다"가 검증을 통과했다.
+        docs = [SourceDoc(1, {"title": "테스트 전시"}, "행사명: 테스트 전시 | 기간: 2026.07.24 ~ 2026.12.06 | 가격: 가격 정보 없음")]
+        mixed = AskLLMOut(sentences=[dict(text="테스트 전시는 2026.07.24 ~ 2026.12.06에 열립니다.", refs=[1]),
+                                     dict(text="테스트 전시는 무료로 볼 수 있습니다.", refs=[1])],
+                          grounded=True, evidence=[dict(ref=1, quote="기간: 2026.07.24 ~ 2026.12.06")])
+        checked = verify(mixed, docs)
+        self.assertEqual([s.text for s in checked.kept], ["테스트 전시는 2026.07.24 ~ 2026.12.06에 열립니다."])
+        self.assertEqual(checked.dropped[0]["reason"], "자료에 없는 '무료'")
+        # '정보는 없습니다'처럼 돌려 말한 거절도 거른다.
+        checked = verify(output("테스트 전시는 무료이며 입장료 정보는 없습니다.", "행사명: 테스트 전시"), docs)
+        self.assertFalse(checked.grounded)
+        # 자료에 무료 근거가 있으면 그대로 둔다.
+        free = [SourceDoc(1, {"title": "무료 공연"}, "행사명: 무료 공연 | 가격: 전석무료")]
+        checked = verify(output("무료 공연은 전석 무료입니다.", "가격: 전석무료"), free)
+        self.assertTrue(checked.grounded)
+        self.assertEqual(checked.dropped, [])
+
     def test_ask_prompt_v5_keeps_v4_rules_and_adds_condition_and_refusal_rules(self):
         v4, v5 = get_prompt("ask", "v4")["system"], get_prompt("ask", "v5")["system"]
         self.assertIn("질문에 건 조건", v5)
