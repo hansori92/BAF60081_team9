@@ -24,8 +24,7 @@ function freshnessText(f: Freshness) {
 }
 
 const EXT_LINKS: [string, string, string][] = [
-  ["https://baf60081team9-frontend.vercel.app/plan.html", "5주차 발표 (신)", "발표 모드·이용 흐름 애니메이션이 있는 최신 발표 자료 (plan.html)"],
-  ["https://baf60081team9-frontend.vercel.app/plan-v1.html", "5주차 발표 (구)", "이전 팀 아이디어·설계 요약 페이지 (plan-v1.html)"],
+  ["https://baf60081team9-frontend.vercel.app/final.html", "팀 발표 페이지", "팀 기말 발표 자료"],
   ["https://baf60081team9-frontend.vercel.app/stats.html", "데이터 분석", "공공 데이터·KOPIS 통계·품질 분석 페이지"],
   ["https://baf60081-team9-1.onrender.com/docs", "Swagger API", "FastAPI 백엔드 Swagger UI (/docs)"],
   ["https://baf60081team9-frontend.vercel.app/", "기존 서비스", "선행 과목 전체 서비스 홈"],
@@ -108,7 +107,7 @@ export default function App() {
         <div className="top-in">
           <a className="brand" href="#search">
             <b>같이 갈래?</b>
-            <small className="dev-only">AI 프로토타입</small>
+            <small>근거로 답하는 AI</small>
           </a>
           <nav className="tabs" aria-label="AI 주요 기능 화면">
             {[...TABS, ...(presenter || route.tab === "ops" ? PRESENTER_TABS : [])].map(([k, label]) => (
@@ -121,6 +120,7 @@ export default function App() {
       </header>
 
       <main className="wrap">
+        {demo !== "normal" && <p className="badge warn" role="status">시연 모드(모의 응답)</p>}
         {data && !data.live && (
           <div className="banner">
             실시간 서버에 연결하지 못해 저장본({data.savedAt})으로 보여 주고 있어요.

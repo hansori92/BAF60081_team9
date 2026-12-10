@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
-// 시연용 "가짜 AI". 화면 흐름을 보여 주려고 규칙으로 흉내 낸다.
-// 실제 서비스에서는 FastAPI가 LLM을 부른다 (4주차 구조화 출력, 5주차 RAG).
+// 실제 AI 응답을 화면에 맞게 변환하고, 연결 실패·시연 모드에서는 규칙 검색을 쓴다.
+// 정상 모드에서는 FastAPI가 Gemini를 호출하고, 실패하면 예비 Groq를 사용한다.
 //   parseQuery    → POST /ai/parse   : 문장 → 검색 조건 JSON (response_format = json_schema)
 //   answerWithRag → POST /ai/ask     : pgvector로 행사 설명 검색 → 근거만으로 답변 + 출처 번호
 //   draftMeetup   → POST /ai/draft   : 행사 정보 → 모임 이름·소개 초안 (사람이 고친 뒤 POST /meetups)
@@ -166,7 +166,7 @@ export function fromApiAnswer(a: AiAskResponse, question: string): RagAnswer {
   };
 }
 
-// ── RAG 흉내: 검색 → 근거 문장 + 출처 번호 ───────────────────
+// ── 연결 실패·시연 모드용 규칙 검색 → 자료 문장 + 출처 번호 ───────────────────
 
 export type Sentence = { text: string; refs: number[] };
 export type RagAnswer = {

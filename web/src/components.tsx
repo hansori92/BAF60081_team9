@@ -3,6 +3,7 @@ import type { Activity, Pref } from "./types";
 import { SOURCE_LABEL, applyConditions, fmtAge, fmtCost, fmtPeriod, fmtRuntime } from "./filters";
 import { PREF_LABEL, detailOf, evidenceFor } from "./prefs";
 import { fmtMeetAt, useMeetups } from "./meetups";
+import { getActivityDetail, type AiChunk, type ActivityDetailResponse } from "./api";
 
 type Shape = React.CSSProperties;
 
@@ -194,7 +195,7 @@ export function ActivityCard({ a, onDraft, onOpen, refNo, prefs }: { a: Activity
 }
 
 // 동행 플래너 답변 아래의 작은 근거 줄: [번호] 포스터 · 제목 · 기간·장소·가격
-export function SourceRow({ a, refNo, score, onOpen, onDraft, prefs }: { a: Activity; refNo: number; score: number; onOpen: (a: Activity) => void; onDraft: (a: Activity) => void; prefs?: Pref[] }) {
+export function SourceRow({ a, refNo, score, chunks, onOpen, onDraft, prefs }: { a: Activity; refNo: number; score?: number; chunks?: AiChunk[]; onOpen: (a: Activity) => void; onDraft: (a: Activity) => void; prefs?: Pref[] }) {
   const [imgOk, setImgOk] = useState(Boolean(a.image_url));
   return (
     <div className="src-row">
@@ -205,7 +206,7 @@ export function SourceRow({ a, refNo, score, onOpen, onDraft, prefs }: { a: Acti
       <div className="src-body">
         <p className="kicker">
           {a.activity_type}
-          {a.region ? ` · ${a.region}` : ""} <span className="dev-only score-inline">유사도 {score.toFixed(2)}</span>
+          {a.region ? ` · ${a.region}` : ""} {score !== undefined && <span className="score-inline">유사도 {score.toFixed(2)}</span>}
         </p>
         <button className="title-btn src-title" onClick={() => onOpen(a)}>
           {a.title}
@@ -215,6 +216,12 @@ export function SourceRow({ a, refNo, score, onOpen, onDraft, prefs }: { a: Acti
         </p>
         <MeetBadge a={a} />
         {prefs && prefs.length > 0 && <EvidenceList a={a} prefs={prefs} />}
+        {chunks && chunks.length > 0 && (
+          <details className="source-evidence">
+            <summary>근거 원문 보기</summary>
+            {chunks.map((chunk) => <SourceChunk key={chunk.chunk_id} chunk={chunk} />)}
+          </details>
+        )}
       </div>
       <div className="src-actions">
         <button className="btn-ghost sm" onClick={() => onOpen(a)}>
@@ -224,6 +231,20 @@ export function SourceRow({ a, refNo, score, onOpen, onDraft, prefs }: { a: Acti
           모임 만들기 +
         </button>
       </div>
+    </div>
+  );
+}
+
+const CHUNK_LABEL: Record<AiChunk["kind"], string> = { meta: "기본 정보", detail: "상세 설명", image: "포스터 이미지 판독" };
+
+function SourceChunk({ chunk }: { chunk: AiChunk }) {
+  const [expanded, setExpanded] = useState(false);
+  const long = chunk.content.length > 300;
+  return (
+    <div className="source-chunk">
+      <span className="badge ai">{CHUNK_LABEL[chunk.kind] ?? "근거 자료"}</span>
+      <p>{long && !expanded ? `${chunk.content.slice(0, 300)}…` : chunk.content}</p>
+      {long && <button type="button" className="link" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>{expanded ? "접기" : "전체 보기"}</button>}
     </div>
   );
 }
@@ -323,6 +344,24 @@ export function DetailPanel({ a, onClose, onDraft }: { a: Activity; onClose: () 
   const [imgOk, setImgOk] = useState(Boolean(a.image_url));
   const [more, setMore] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const [latest, setLatest] = useState<{ id: number; detail: ActivityDetailResponse["detail"] } | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+    setLatest(null);
+    const timer = setTimeout(() => controller.abort(), 15000);
+    getActivityDetail(a.activity_id, controller.signal)
+      .then((response) => {
+        if (active && !controller.signal.aborted) setLatest({ id: a.activity_id, detail: response.detail });
+      })
+      .catch(() => { /* 연결 실패·시간 초과 때는 저장된 상세 설명을 유지한다. */ })
+      .finally(() => clearTimeout(timer));
+    return () => {
+      active = false;
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [a.activity_id]);
   useEffect(() => {
     setImgOk(Boolean(a.image_url));
     setMore(false);
@@ -344,7 +383,11 @@ export function DetailPanel({ a, onClose, onDraft }: { a: Activity; onClose: () 
   const facts = (a.description ?? "").split(" · ").map((f) => f.trim()).filter(Boolean);
   const credit = facts.filter((f) => f.startsWith("출처"));
   const info = facts.filter((f) => !f.startsWith("출처"));
-  const long = detailOf(a);
+  const detail = latest?.id === a.activity_id ? latest.detail : null;
+  const detailText = detail?.detail_text?.trim();
+  const imageText = detail?.image_text?.trim();
+  const long = detailText || imageText || detailOf(a);
+  const fromImage = !detailText && Boolean(imageText);
   const age = fmtAge(a);
   const runtime = fmtRuntime(a);
   const mapUrl = `https://map.naver.com/p/search/${encodeURIComponent(a.place ?? a.title)}`;
@@ -394,7 +437,7 @@ export function DetailPanel({ a, onClose, onDraft }: { a: Activity; onClose: () 
           )}
           {long && (
             <div className="drawer-long">
-              <h3>소개</h3>
+              <h3>소개 {fromImage && <span className="badge ai">포스터 이미지 판독</span>}</h3>
               <p className={more ? "" : "clamp"}>{long}</p>
               {long.length > 200 && (
                 <button className="link" onClick={() => setMore((v) => !v)}>

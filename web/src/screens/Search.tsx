@@ -179,7 +179,7 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
             </button>
           ))}
         </div>
-        <p className="disclosure">질문은 외부 AI 모델로 보내지고, AI는 틀릴 수 있어요. 이름·연락처 같은 개인정보는 적지 마세요. <span className="dev-only">(지금 프로토타입은 규칙으로 흉내 내서 어디에도 보내지 않아요)</span></p>
+        <p className="disclosure">질문은 외부 AI 모델로 보내지고, AI는 틀릴 수 있어요. 이름·연락처 같은 개인정보는 적지 마세요.</p>
         </div>
         <Curation items={items} onOpen={onOpen} loading={loading} />
       </div>
@@ -317,7 +317,7 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
         </>
       )}
 
-      <Proto>프로토타입: 문장 해석은 규칙으로 흉내 낸 시연용 AI예요. 행사 목록은 공공 API에서 받은 실제 데이터예요.</Proto>
+      <Proto>Gemini 3.5 Flash-Lite가 문장에서 조건을 찾아요. 연결에 실패하면 예비 AI인 Groq를 쓰고, 둘 다 실패하면 규칙 검색으로 찾아요. 행사 목록은 공공 API에서 모은 자료예요.</Proto>
     </section>
   );
 }

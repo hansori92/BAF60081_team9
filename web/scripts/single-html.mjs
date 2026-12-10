@@ -25,7 +25,7 @@ writeFileSync(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>같이 갈래? AI 프로토타입</title>
+<title>같이 갈래? 근거로 답하는 AI</title>
 <link rel="icon" href="${icon}">
 ${fonts}
 <style>${style}</style>
@@ -37,6 +37,6 @@ ${body}
 `,
 );
 
-writeFileSync(join(dir, "artifact.html"), `<title>같이 갈래? AI 프로토타입</title>\n${fonts}\n<style>${style}</style>\n${body}\n`);
+writeFileSync(join(dir, "artifact.html"), `<title>같이 갈래? 근거로 답하는 AI</title>\n${fonts}\n<style>${style}</style>\n${body}\n`);
 
 console.log(`만들었어요: ${dir}/gachi-galae-prototype.html, ${dir}/artifact.html`);

@@ -4,8 +4,8 @@
 //   ✅ 데이터로 확인 : 공공 API의 칸 (예: KOPIS 관람연령 min_age_months)
 //   🔎 근거로 추정   : 실제 상세 설명·장소 이름에서 찾은 문구. 화면에 문구를 그대로 보여 준다
 //   ❔ 정보 없음     : 빼지 않고 표시만 한다
-// 시연에서는 낱말 규칙으로 찾는다. 실제 서비스는 수집할 때 LLM이 설명을 읽고
-// {값, 근거 문장} 구조화 출력으로 태그를 달고(4주차), 의미가 비슷한 행사는 임베딩으로 올린다(5주차).
+// 선호 근거는 상세 설명·장소 이름의 낱말 규칙으로 찾는다.
+// 동행 플래너의 관련 자료 검색은 백엔드 Supabase pgvector에서 따로 처리한다.
 // 낱말 규칙은 틀릴 수 있어서 근거 문구를 꼭 같이 보여 주고, "근거가 틀렸어요"로 알릴 수 있게 한다.
 // ─────────────────────────────────────────────────────────────
 import type { Activity, Pref } from "./types";
@@ -44,6 +44,7 @@ export type Evidence =
   | { level: "guess"; from: "설명" | "장소 이름" | "행사 유형"; text: string; quote?: [string, string, string] }
   | { level: "none" };
 
+// 최신 상세 조회를 못 했을 때와 목록의 선호 근거 표시에 쓰는 저장본.
 export function detailOf(a: Activity): string | undefined {
   return DETAILS[String(a.activity_id)];
 }
