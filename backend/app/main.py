@@ -28,10 +28,13 @@ settings = get_settings()
 app = FastAPI(
     title=settings.app_name,
     description=(
-        "같이 갈래? — 활동 탐색·모임·채팅·라이브 보드 API. "
-        "DB: Supabase(PostgreSQL) · 배포: Render. 클라우드컴퓨팅실습 9조"
+        "같이 갈래? — 공공 문화 데이터(공연·축제·전시) 탐색 + AI 동행 플래너(RAG) + 모임·채팅 API. "
+        "AI: Gemini 3.5 Flash-Lite(예비 Groq) · 임베딩 gemini-embedding-2 · 검색 Supabase pgvector. "
+        "/ai/* 는 조건 추출·출처 기반 답변·모임 초안이며, 답변은 코드가 출처와 대조해 검증한다. "
+        "DB: Supabase(PostgreSQL) · 배포: Render. "
+        "금융빅데이터분석실습(BAF60086) 1조 · 선행: 클라우드컴퓨팅실습(BAF60081) 9조"
     ),
-    version="0.2.0",
+    version="1.0.0",
     lifespan=lifespan,
 )
 
