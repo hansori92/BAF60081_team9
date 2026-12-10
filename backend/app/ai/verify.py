@@ -10,7 +10,12 @@ from app.collectors.common import unescape_text
 
 REFUSAL = "제공된 자료에서 확인할 수 없어요."
 # 정해진 거절 문장 대신 돌려 말한 거절 ("가격 정보는 자료에서 확인할 수 없습니다").
-HEDGE = r"확인(?:할|하실)\s*수\s*없|(?:자료|정보)에\s*(?:는\s*)?없|정보가\s*없|정보\s*없음|나와\s*있지\s*않|알\s*수\s*없"
+HEDGE = r"확인(?:할|하실)\s*수\s*없|(?:자료|정보)에\s*(?:는\s*)?없|(?<!개인)정보(?:가|는)\s*없|정보\s*없음|나와\s*있지\s*않|알\s*수\s*없"
+# 금액 숫자는 _number_reason이 대조하지만 '무료'라는 말은 숫자가 없어 빠져 있었다 (12/10 로컬 모델 실측 q27).
+# '무료가 아니라', '무료는 아니고', '무료 여부·무료인지'처럼 무료를 부정하거나 묻는 표현은 주장이 아니다.
+FREE_CLAIM = r"(?:무료|공짜)(?!\s*(?:가|는|이|도)?\s*아니)(?!\s*(?:여부|인지))"
+# 축제 소개글은 '입장료 없음·관람료는 없습니다·별도 참가비 없이'처럼 쓰기도 한다. '입장료 정보 없음'은 근거가 아니다.
+FREE_SOURCE = r"무료|공짜|(?<!\d)0\s*원|free|(?:입장료|관람료|참가비|참가료|이용료|입장권)\s*(?:는|가|은|도)?\s*:?\s*(?:없[이음었습다고]|필요\s*없|안\s*받)"
 FULL_DATE = r"(?<!\d)(\d{4})[.\-/년]\s*(\d{1,2})[.\-/월]\s*(\d{1,2})일?(?!\d)"
 SHORT_DATE = r"(?<!\d)(\d{1,2})월\s*(\d{1,2})일"
 FACT = r"(?:만\s*)?\d[\d,]*\s*(?:개월|시간|세|살|분|원)|(?<!\d)\d[\d,]*(?!\d)"
@@ -110,6 +115,8 @@ def verify(out, sources, other_titles: list[str] | None = None, question: str | 
         else:
             raw = "\n".join(by_ref[ref].text for ref in refs)
             reason = _number_reason(sentence.text, raw, question)
+            if reason is None and re.search(FREE_CLAIM, sentence.text) and not re.search(FREE_SOURCE, raw, re.I):
+                reason = "자료에 없는 '무료'"
             if reason is None:
                 names = "\n".join(value(by_ref[ref].activity, "title", "") for ref in refs)
                 for match in re.finditer(NAMES, unicodedata.normalize("NFKC", unescape_text(sentence.text))):

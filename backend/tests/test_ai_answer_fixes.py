@@ -86,6 +86,44 @@ class AnswerFixTests(unittest.TestCase):
         self.assertTrue(checked.grounded)
         self.assertEqual([s.text for s in checked.kept], ["장소는 한빛탑 광장입니다."])
 
+    def test_free_claim_without_source_is_dropped(self):
+        # 12/10 로컬 모델 실측(q27): 입장료가 자료에 없는데 "무료이며 입장료 정보는 없습니다"가 검증을 통과했다.
+        docs = [SourceDoc(1, {"title": "테스트 전시"}, "행사명: 테스트 전시 | 기간: 2026.07.24 ~ 2026.12.06 | 가격: 가격 정보 없음")]
+        mixed = AskLLMOut(sentences=[dict(text="테스트 전시는 2026.07.24 ~ 2026.12.06에 열립니다.", refs=[1]),
+                                     dict(text="테스트 전시는 무료로 볼 수 있습니다.", refs=[1])],
+                          grounded=True, evidence=[dict(ref=1, quote="기간: 2026.07.24 ~ 2026.12.06")])
+        checked = verify(mixed, docs)
+        self.assertEqual([s.text for s in checked.kept], ["테스트 전시는 2026.07.24 ~ 2026.12.06에 열립니다."])
+        self.assertEqual(checked.dropped[0]["reason"], "자료에 없는 '무료'")
+        # '정보는 없습니다'처럼 돌려 말한 거절도 거른다.
+        checked = verify(output("테스트 전시는 무료이며 입장료 정보는 없습니다.", "행사명: 테스트 전시"), docs)
+        self.assertFalse(checked.grounded)
+        # 자료에 무료 근거가 있으면 그대로 둔다.
+        free = [SourceDoc(1, {"title": "무료 공연"}, "행사명: 무료 공연 | 가격: 전석무료")]
+        checked = verify(output("무료 공연은 전석 무료입니다.", "가격: 전석무료"), free)
+        self.assertTrue(checked.grounded)
+        self.assertEqual(checked.dropped, [])
+        # 제3자 검토(codex)에서 찾은 오판 3가지는 정상 답변으로 남아야 한다.
+        paid = [SourceDoc(1, {"title": "유료 공연"}, "행사명: 유료 공연 | 가격: 전석 20,000원")]
+        for text in ("유료 공연은 무료가 아니라 전석 20,000원입니다.", "유료 공연은 무료는 아니고 전석 20,000원입니다."):
+            checked = verify(output(text, "가격: 전석 20,000원"), paid)
+            self.assertTrue(checked.grounded, text)
+        slang = [SourceDoc(1, {"title": "동네 공연"}, "행사명: 동네 공연 | 가격: 공짜")]
+        self.assertTrue(verify(output("동네 공연은 무료입니다.", "가격: 공짜"), slang).grounded)
+        # 축제는 가격 칸이 비고 소개글에 '입장료 없음'처럼 적는 경우가 많다. 이런 표현도 무료 근거로 인정한다.
+        for source in ("행사명: 겨울 축제 | 가격: 가격 정보 없음\n입장료 없음, 누구나 참여", "행사명: 겨울 축제\n관람료는 없습니다.",
+                       "행사명: 겨울 축제\n별도 참가비 없이 현장 참여", "행사명: 겨울 축제\n입장료: 없음"):
+            festival = [SourceDoc(1, {"title": "겨울 축제"}, source)]
+            self.assertTrue(verify(output("겨울 축제는 무료로 즐길 수 있어요.", "겨울 축제"), festival).grounded, source)
+        # '가격 정보 없음', '입장료 정보 없음'은 무료 근거가 아니다.
+        for source in ("행사명: 겨울 축제 | 가격: 가격 정보 없음", "행사명: 겨울 축제\n입장료 정보 없음"):
+            festival = [SourceDoc(1, {"title": "겨울 축제"}, source)]
+            checked = verify(output("겨울 축제는 무료로 즐길 수 있어요.", "겨울 축제"), festival)
+            self.assertFalse(checked.grounded, source)
+        privacy = [SourceDoc(1, {"title": "사용자 러닝"}, "행사명: 사용자 러닝 | 사전 제출할 개인정보는 없으며 현장에서 바로 참여합니다.")]
+        checked = verify(output("사용자 러닝은 사전 제출할 개인정보는 없으며 현장에서 바로 참여합니다.", "사전 제출할 개인정보는 없으며"), privacy)
+        self.assertTrue(checked.grounded)
+
     def test_ask_prompt_v5_keeps_v4_rules_and_adds_condition_and_refusal_rules(self):
         v4, v5 = get_prompt("ask", "v4")["system"], get_prompt("ask", "v5")["system"]
         self.assertIn("질문에 건 조건", v5)
