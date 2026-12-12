@@ -8,6 +8,7 @@ import Ops from "./screens/Ops";
 import { capturePriorityToken, getDeepHealth, type Freshness } from "./api";
 import { DetailPanel } from "./components";
 import { MeetupContext, loadMeetups, type MeetupIndex } from "./meetups";
+import { PickScreen, PickTray } from "./picks";
 
 const TABS: [string, string][] = [
   ["search", "행사 찾기"],
@@ -40,10 +41,13 @@ const DEMO_OPTS: [DemoMode, string][] = [
 ];
 
 // 공유 페이지(Artifact)는 '#이름' 모양의 주소만 넘겨 주므로 '#draft-172'처럼 쓴다. 예전 모양 '#/draft?id=172'도 읽는다
-function readHash() {
+// 친구에게 보낸 후보 링크는 '#pick-12-34-56' (행사 번호만 담는다)
+function readHash(): { tab: string; id: number | null; ids?: number[] } {
   const h = location.hash.replace(/^#\/?/, "");
   const m = h.match(/^draft(?:-(\d+)|\?id=(\d+))?$/);
   if (m) return { tab: "draft", id: m[1] || m[2] ? Number(m[1] ?? m[2]) : null };
+  const p = h.match(/^pick-(\d+(?:-\d+){0,4})$/);
+  if (p) return { tab: "pick", id: null, ids: p[1].split("-").map(Number) };
   const tab = h.split("?")[0];
   return { tab: [...TABS, ...PRESENTER_TABS].some(([k]) => k === tab) ? tab : "search", id: null };
 }
@@ -148,6 +152,8 @@ export default function App() {
             <div className="spinner" />
             <p>공공 데이터 불러오는 중… 서버가 잠들어 있으면 최대 15초 걸려요.</p>
           </div>
+        ) : route.tab === "pick" ? (
+          <PickScreen items={data.items} ids={route.ids ?? []} onDraft={toDraft} onOpen={open} />
         ) : route.tab === "ask" ? (
           <Ask items={data.items} demo={demo} onDraft={toDraft} onOpen={open} />
         ) : (
@@ -172,8 +178,9 @@ export default function App() {
       </footer>
 
       <div className={`demo ${panelOpen ? "open" : ""} ${demo !== "normal" ? "active" : ""}`}>
-        <button className="demo-toggle" onClick={() => setPanelOpen((v) => !v)} aria-expanded={panelOpen}>
-          🎬 시연 상태{demo !== "normal" ? ` · ${DEMO_OPTS.find(([k]) => k === demo)?.[1]}` : ""}
+        <button className="demo-toggle" onClick={() => setPanelOpen((v) => !v)} aria-expanded={panelOpen} aria-label="시연 상태" title="시연 상태 (발표용)">
+          <span aria-hidden="true">🎬</span>
+          <span className="demo-label">시연 상태{demo !== "normal" ? ` · ${DEMO_OPTS.find(([k]) => k === demo)?.[1]}` : ""}</span>
         </button>
         {panelOpen && (
           <div className="demo-body">
@@ -189,6 +196,7 @@ export default function App() {
           </div>
         )}
       </div>
+      {data && route.tab !== "ops" && route.tab !== "pick" && <PickTray items={data.items} onDraft={toDraft} onOpen={open} />}
       {detail && <DetailPanel a={detail} onClose={() => setDetail(null)} onDraft={toDraft} />}
     </div>
     </MeetupContext.Provider>

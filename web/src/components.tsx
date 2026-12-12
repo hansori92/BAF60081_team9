@@ -4,6 +4,7 @@ import { SOURCE_LABEL, applyConditions, fmtAge, fmtCost, fmtPeriod, fmtRuntime }
 import { PREF_LABEL, detailOf, evidenceFor } from "./prefs";
 import { fmtMeetAt, useMeetups } from "./meetups";
 import { getActivityDetail, type AiChunk, type ActivityDetailResponse } from "./api";
+import { MAX_PICKS, togglePick, useShortlist } from "./shortlist";
 
 type Shape = React.CSSProperties;
 
@@ -32,14 +33,43 @@ const POSTCARDS: { bg: string; shapes: Shape[] }[] = [
   },
 ];
 
-function Postcard({ seed }: { seed: number }) {
+// a(행사)를 주면 도형 위에 유형·제목을 크게 써서 '글자 포스터'로 보여 준다 (포스터를 못 불러와도 어떤 행사인지 보이게)
+export function Postcard({ seed, a }: { seed: number; a?: Activity }) {
   const p = POSTCARDS[seed % POSTCARDS.length];
   return (
-    <div className="thumb-art" aria-hidden="true" style={{ position: "absolute", inset: 0, background: p.bg }}>
+    <div className={`thumb-art${a ? " typo" : ""} pc-${seed % POSTCARDS.length}`} aria-hidden="true" style={{ position: "absolute", inset: 0, background: p.bg }}>
       {p.shapes.map((st, i) => (
         <span key={i} style={st} />
       ))}
+      {a && (
+        <span className="typo-text">
+          <small>{a.activity_type}</small>
+          <b>{a.title}</b>
+        </span>
+      )}
     </div>
+  );
+}
+
+// ♡ 후보에 담기. 이미 담겼으면 ♥. 가득 차면 잠깐 안내
+export function PickButton({ a, variant = "icon" }: { a: Activity; variant?: "icon" | "wide" }) {
+  const picks = useShortlist();
+  const on = picks.includes(a.activity_id);
+  const [full, setFull] = useState(false);
+  const click = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!togglePick(a.activity_id)) {
+      setFull(true);
+      setTimeout(() => setFull(false), 2200);
+    }
+  };
+  const label = on ? `${a.title} 후보에서 빼기` : `${a.title} 후보에 담기`;
+  return (
+    <button className={`pick-btn ${variant}${on ? " on" : ""}`} onClick={click} aria-pressed={on} aria-label={label} title={on ? "후보에서 빼기" : "같이 갈 후보에 담기"}>
+      <span aria-hidden="true">{on ? "♥" : "♡"}</span>
+      {variant === "wide" && <span>{on ? "후보에 담김" : "후보에 담기"}</span>}
+      {full && <span className="pick-full" role="status">후보는 {MAX_PICKS}개까지예요</span>}
+    </button>
   );
 }
 
@@ -124,7 +154,7 @@ export function ActivityCard({ a, onDraft, onOpen, refNo, prefs }: { a: Activity
   const runtime = fmtRuntime(a);
   const thumbInner = (
     <>
-      {imgOk && a.image_url ? <img src={a.image_url} alt="" loading="lazy" onError={() => setImgOk(false)} /> : <Postcard seed={a.activity_id} />}
+      {imgOk && a.image_url ? <img src={a.image_url} alt="" loading="lazy" onError={() => setImgOk(false)} /> : <Postcard seed={a.activity_id} a={a} />}
       {refNo && <span className="ref-no">[{refNo}]</span>}
       {onOpen && (
         <span className="thumb-hover" aria-hidden="true">
@@ -138,6 +168,8 @@ export function ActivityCard({ a, onDraft, onOpen, refNo, prefs }: { a: Activity
   );
   return (
     <article className="card">
+      <div className="thumb-wrap">
+      <PickButton a={a} />
       {onOpen ? (
         <button className="thumb thumb-btn" onClick={() => onOpen(a)} aria-label={`${a.title} 자세히 보기`}>
           {thumbInner}
@@ -145,6 +177,7 @@ export function ActivityCard({ a, onDraft, onOpen, refNo, prefs }: { a: Activity
       ) : (
         <div className="thumb">{thumbInner}</div>
       )}
+      </div>
       <div className="card-body">
         <p className="kicker">
           {a.activity_type}
@@ -400,7 +433,7 @@ export function DetailPanel({ a, onClose, onDraft }: { a: Activity; onClose: () 
           ✕
         </button>
         <div className="drawer-poster">
-          {imgOk && a.image_url ? <img src={a.image_url} alt={`${a.title} 포스터`} onError={() => setImgOk(false)} /> : <Postcard seed={a.activity_id} />}
+          {imgOk && a.image_url ? <img src={a.image_url} alt={`${a.title} 포스터`} onError={() => setImgOk(false)} /> : <Postcard seed={a.activity_id} a={a} />}
         </div>
         <div className="drawer-body">
           <p className="kicker">
@@ -473,6 +506,7 @@ export function DetailPanel({ a, onClose, onDraft }: { a: Activity; onClose: () 
           <button className="btn" onClick={() => onDraft(a)}>
             {meetups.length ? "새 모임 열기" : "같이 갈 사람 모으기"}
           </button>
+          <PickButton a={a} variant="wide" />
           {a.source_url && (
             <a className="btn-ghost" href={a.source_url} target="_blank" rel="noreferrer">
               원문 ↗
