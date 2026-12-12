@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Activity, Pref } from "./types";
-import { SOURCE_LABEL, applyConditions, fmtAge, fmtCost, fmtPeriod, fmtRuntime } from "./filters";
+import { SOURCE_LABEL, applyConditions, deadline, fmtAge, fmtCost, fmtPeriod, fmtRuntime } from "./filters";
 import { PREF_LABEL, detailOf, evidenceFor } from "./prefs";
 import { fmtMeetAt, useMeetups } from "./meetups";
 import { getActivityDetail, type AiChunk, type ActivityDetailResponse } from "./api";
@@ -49,6 +49,13 @@ export function Postcard({ seed, a }: { seed: number; a?: Activity }) {
       )}
     </div>
   );
+}
+
+// 곧 끝나는 행사: '오늘 마감'·'내일 마감'·'D-3'. 여유가 있으면 아무것도 안 그린다
+export function DeadlineBadge({ a, floating = false }: { a: Activity; floating?: boolean }) {
+  const d = deadline(a);
+  if (!d) return null;
+  return <span className={`dl-badge ${d.level}${floating ? " floating" : ""}`}>⌛ {d.text}</span>;
 }
 
 // ♡ 후보에 담기. 이미 담겼으면 ♥. 가득 차면 잠깐 안내
@@ -170,6 +177,7 @@ export function ActivityCard({ a, onDraft, onOpen, refNo, prefs }: { a: Activity
     <article className="card">
       <div className="thumb-wrap">
       <PickButton a={a} />
+      <DeadlineBadge a={a} floating />
       {onOpen ? (
         <button className="thumb thumb-btn" onClick={() => onOpen(a)} aria-label={`${a.title} 자세히 보기`}>
           {thumbInner}
@@ -443,7 +451,9 @@ export function DetailPanel({ a, onClose, onDraft }: { a: Activity; onClose: () 
           <h2 id="drawer-title">{a.title}</h2>
           <dl className="facts">
             <dt>기간</dt>
-            <dd>{fmtPeriod(a)}</dd>
+            <dd>
+              {fmtPeriod(a)} <DeadlineBadge a={a} />
+            </dd>
             <dt>장소</dt>
             <dd>{a.place ?? "장소 정보 없음"}</dd>
             <dt>가격</dt>
