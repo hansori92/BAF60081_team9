@@ -142,8 +142,8 @@ const ROWS: [string, (a: Activity) => React.ReactNode, WinKey?][] = [
   ["모임", (a) => <MeetCell a={a} />, "meet"],
 ];
 
+// 배지가 없어도 빈 줄을 그린다 (후보끼리 줄 높이를 맞추려고)
 function WinChips({ keys }: { keys: WinKey[] }) {
-  if (!keys.length) return null;
   return (
     <p className="win-chips">
       {keys.map((k) => (

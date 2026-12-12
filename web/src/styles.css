@@ -704,3 +704,20 @@ body.has-tray .foot { padding-bottom: 120px; }
 @media (max-width: 640px) { .cmp-summary { padding: 10px 16px; font-size: 13.5px; } }
 @media (max-width: 640px) { .hide-sm { display: none; } .sheet-foot { flex-wrap: nowrap; gap: 6px; padding-top: 10px; padding-bottom: 12px; } .sheet-foot .btn, .sheet-foot .btn-ghost { flex: 1 1 auto; min-height: 44px; padding: 0 10px; font-size: 14px; white-space: nowrap; } .sheet-foot p { display: none; } }
 @media (max-width: 640px) { .cmp .cmp-poster { aspect-ratio: 4 / 3; max-height: 180px; } }
+/* 비교 표 줄 맞춤: 후보마다 배지·제목 길이가 달라도 같은 항목은 같은 높이에 (subgrid) */
+.cmp { grid-template-rows: repeat(11, max-content); align-content: start; }
+.cmp-col { display: grid; grid-row: span 11; grid-template-rows: subgrid; gap: 0; align-content: start; }
+.cmp-col > .thumb-btn { grid-row: 1; }
+.cmp-col > .kicker { margin-top: 10px; }
+.cmp-col > h3 { min-height: 0; margin-top: 2px; }
+.cmp-col > .win-chips { margin: 8px 0 10px; min-height: 0; align-self: start; }
+.cmp-col dl { display: contents; }
+.cmp-col dl > div { align-items: start; }
+.cmp-col > .btn { margin-top: 14px; align-self: end; }
+.vote { grid-template-rows: repeat(6, max-content); }
+.vote-card { display: grid; grid-row: span 6; grid-template-rows: subgrid; gap: 0; }
+.vote-card > .kicker { margin-top: 10px; }
+.vote-card > h3 { margin-top: 2px; }
+.vote-card > .win-chips { margin: 8px 0 8px; min-height: 0; }
+.vote-card > .meta { margin-bottom: 14px; }
+.vote-card > .btn, .vote-card > .btn-ghost { align-self: end; }
