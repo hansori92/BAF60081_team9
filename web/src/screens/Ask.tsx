@@ -171,7 +171,7 @@ export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[
           <p className="eyebrow">AI 동행 플래너 · 02</p>
           <div className="band" />
           <h1>
-            물으면, <em>근거부터</em> 찾아요
+            행사에 대해 무엇이 궁금하세요?
           </h1>
           <p className="strip">Answers with sources</p>
           <p className="lead">모은 행사 자료에서 근거를 찾아 답하고, 문장마다 어느 자료에서 왔는지 번호로 보여 줘요. 근거가 없으면 지어내지 않아요.</p>
