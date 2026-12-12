@@ -677,3 +677,8 @@ body.has-tray .foot { padding-bottom: 120px; }
 /* 자세히 보기 아래 버튼: ♡가 늘어도 주 버튼이 찌그러지지 않게 */
 .drawer-actions .btn { white-space: nowrap; }
 @media (max-width: 560px) { .drawer-actions { gap: 6px; } .drawer-actions .btn-ghost { padding: 0 10px; flex: none; } .drawer-actions .btn { padding: 0 10px; flex: 1 1 0; min-width: 0; font-size: 15px; } }
+/* 자세히 보기 아래 버튼: 원문 ↗ · 지도 ↗ 화살표가 줄바꿈되지 않게 */
+.drawer-actions .btn-ghost, .drawer-actions .pick-btn.wide { white-space: nowrap; flex: none; padding: 0 14px; }
+.drawer-actions .btn { min-width: 0; padding: 0 14px; }
+@media (max-width: 560px) { .drawer-actions .btn-ghost, .drawer-actions .pick-btn.wide { padding: 0 10px; } }
+@media (max-width: 560px) { .drawer-actions { flex-wrap: wrap; } .drawer-actions .btn { flex: 1 1 100%; font-size: 16px; } .drawer-actions .btn-ghost, .drawer-actions .pick-btn.wide { flex: 1 1 0; min-height: 48px; } .drawer-actions .pick-btn.wide > span:nth-child(2) { display: inline; } }
