@@ -5,7 +5,8 @@ import { useRequestSteps } from "../useRequestSteps";
 import { draftMeetup, toLocalInput, wait, type MeetupDraft, type Tone } from "../ai";
 import { applyConditions, fmtCost, fmtPeriod } from "../filters";
 import { ErrorBox, Proto, StepLoader, type ErrorKind } from "../components";
-import { SaveError, createMeetup, createUser, getMe, saveMe, type CreatedMeetup, type Me } from "../meetups";
+import { SaveError, createMeetup, createUser, getMe, saveMe, useMeetups, type CreatedMeetup, type Me } from "../meetups";
+import { useShortlist } from "../shortlist";
 
 const STEPS = ["행사 정보 읽기", "모임 초안 쓰기"];
 const TONES: [Tone, string][] = [
@@ -422,13 +423,23 @@ export default function Draft({
   );
 }
 
+// 목록 한 줄 끝: 이 행사에 열린 모임 수
+function PickMeet({ id }: { id: number }) {
+  const ms = useMeetups(id);
+  return ms.length ? <span className="pick-meet">모임 {ms.length}개 열림</span> : null;
+}
+
 function Picker({ items }: { items: Activity[] }) {
   const [text, setText] = useState("");
+  const picks = useShortlist();
   const list = useMemo(() => {
     const open = applyConditions(items, {});
     const t = text.trim();
-    return (t ? open.filter((a) => a.title.includes(t) || a.place?.includes(t) || a.region?.includes(t)) : open).slice(0, 20);
-  }, [items, text]);
+    const hit = t ? open.filter((a) => a.title.includes(t) || a.place?.includes(t) || a.region?.includes(t)) : open;
+    // ♡ 담아 둔 후보를 맨 위로
+    const rank = (a: Activity) => (picks.includes(a.activity_id) ? 0 : 1);
+    return [...hit].sort((x, y) => rank(x) - rank(y)).slice(0, 20);
+  }, [items, text, picks]);
   return (
     <section>
       <div className="hero">
@@ -462,6 +473,8 @@ function Picker({ items }: { items: Activity[] }) {
                 <span className="muted small">
                   {a.region} · {fmtPeriod(a)}
                 </span>
+                {picks.includes(a.activity_id) && <span className="pick-mine">♥ 내 후보</span>}
+                <PickMeet id={a.activity_id} />
               </a>
             </li>
           ))}

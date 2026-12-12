@@ -49,6 +49,7 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
     const id = ++run.current;
     const delay = 2200;
     setQ(query);
+    window.scrollTo({ top: 0, behavior: "smooth" });
     setSlow(demo === "slow");
     setPhase("loading");
     setStep(0);
@@ -126,6 +127,17 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
     setTimeout(() => document.getElementById("results")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
   }
 
+  // 검색 결과 화면에서 첫 화면(큐레이션·둘러보기)으로 돌아가기
+  function reset() {
+    run.current++;
+    setPhase("idle");
+    setParsed(null);
+    setCond({});
+    setFallback("");
+    setQ("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function update(next: Conditions) {
     setCond(next);
     setEdited(true);
@@ -145,9 +157,17 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
 
   return (
     <section>
-      <div className="hero hero-home">
+      {/* 검색하면 큰 제목·큐레이션을 접고 검색창만 남긴다 → 결과가 첫 화면에 바로 보인다 */}
+      <div className={`hero hero-home${phase === "idle" ? "" : " compact"}`}>
         <div className="hero-copy">
-        <p className="eyebrow">{todayLine(items, loading)}</p>
+        <p className="eyebrow">
+          {phase !== "idle" && (
+            <button className="back-link" onClick={reset}>
+              ← 처음으로
+            </button>
+          )}
+          {todayLine(items, loading)}
+        </p>
         <h1>
           주말을
           <br />
@@ -181,7 +201,7 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
         </div>
         <p className="disclosure">질문은 외부 AI 모델로 보내지고, AI는 틀릴 수 있어요. 이름·연락처 같은 개인정보는 적지 마세요.</p>
         </div>
-        <Curation items={items} onOpen={onOpen} loading={loading} />
+        {phase === "idle" && <Curation items={items} onOpen={onOpen} loading={loading} />}
       </div>
 
       <nav className="cats" aria-label="유형으로 바로 찾기">
