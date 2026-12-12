@@ -1,11 +1,12 @@
 // "같이 갈래?" 후보 흐름 (서버 없이 화면만으로 동작)
 //   ♡ 담기 → 아래 후보 바구니 → 비교하기 → 친구에게 링크 보내기(#pick-1-2-3)
 //   → 친구가 링크를 열어 "나는 이거!" → 답장 보내기 → 고른 행사로 모임 초안
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { Activity } from "./types";
-import { fmtAge, fmtCost, fmtPeriod, fmtRuntime } from "./filters";
-import { Postcard } from "./components";
-import { useMeetups } from "./meetups";
+import { deadline, fmtAge, fmtCost, fmtPeriod, fmtRuntime } from "./filters";
+import { DeadlineBadge, Postcard } from "./components";
+import { MeetupContext, useMeetups } from "./meetups";
+import { WIN_LABEL, compare, type Verdict, type WinKey } from "./compare";
 import { MAX_PICKS, addPicks, clearPicks, pickHash, pickUrl, removePick, shareText, useShortlist } from "./shortlist";
 
 function Mini({ a }: { a: Activity }) {
@@ -80,6 +81,8 @@ export function PickTray({ items, onDraft, onOpen }: { items: Activity[]; onDraf
     return () => document.body.classList.remove("has-tray");
   }, [found.length]);
 
+  // 담은 후보 중 오늘·내일 끝나는 것이 있으면 바구니에 먼저 알려 준다
+  const urgent = found.find((a) => deadline(a)?.level === "hot");
   if (!found.length) return null;
   return (
     <>
@@ -92,7 +95,11 @@ export function PickTray({ items, onDraft, onOpen }: { items: Activity[]; onDraf
           </span>
           <span className="tray-text">
             <b>같이 갈 후보 {found.length}</b>
-            <small>{found.length < 2 ? "하나 더 담으면 비교할 수 있어요" : "눌러서 나란히 비교"}</small>
+            {urgent ? (
+              <small className="tray-urgent">⌛ ‘{urgent.title}’ {deadline(urgent)!.text}!</small>
+            ) : (
+              <small>{found.length < 2 ? "하나 더 담으면 비교할 수 있어요" : "눌러서 나란히 비교"}</small>
+            )}
           </span>
         </button>
         <button className="btn tray-share" onClick={async () => show(shareMsg(await askFriends(found)))}>
@@ -121,17 +128,46 @@ function MeetCell({ a }: { a: Activity }) {
   );
 }
 
-const ROWS: [string, (a: Activity) => React.ReactNode][] = [
-  ["기간", (a) => fmtPeriod(a)],
+// [칸 이름, 값, 이 칸에서 이기면 강조할 배지]
+const ROWS: [string, (a: Activity) => React.ReactNode, WinKey?][] = [
+  ["기간", (a) => (
+    <>
+      {fmtPeriod(a)} <DeadlineBadge a={a} />
+    </>
+  )],
   ["장소", (a) => a.place ?? "정보 없음"],
-  ["가격", (a) => fmtCost(a)],
-  ["관람", (a) => fmtAge(a) ?? "정보 없음"],
-  ["시간", (a) => fmtRuntime(a) ?? "정보 없음"],
-  ["모임", (a) => <MeetCell a={a} />],
+  ["가격", (a) => fmtCost(a), "cheap"],
+  ["관람", (a) => fmtAge(a) ?? "정보 없음", "kid"],
+  ["시간", (a) => fmtRuntime(a) ?? "정보 없음", "short"],
+  ["모임", (a) => <MeetCell a={a} />, "meet"],
 ];
+
+function WinChips({ keys }: { keys: WinKey[] }) {
+  if (!keys.length) return null;
+  return (
+    <p className="win-chips">
+      {keys.map((k) => (
+        <span key={k} className={`win-chip w-${k}`}>
+          {WIN_LABEL[k]}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+function Summary({ v }: { v: Verdict }) {
+  if (!v.summary) return null;
+  return (
+    <p className="cmp-summary" role="status">
+      <b>한눈에</b> {v.summary}
+    </p>
+  );
+}
 
 function CompareSheet({ list, onClose, onDraft, onOpen, onShare }: { list: Activity[]; onClose: () => void; onDraft: (a: Activity) => void; onOpen: (a: Activity) => void; onShare: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const meetIndex = useContext(MeetupContext);
+  const v = useMemo(() => compare(list, meetIndex), [list, meetIndex]);
   useEffect(() => {
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -156,6 +192,7 @@ function CompareSheet({ list, onClose, onDraft, onOpen, onShare }: { list: Activ
             ✕
           </button>
         </div>
+        <Summary v={v} />
         <div className="cmp" style={{ ["--n" as string]: list.length }}>
           {list.map((a) => (
             <article key={a.activity_id} className="cmp-col">
@@ -170,9 +207,10 @@ function CompareSheet({ list, onClose, onDraft, onOpen, onShare }: { list: Activ
                 {a.region ? ` · ${a.region}` : ""}
               </p>
               <h3>{a.title}</h3>
+              <WinChips keys={v.wins.get(a.activity_id) ?? []} />
               <dl>
-                {ROWS.map(([k, f]) => (
-                  <div key={k}>
+                {ROWS.map(([k, f, win]) => (
+                  <div key={k} className={win && v.wins.get(a.activity_id)?.includes(win) ? "win" : ""}>
                     <dt>{k}</dt>
                     <dd>{f(a)}</dd>
                   </div>
@@ -186,14 +224,14 @@ function CompareSheet({ list, onClose, onDraft, onOpen, onShare }: { list: Activ
         </div>
         <div className="sheet-foot">
           <button className="btn" onClick={onShare}>
-            친구에게 "같이 갈래?" 보내기
+            친구에게 <span className="hide-sm">"같이 갈래?"&nbsp;</span>보내기
           </button>
           {/* 링크를 받은 친구가 보게 될 화면을 여기서 바로 열어 본다 (시연용으로도 쓴다) */}
           <a className="btn-ghost" href={pickHash(list.map((a) => a.activity_id))} onClick={onClose}>
-            친구 화면 미리 보기 →
+            <span className="hide-sm">친구 화면&nbsp;</span>미리 보기 →
           </a>
           <button className="btn-ghost" onClick={clearPicks}>
-            후보 비우기
+            <span className="hide-sm">후보&nbsp;</span>비우기
           </button>
           <p className="small muted">링크에는 행사 번호만 담겨요. 이름·연락처는 서버에 저장하지 않아요.</p>
         </div>
@@ -205,6 +243,8 @@ function CompareSheet({ list, onClose, onDraft, onOpen, onShare }: { list: Activ
 // ── 친구가 보낸 링크(#pick-1-2-3)를 열었을 때 ─────────────────
 export function PickScreen({ items, ids, onDraft, onOpen }: { items: Activity[]; ids: number[]; onDraft: (a: Activity) => void; onOpen: (a: Activity) => void }) {
   const { found, missing } = useMemo(() => resolve(items, ids), [items, ids]);
+  const meetIndex = useContext(MeetupContext);
+  const v = useMemo(() => compare(found, meetIndex), [found, meetIndex]);
   const [chosen, setChosen] = useState<Activity | null>(null);
   const [toast, show] = useToast();
   const [saved, setSaved] = useState(false);
@@ -239,6 +279,7 @@ export function PickScreen({ items, ids, onDraft, onOpen }: { items: Activity[];
         </div>
       </div>
       {missing > 0 && <p className="ignored">끝났거나 찾을 수 없는 행사 {missing}개는 뺐어요.</p>}
+      {found.length > 1 && <Summary v={v} />}
       {found.length === 0 ? (
         <div className="state empty">
           <div className="state-ico">🗓️</div>
@@ -266,8 +307,9 @@ export function PickScreen({ items, ids, onDraft, onOpen }: { items: Activity[];
                   {a.region ? ` · ${a.region}` : ""}
                 </p>
                 <h3>{a.title}</h3>
+                <WinChips keys={v.wins.get(a.activity_id) ?? []} />
                 <p className="meta">
-                  {fmtPeriod(a)} · {fmtCost(a)}
+                  <DeadlineBadge a={a} /> {fmtPeriod(a)} · {fmtCost(a)}
                   <br />
                   {a.place ?? "장소 정보 없음"}
                 </p>
