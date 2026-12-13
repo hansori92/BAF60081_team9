@@ -7,7 +7,8 @@ create table if not exists users (
   age_group varchar(32),
   preferred_types varchar(128),
   preferred_regions varchar(128),
-  created_at timestamp default now()
+  created_at timestamp default now(),
+  token_hash varchar(64) -- 본인 확인 열쇠의 sha256 (2026-12). 예전 이용자는 비어 있음
 );
 
 create table if not exists activities (
@@ -59,6 +60,15 @@ create table if not exists participants (
   joined_at timestamp default now(),
   vote varchar(16),
   unique (meetup_id, user_id)
+);
+
+-- 모임장이 내보낸 사람 (2026-12). 같은 모임에 다시 참여할 수 없다
+create table if not exists meetup_bans (
+  id serial primary key,
+  meetup_id integer not null references meetups(meetup_id),
+  user_id integer not null references users(user_id),
+  created_at timestamp default now(),
+  constraint uq_meetup_ban unique (meetup_id, user_id)
 );
 
 create table if not exists likes (

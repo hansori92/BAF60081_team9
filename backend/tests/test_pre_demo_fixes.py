@@ -13,6 +13,7 @@ os.environ["USE_MEMORY"] = "1"
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app.main import app  # noqa: E402
+from _auth_client import AuthTestClient  # noqa: E402
 
 
 def soon(hours: int = 48) -> str:
@@ -22,7 +23,7 @@ def soon(hours: int = 48) -> str:
 class PreDemoFixTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.client_cm = TestClient(app)
+        cls.client_cm = AuthTestClient(app)
         cls.client = cls.client_cm.__enter__()
 
     @classmethod

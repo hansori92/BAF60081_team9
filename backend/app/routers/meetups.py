@@ -1,12 +1,13 @@
 from datetime import datetime, timedelta
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.auth import actor_from_token, check_user
 from app.database import get_db
-from app.models import KST, Activity, Meetup, Message, Participant, User, now_kst
+from app.models import KST, Activity, Meetup, MeetupBan, Message, Participant, User, now_kst
 from app.schemas import (
     MeetupCreate,
     MeetupOut,
@@ -98,12 +99,13 @@ def list_meetups(db: Session = Depends(get_db)):
 
 
 @router.post("", response_model=MeetupOut, status_code=201)
-def create_meetup(payload: MeetupCreate, db: Session = Depends(get_db)):
+def create_meetup(payload: MeetupCreate, db: Session = Depends(get_db), x_user_token: str | None = Header(default=None)):
     if not db.get(Activity, payload.activity_id):
         raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
     host = db.get(User, payload.host_id)
     if not host:
         raise HTTPException(status_code=404, detail="호스트 이용자를 찾을 수 없습니다.")
+    check_user(host, x_user_token)
     if payload.capacity < 4 or payload.capacity > 20:
         raise HTTPException(status_code=400, detail="정원은 4~20명 사이로 설정해 주세요.")
     _check_not_past(payload.meet_at)
@@ -129,12 +131,15 @@ def create_meetup(payload: MeetupCreate, db: Session = Depends(get_db)):
 
 
 @router.patch("/{meetup_id}", response_model=MeetupOut)
-def update_meetup(meetup_id: int, payload: MeetupUpdate, db: Session = Depends(get_db)):
+def update_meetup(meetup_id: int, payload: MeetupUpdate, db: Session = Depends(get_db), x_user_token: str | None = Header(default=None)):
     meetup = _lock_meetup(db, meetup_id)
     if not meetup:
         raise HTTPException(status_code=404, detail="모임을 찾을 수 없습니다.")
     if meetup.host_id != payload.host_id:
         raise HTTPException(status_code=403, detail="모임 호스트만 수정할 수 있습니다.")
+    host = db.get(User, meetup.host_id)
+    if host:
+        check_user(host, x_user_token)
 
     updates = payload.model_dump(exclude_unset=True)
     updates.pop("host_id", None)
@@ -182,7 +187,7 @@ def update_meetup(meetup_id: int, payload: MeetupUpdate, db: Session = Depends(g
 
 
 @router.post("/{meetup_id}/participants", response_model=ParticipantOut, status_code=201)
-def join_meetup(meetup_id: int, payload: ParticipantCreate, db: Session = Depends(get_db)):
+def join_meetup(meetup_id: int, payload: ParticipantCreate, db: Session = Depends(get_db), x_user_token: str | None = Header(default=None)):
     # 모임 행을 잠가서, 동시에 여럿이 눌러도 한 명씩 정원을 확인한다
     meetup = _lock_meetup(db, meetup_id)
     if not meetup:
@@ -190,6 +195,10 @@ def join_meetup(meetup_id: int, payload: ParticipantCreate, db: Session = Depend
     user = db.get(User, payload.user_id)
     if not user:
         raise HTTPException(status_code=404, detail="이용자를 찾을 수 없습니다.")
+    check_user(user, x_user_token)
+    banned = db.query(MeetupBan.id).filter(MeetupBan.meetup_id == meetup_id, MeetupBan.user_id == payload.user_id).first()
+    if banned:
+        raise HTTPException(status_code=403, detail="모임장이 내보낸 모임이라 다시 참여할 수 없어요.")
 
     existing = (
         db.query(Participant)
@@ -241,8 +250,12 @@ def join_meetup(meetup_id: int, payload: ParticipantCreate, db: Session = Depend
 
 
 @router.delete("/{meetup_id}/participants/{user_id}")
-def leave_meetup(meetup_id: int, user_id: int, db: Session = Depends(get_db)):
-    """모임에서 나간다. 호스트는 나갈 수 없다 (모임이 주인 없이 남지 않게)."""
+def leave_meetup(meetup_id: int, user_id: int, db: Session = Depends(get_db), x_user_token: str | None = Header(default=None)):
+    """모임에서 나가거나, 모임장이 참여자를 내보낸다.
+
+    - 본인이 보내면 '나가기'. 호스트는 나갈 수 없다 (모임이 주인 없이 남지 않게).
+    - 모임장이 자기 열쇠로 다른 사람을 지정하면 '내보내기'. 내보낸 사람은 같은 모임에 다시 참여할 수 없다.
+    """
     meetup = _lock_meetup(db, meetup_id)
     if not meetup:
         raise HTTPException(status_code=404, detail="모임을 찾을 수 없습니다.")
@@ -253,12 +266,22 @@ def leave_meetup(meetup_id: int, user_id: int, db: Session = Depends(get_db)):
     )
     if not row:
         raise HTTPException(status_code=404, detail="이 모임에 참여하고 있지 않아요.")
-    if meetup.host_id == user_id:
-        raise HTTPException(status_code=400, detail="호스트는 모임에서 나갈 수 없어요.")
+
+    actor = actor_from_token(db, x_user_token)
+    kicked = actor is not None and actor.user_id == meetup.host_id and user_id != meetup.host_id
+    if not kicked:
+        target = db.get(User, user_id)
+        if target:
+            check_user(target, x_user_token)
+        if meetup.host_id == user_id:
+            raise HTTPException(status_code=400, detail="호스트는 모임에서 나갈 수 없어요.")
+
     db.delete(row)
+    if kicked and not db.query(MeetupBan.id).filter(MeetupBan.meetup_id == meetup_id, MeetupBan.user_id == user_id).first():
+        db.add(MeetupBan(meetup_id=meetup_id, user_id=user_id))
     db.commit()
     count = db.query(Participant).filter(Participant.meetup_id == meetup_id).count()
-    return {"ok": True, "meetup_id": meetup_id, "user_id": user_id, "participant_count": count}
+    return {"ok": True, "meetup_id": meetup_id, "user_id": user_id, "participant_count": count, "kicked": kicked}
 
 
 @router.get("/{meetup_id}/participants", response_model=list[ParticipantOut])
@@ -306,12 +329,13 @@ def list_messages(meetup_id: int, db: Session = Depends(get_db)):
 
 
 @router.post("/{meetup_id}/messages", response_model=MessageOut, status_code=201)
-def post_message(meetup_id: int, payload: MessageCreate, db: Session = Depends(get_db)):
+def post_message(meetup_id: int, payload: MessageCreate, db: Session = Depends(get_db), x_user_token: str | None = Header(default=None)):
     if not db.get(Meetup, meetup_id):
         raise HTTPException(status_code=404, detail="모임을 찾을 수 없습니다.")
     user = db.get(User, payload.user_id)
     if not user:
         raise HTTPException(status_code=404, detail="이용자를 찾을 수 없습니다.")
+    check_user(user, x_user_token)
 
     joined = (
         db.query(Participant)

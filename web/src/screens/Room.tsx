@@ -66,7 +66,11 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
     setLoadError("");
     setNotFound(false);
     lastCount.current = 0;
-    Promise.all([getMeetup(meetupId), listMembers(meetupId), listTalks(meetupId)])
+    // 보통은 세 개를 한꺼번에 부르고, 서버가 한 번 삐끗하면(잠에서 깨는 중 등) 하나씩 다시 부른다
+    const together = () => Promise.all([getMeetup(meetupId), listMembers(meetupId), listTalks(meetupId)]);
+    const oneByOne = async () => [await getMeetup(meetupId), await listMembers(meetupId), await listTalks(meetupId)] as const;
+    together()
+      .catch(oneByOne)
       .then(([m, ps, ts]) => {
         if (!alive) return;
         setMeetup(m);
@@ -167,6 +171,23 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
       onChanged?.();
     } catch (error) {
       setActionError(error instanceof SaveError ? error.message : "나가지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // 모임장만: 참여자 내보내기. 내보낸 사람은 이 모임에 다시 들어올 수 없다 (서버가 막는다)
+  async function kick(m: Member) {
+    if (!me || !meetup || !isHost) return;
+    if (!confirm(`${m.nickname ?? "이 참여자"}님을 모임에서 내보낼까요? 내보내면 이 모임에 다시 참여할 수 없어요.`)) return;
+    setBusy(true);
+    setActionError("");
+    try {
+      await leaveMeetup(meetupId, m.user_id);
+      setMembers(await listMembers(meetupId));
+      onChanged?.();
+    } catch (error) {
+      setActionError(error instanceof SaveError ? error.message : "내보내지 못했어요. 잠시 뒤 다시 시도해 주세요.");
     } finally {
       setBusy(false);
     }
@@ -295,6 +316,11 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
                 {memberLabel(m)}
                 {m.user_id === meetup.host_id && <span className="badge me">모임장</span>}
                 {me?.user_id === m.user_id && <span className="badge ai">나</span>}
+                {isHost && m.user_id !== meetup.host_id && (
+                  <button className="kick" onClick={() => kick(m)} disabled={busy} aria-label={`${m.nickname ?? "참여자"} 내보내기`}>
+                    내보내기
+                  </button>
+                )}
               </li>
             ))}
           </ul>

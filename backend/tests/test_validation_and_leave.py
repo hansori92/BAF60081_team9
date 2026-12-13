@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from app.database import SessionLocal  # noqa: E402
 from app.main import app  # noqa: E402
+from _auth_client import AuthTestClient  # noqa: E402
 from app.models import Meetup  # noqa: E402
 
 
@@ -24,7 +25,7 @@ def soon(hours: int = 48) -> str:
 class ValidationAndLeaveTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.client_cm = TestClient(app)
+        cls.client_cm = AuthTestClient(app)
         cls.client = cls.client_cm.__enter__()
 
     @classmethod

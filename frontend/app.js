@@ -11,8 +11,12 @@ const UserStore = {
       return null;
     }
   },
+  // 합류(POST /users) 응답에만 본인 확인 열쇠(token)가 온다. 내 정보 수정 응답에는 없으므로
+  // 같은 사람으로 다시 저장할 때 원래 열쇠를 지키고 간다.
   set(user) {
-    localStorage.setItem(this.key, JSON.stringify(user));
+    const prev = this.get();
+    const keep = prev && prev.token && !user.token && prev.user_id === user.user_id ? { token: prev.token } : {};
+    localStorage.setItem(this.key, JSON.stringify({ ...user, ...keep }));
   },
   clear() {
     localStorage.removeItem(this.key);
@@ -41,6 +45,12 @@ async function api(path, options = {}) {
   // GET에 Content-Type을 붙이면 CORS preflight가 발생해 로컬에서 멈출 수 있음
   if (method !== "GET" && method !== "HEAD" && !headers["Content-Type"]) {
     headers["Content-Type"] = "application/json";
+  }
+  // 글쓰기·참여·나가기·수정처럼 '누가' 하는지가 중요한 요청에 본인 확인 열쇠를 붙인다
+  // (예전에 합류해 열쇠가 없는 사람은 그냥 보낸다. 서버도 그대로 받아 준다)
+  const token = UserStore.get()?.token;
+  if (token && method !== "GET" && method !== "HEAD" && !headers["X-User-Token"]) {
+    headers["X-User-Token"] = token;
   }
   if (!wakeTimer && !wakeEl) wakeTimer = setTimeout(showWakeNotice, 4000);
   let res;

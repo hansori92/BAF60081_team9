@@ -89,6 +89,12 @@ class UserOut(BaseModel):
     created_at: datetime
 
 
+class UserCreatedOut(UserOut):
+    """합류(POST /users) 응답에만 본인 확인 열쇠가 한 번 담긴다. 다른 응답에는 절대 넣지 않는다."""
+
+    token: str
+
+
 class ActivityCreate(BaseModel):
     """이용자가 직접 올리는 활동(러닝). source는 받지 않고 서버가 'user'로 고정한다."""
 

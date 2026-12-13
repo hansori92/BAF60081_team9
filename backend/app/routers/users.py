@@ -1,24 +1,28 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from app.auth import check_user, new_token
 from app.database import get_db
 from app.models import User
-from app.schemas import UserCreate, UserOut, UserUpdate
+from app.schemas import UserCreate, UserCreatedOut, UserOut, UserUpdate
 
 router = APIRouter(prefix="/users", tags=["users"])
 
 
-@router.post("", response_model=UserOut, status_code=201)
+@router.post("", response_model=UserCreatedOut, status_code=201)
 def create_user(payload: UserCreate, db: Session = Depends(get_db)):
+    """합류. 응답의 token(본인 확인 열쇠)은 이때 한 번만 준다. 브라우저에 저장해 두고
+    글쓰기·참여·나가기·수정 요청에 X-User-Token 머리글로 보낸다 (app/auth.py)."""
     taken = db.query(User.user_id).filter(func.lower(User.nickname) == payload.nickname.lower()).first()
     if taken:
         raise HTTPException(status_code=409, detail="이미 사용 중인 닉네임이에요. 다른 닉네임을 써 주세요.")
-    user = User(**payload.model_dump())
+    token, token_hash = new_token()
+    user = User(**payload.model_dump(), token_hash=token_hash)
     db.add(user)
     db.commit()
     db.refresh(user)
-    return user
+    return UserCreatedOut(**UserOut.model_validate(user).model_dump(), token=token)
 
 
 @router.get("", response_model=list[UserOut])
@@ -35,14 +39,20 @@ def get_user(user_id: int, db: Session = Depends(get_db)):
 
 
 @router.patch("/{user_id}", response_model=UserOut)
-def update_user(user_id: int, payload: UserUpdate, db: Session = Depends(get_db)):
+def update_user(
+    user_id: int,
+    payload: UserUpdate,
+    db: Session = Depends(get_db),
+    x_user_token: str | None = Header(default=None),
+):
     """내 정보 수정. 조건이 있는 모임에 참여하려고 연령대·성별을 나중에 채울 때 쓴다.
 
-    같은 user_id를 유지하므로 이미 참여한 모임·메시지는 그대로 남는다.
+    같은 user_id를 유지하므로 이미 참여한 모임·메시지는 그대로 남는다. 본인만 고칠 수 있다.
     """
     user = db.get(User, user_id)
     if not user:
         raise HTTPException(status_code=404, detail="이용자를 찾을 수 없습니다.")
+    check_user(user, x_user_token)
 
     updates = payload.model_dump(exclude_unset=True)
     for key, value in updates.items():

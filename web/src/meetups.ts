@@ -59,21 +59,29 @@ export function fmtMeetAt(s: string | null) {
 // ── 모임 저장 (모임 초안 → POST /users, POST /meetups) ─────────────────
 // 모임을 만들려면 모임장(host_id)이 필요하다. 처음 한 번 닉네임으로 이용자를 만들고 이 브라우저에 기억해 둔다.
 
-export type Me = { user_id: number; nickname: string };
+// token: 합류할 때 서버가 한 번 주는 본인 확인 열쇠. 글쓰기·참여·나가기 요청에 X-User-Token으로 보낸다.
+// (열쇠가 생기기 전에 만든 예전 이용자는 token이 없고, 서버도 그대로 받아 준다)
+export type Me = { user_id: number; nickname: string; token?: string };
 const ME_KEY = "gachi.me";
 
 export function getMe(): Me | null {
   try {
     const v = JSON.parse(localStorage.getItem(ME_KEY) || "null");
-    return v && typeof v.user_id === "number" && typeof v.nickname === "string" ? v : null;
+    if (!v || typeof v.user_id !== "number" || typeof v.nickname !== "string") return null;
+    return { user_id: v.user_id, nickname: v.nickname, ...(typeof v.token === "string" ? { token: v.token } : {}) };
   } catch {
     return null;
   }
 }
 
+function authHeaders(): Record<string, string> {
+  const token = getMe()?.token;
+  return token ? { "X-User-Token": token } : {};
+}
+
 export function saveMe(me: Me | null) {
   try {
-    if (me) localStorage.setItem(ME_KEY, JSON.stringify({ user_id: me.user_id, nickname: me.nickname }));
+    if (me) localStorage.setItem(ME_KEY, JSON.stringify({ user_id: me.user_id, nickname: me.nickname, ...(me.token ? { token: me.token } : {}) }));
     else localStorage.removeItem(ME_KEY);
   } catch {
     // 저장소를 못 쓰는 브라우저(사생활 보호 모드 등)는 이번 접속 동안만 기억한다
@@ -111,7 +119,7 @@ async function send<T>(path: string, body: unknown): Promise<T> {
   try {
     const res = await fetch(`${API_BASE}${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...authHeaders() },
       body: JSON.stringify(body),
       signal: ctrl.signal,
     });
@@ -141,7 +149,8 @@ async function request<T>(method: "GET" | "DELETE", path: string, timeoutMs = 15
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch(`${API_BASE}${path}`, { method, signal: ctrl.signal });
+    // GET에는 열쇠를 붙이지 않는다 (필요 없고, 붙이면 브라우저가 사전 확인 요청을 한 번 더 보낸다)
+    const res = await fetch(`${API_BASE}${path}`, { method, signal: ctrl.signal, headers: method === "GET" ? undefined : authHeaders() });
     const payload = await res.json().catch(() => null);
     if (!res.ok) throw new SaveError(res.status, typeof payload?.detail === "string" ? payload.detail : `요청이 실패했어요 (${res.status}). 잠시 뒤 다시 시도해 주세요.`);
     return payload as T;
@@ -161,7 +170,8 @@ export async function getMeetup(id: number): Promise<MeetupFull | null> {
 export const listMembers = (id: number) => request<Member[]>("GET", `/meetups/${id}/participants`, 30000);
 export const listTalks = (id: number) => request<Talk[]>("GET", `/meetups/${id}/messages`, 30000);
 export const joinMeetup = (id: number, userId: number) => send<Member>(`/meetups/${id}/participants`, { user_id: userId });
-export const leaveMeetup = (id: number, userId: number) => request<{ ok: boolean }>("DELETE", `/meetups/${id}/participants/${userId}`);
+// 본인이면 '나가기', 모임장이 다른 사람을 지정하면 '내보내기' (내보낸 사람은 다시 못 들어온다)
+export const leaveMeetup = (id: number, userId: number) => request<{ ok: boolean; kicked?: boolean }>("DELETE", `/meetups/${id}/participants/${userId}`);
 export const sendTalk = (id: number, userId: number, body: string) => send<Talk>(`/meetups/${id}/messages`, { user_id: userId, body });
 
 // 참여자 표시: "닉네임 · 30대(여)" (연령대·성별이 없으면 닉네임만)

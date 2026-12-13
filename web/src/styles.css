@@ -797,3 +797,6 @@ body.has-tray .foot { padding-bottom: 120px; }
   .top-in { height: auto; padding-top: 12px; padding-bottom: 10px; flex-wrap: wrap; }
   .tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px 20px; width: 100%; }
 }
+/* 모임장의 '내보내기' (참여자 줄 오른쪽 끝) */
+.members .kick { margin-left: auto; background: none; border: 0; padding: 2px 4px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.members .kick:hover:not(:disabled) { color: var(--red); }

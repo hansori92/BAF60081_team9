@@ -1,11 +1,12 @@
 import json
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from sqlalchemy import case, func
 from sqlalchemy.orm import Session
 
 from app.activity_filters import filter_query
+from app.auth import check_user
 from app.database import get_db
 from app.models import Activity, Like, Meetup, Participant, User, now_kst
 from app.schemas import (
@@ -132,14 +133,21 @@ def create_activity(payload: ActivityCreate, db: Session = Depends(get_db)):
 
 
 @router.post("/{activity_id}/likes", status_code=201)
-def like_activity(activity_id: int, payload: LikeCreate, db: Session = Depends(get_db)):
+def like_activity(
+    activity_id: int,
+    payload: LikeCreate,
+    db: Session = Depends(get_db),
+    x_user_token: str | None = Header(default=None),
+):
     activity = db.get(Activity, activity_id)
     if not activity:
         raise HTTPException(status_code=404, detail="활동을 찾을 수 없습니다.")
     # 없는 이용자면 PostgreSQL 외래키 오류(500)가 나므로 먼저 404로 알려 준다
     # (DB를 정리한 뒤 휴대폰에 예전 계정이 남아 있을 때 생길 수 있다)
-    if not db.get(User, payload.user_id):
+    liker = db.get(User, payload.user_id)
+    if not liker:
         raise HTTPException(status_code=404, detail="이용자를 찾을 수 없습니다.")
+    check_user(liker, x_user_token)
     existing = (
         db.query(Like)
         .filter(Like.activity_id == activity_id, Like.user_id == payload.user_id)

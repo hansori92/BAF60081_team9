@@ -75,6 +75,10 @@ _ADDED_COLUMNS = {
         "image_text_model": "VARCHAR(64)",
         "image_text_at": "TIMESTAMP",
     },
+    # 2026-12 본인 확인 열쇠 (app/auth.py). 예전 이용자는 비어 있고 그대로 쓸 수 있다
+    "users": {
+        "token_hash": "VARCHAR(64)",
+    },
 }
 
 

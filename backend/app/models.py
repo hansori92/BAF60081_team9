@@ -25,6 +25,8 @@ class User(Base):
     preferred_types: Mapped[str | None] = mapped_column(String(128))
     preferred_regions: Mapped[str | None] = mapped_column(String(128))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now_kst)
+    # 본인 확인 열쇠의 sha256 (app/auth.py). 열쇠가 생기기 전에 만든 이용자는 비어 있다
+    token_hash: Mapped[str | None] = mapped_column(String(64), index=True)
 
     hosted_meetups = relationship("Meetup", back_populates="host")
     participations = relationship("Participant", back_populates="user")
@@ -105,6 +107,18 @@ class Participant(Base):
 
     meetup = relationship("Meetup", back_populates="participants")
     user = relationship("User", back_populates="participations")
+
+
+class MeetupBan(Base):
+    """모임장이 내보낸 사람. 같은 모임에 다시 참여할 수 없다."""
+
+    __tablename__ = "meetup_bans"
+    __table_args__ = (UniqueConstraint("meetup_id", "user_id", name="uq_meetup_ban"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    meetup_id: Mapped[int] = mapped_column(ForeignKey("meetups.meetup_id"), nullable=False)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.user_id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now_kst)
 
 
 class Like(Base):

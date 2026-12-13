@@ -3,6 +3,16 @@
 Base URL 예시: `https://YOUR_SERVICE.onrender.com`  
 Swagger UI: `{BASE}/docs`
 
+## 본인 확인 열쇠 (2026-12)
+
+로그인이 없어서 예전에는 요청에 담긴 `user_id`만 믿었다 (남의 번호로 글쓰기·내보내기가 가능했음).
+
+- `POST /users` 응답에 `token`이 **한 번만** 온다. 브라우저에 저장해 둔다 (다른 응답에는 절대 오지 않는다).
+- 아래 요청은 머리글 `X-User-Token: <token>`을 함께 보낸다. 열쇠가 없거나 다른 사람 것이면 `401`.
+  - `POST /meetups`(모임장), `PATCH /meetups/{id}`(모임장), `POST /meetups/{id}/participants`, `DELETE /meetups/{id}/participants/{user_id}`, `POST /meetups/{id}/messages`, `PATCH /users/{id}`, `POST /activities/{id}/likes`
+- 열쇠가 생기기 전에 합류한 이용자(DB의 `token_hash`가 비어 있음)는 예전처럼 열쇠 없이 쓸 수 있다.
+- `frontend/app.js`의 `api()`와 `web/src/meetups.ts`가 자동으로 붙인다. 서버는 열쇠의 sha256만 저장한다 (`app/auth.py`).
+
 ## POST /users
 
 QR 이용자 등록. `gender`는 `남`·`여`, `age_group`은 `20대`·`30대`·`40대`·`50대 이상`만 받는다(그 외 `422`). 빈 값이나 `선택 안 함`은 `null`로 저장. 같은 닉네임(대소문자·앞뒤 공백 무시)은 `409`.
@@ -19,7 +29,7 @@ QR 이용자 등록. `gender`는 `남`·`여`, `age_group`은 `20대`·`30대`·
 }
 ```
 
-**응답** `201` — `user_id`, `nickname`, …
+**응답** `201` — `user_id`, `nickname`, …, `token`(본인 확인 열쇠, 이때 한 번만)
 
 ## GET /users/{user_id} · PATCH /users/{user_id}
 
@@ -112,9 +122,12 @@ QR 이용자 등록. `gender`는 `남`·`여`, `age_group`은 `20대`·`30대`·
 
 ## DELETE /meetups/{meetup_id}/participants/{user_id}
 
-모임 나가기. 호스트는 나갈 수 없다(`400`). 참여하지 않은 이용자·없는 모임은 `404`.
+모임 나가기 또는 내보내기. 참여하지 않은 이용자·없는 모임은 `404`.
 
-**응답** `200` — `{"ok": true, "meetup_id": 3, "user_id": 2, "participant_count": 3}`
+- 본인 열쇠로 보내면 **나가기**. 호스트는 나갈 수 없다(`400`).
+- 모임장 열쇠로 다른 참여자를 지정하면 **내보내기**. 내보낸 사람은 같은 모임에 다시 참여할 수 없다(`403`, 테이블 `meetup_bans`).
+
+**응답** `200` — `{"ok": true, "meetup_id": 3, "user_id": 2, "participant_count": 3, "kicked": false}`
 
 ## POST /meetups/{meetup_id}/participants
 
