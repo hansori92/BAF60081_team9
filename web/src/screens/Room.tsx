@@ -18,20 +18,15 @@ import {
   leaveMeetup,
   listMembers,
   listTalks,
-  makeMoveCode,
   markSeen,
   memberLabel,
-  myMeetups,
-  readMoveCode,
   rememberRoom,
   roomUrl,
   saveMe,
   sendTalk,
-  whoAmI,
   type Me,
   type MeetupFull,
   type Member,
-  type MyRoom,
   type Talk,
 } from "../meetups";
 
@@ -528,34 +523,16 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
   );
 }
 
-// 내 모임: 내가 만들거나 들어간 모임. 열쇠가 있으면 서버 목록(GET /users/me/meetups)과 합친다 (다른 기기에서도 보이게).
+// 내 모임: 이 브라우저에서 만들거나 들어간 모임
 // 다가오는 모임 몇 개는 마지막 메시지와 안 읽은 수를 함께 보여 준다.
 const PREVIEW_ROOMS = 8;
 
 type Preview = { last: Talk | null; unread: number };
 
 export function MyRooms({ items }: { items: Activity[] }) {
-  const [me, setMe] = useState<Me | null>(() => getMe());
-  const [all, setAll] = useState<MyRoom[]>(() => getMyRooms());
+  const me = useMemo(() => getMe(), []);
+  const all = useMemo(() => getMyRooms(), []);
   const [previews, setPreviews] = useState<Record<number, Preview>>({});
-
-  // 서버에 있는 내 모임을 이 브라우저 목록에 채워 넣는다 (예전 이용자처럼 열쇠가 없으면 건너뜀)
-  useEffect(() => {
-    if (!me?.token) return;
-    let alive = true;
-    myMeetups()
-      .then((list) => {
-        if (!alive) return;
-        [...list].reverse().forEach((m) => rememberRoom(m));
-        setAll(getMyRooms());
-      })
-      .catch(() => {
-        /* 서버가 잠들어 있으면 이 브라우저 목록만 보여 준다 */
-      });
-    return () => {
-      alive = false;
-    };
-  }, [me]);
 
   // 다가오는 모임은 가까운 순(시간 미정은 그 뒤), 끝난 모임은 맨 아래에 최근 순
   const time = (s: string | null) => (s ? new Date(s).getTime() : Infinity);
@@ -644,90 +621,6 @@ export function MyRooms({ items }: { items: Activity[] }) {
           })}
         </ul>
       )}
-      <MoveDevice me={me} onMoved={(m) => setMe(m)} />
     </section>
-  );
-}
-
-// 다른 기기로 옮기기: 이 기기의 닉네임(열쇠 포함)을 코드로 보여 주고, 다른 기기에서 그 코드를 붙여 넣으면 같은 닉네임으로 쓴다
-function MoveDevice({ me, onMoved }: { me: Me | null; onMoved: (m: Me) => void }) {
-  const [show, setShow] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const myCode = me ? makeMoveCode(me) : null;
-
-  function copy() {
-    if (!myCode) return;
-    navigator.clipboard?.writeText(myCode);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
-  }
-
-  async function load(e: React.FormEvent) {
-    e.preventDefault();
-    const parsed = readMoveCode(code);
-    if (!parsed) {
-      setMsg({ ok: false, text: "코드 모양이 아니에요. GACHI- 로 시작하는 글자를 통째로 붙여 넣어 주세요." });
-      return;
-    }
-    if (me && me.user_id !== parsed.user_id && !confirm(`지금 이 기기는 ${me.nickname}(으)로 쓰고 있어요. ${parsed.nickname}(으)로 바꿀까요?`)) return;
-    setBusy(true);
-    setMsg(null);
-    try {
-      const server = await whoAmI(parsed.token!);
-      if (server.user_id !== parsed.user_id) throw new SaveError(401, "코드가 맞지 않아요.");
-      const moved: Me = { user_id: server.user_id, nickname: server.nickname, token: parsed.token };
-      saveMe(moved);
-      onMoved(moved);
-      setCode("");
-      setMsg({ ok: true, text: `이제 이 기기에서도 ${moved.nickname}(으)로 쓸 수 있어요. 내 모임을 불러오는 중이에요.` });
-    } catch (error) {
-      setMsg({ ok: false, text: error instanceof SaveError ? error.message : "확인하지 못했어요. 잠시 뒤 다시 시도해 주세요." });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="move-device">
-      <h3>다른 기기에서 쓰기</h3>
-      {me && myCode ? (
-        <div>
-          <p className="small muted">
-            폰에서 만든 닉네임을 노트북에서도 쓰고 싶다면, 이 코드를 복사해서 다른 기기의 이 화면에 붙여 넣으세요.
-          </p>
-          {show ? (
-            <>
-              <p className="move-warn small">⚠️ 이 코드를 가진 사람은 {me.nickname}님 이름으로 글을 쓸 수 있어요. 내 기기끼리만 옮기고 남에게 보내지 마세요.</p>
-              <div className="talk-form move-code">
-                <input readOnly value={myCode} aria-label="옮기기 코드" onFocus={(e) => e.currentTarget.select()} />
-                <button className="btn" type="button" onClick={copy}>
-                  {copied ? "✓ 복사했어요" : "복사"}
-                </button>
-              </div>
-            </>
-          ) : (
-            <button className="btn-ghost sm" type="button" onClick={() => setShow(true)}>
-              옮기기 코드 보기
-            </button>
-          )}
-        </div>
-      ) : me ? (
-        <p className="small muted">{me.nickname}님은 옮기기 기능이 생기기 전에 만든 닉네임이라 다른 기기로 옮길 수 없어요.</p>
-      ) : null}
-      <form className="talk-form move-load" onSubmit={load}>
-        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="다른 기기에서 받은 코드 (GACHI-…)" aria-label="옮기기 코드 붙여 넣기" />
-        <button className="btn-ghost" disabled={busy || !code.trim()}>
-          {busy ? "확인 중…" : "불러오기"}
-        </button>
-      </form>
-      {msg && (
-        <p className={msg.ok ? "move-ok small" : "talk-error"} role={msg.ok ? "status" : "alert"}>
-          {msg.text}
-        </p>
-      )}
-    </div>
   );
 }
