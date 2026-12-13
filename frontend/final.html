@@ -760,28 +760,29 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
       <span class="rubric">평가 10%</span>
       <span class="time">권장 11:30 – 12:50 (1분 20초)</span>
     </div>
-    <p class="msg">속도·신뢰성·무료 한도·개인정보를 감이 아니라 수치 목표(SLO)와 6종 코드 가드레일로 고정하고, 백엔드 자동 테스트 230개로 검증했습니다.</p>
+    <p class="msg">속도·신뢰성·무료 한도·개인정보를 감이 아니라 수치 목표(SLO)와 6종 코드 가드레일로 고정하고, 백엔드 자동 테스트 230개 이상으로 검증했습니다.</p>
 
     <div class="grid2">
       <div class="card">
-        <span class="tag">목표 (SLO · <code>docs/ai/NFR.md</code> 12/08 기준)</span>
+        <span class="tag">목표(SLO)와 실측 (배포 서버 · 12/13 기준)</span>
         <div class="tw" style="margin-top:8px">
           <table>
-            <thead><tr><th>영역</th><th>목표 수치</th><th>확인 수단</th></tr></thead>
+            <thead><tr><th>영역</th><th>목표 수치</th><th>실측</th></tr></thead>
             <tbody>
-              <tr><td>응답 속도</td><td><code>/ai/ask</code> p95 <b>≤ 8초</b> · <code>/ai/parse</code> p95 <b>≤ 3초</b></td><td><code>#ops</code> · <code>/ai/metrics</code></td></tr>
-              <tr><td>신뢰성</td><td>AI 요청 성공률 <b>≥ 95%</b> (보호 차단 제외)</td><td><code>/ai/metrics</code></td></tr>
-              <tr><td>지속가능성</td><td>일일 일반 한도 <b>≤ 400건</b> (무료 500 중 100건 발표 예비)</td><td><code>/health/deep</code></td></tr>
-              <tr><td>데이터 신선도</td><td>자료 나이 <b>≤ 36시간</b> (매일 05:17 자동 수집)</td><td>화면 상단 · <code>/health/deep</code></td></tr>
-              <tr><td>할루시네이션</td><td>평가 30문항 지어낸 행사 <b>0건</b> · q28 주입 방어</td><td><code>eval_rag.py</code></td></tr>
-              <tr><td>보안·개인정보</td><td>IP 1분 <b>10회</b> · 전체 <b>30회</b> / 민감정보 전송 <b>0건</b></td><td><code>test_nonfunctional.py</code></td></tr>
+              <tr><td>응답 속도</td><td><code>/ai/ask</code> p95 <b>≤ 8초</b> · <code>/ai/parse</code> p95 <b>≤ 3초</b></td><td><b>✕ 미달</b> 8.7초 · 4.6초</td></tr>
+              <tr><td>신뢰성</td><td>AI 요청 성공률 <b>≥ 95%</b> (보호 차단 제외)</td><td>✓ 99.0%</td></tr>
+              <tr><td>지속가능성</td><td>일일 일반 한도 <b>≤ 400건</b> (무료 500 중 100건 발표 예비)</td><td>✓ 22건</td></tr>
+              <tr><td>데이터 신선도</td><td>자료 나이 <b>≤ 36시간</b> (매일 자동 수집)</td><td>✓ 16시간</td></tr>
+              <tr><td>할루시네이션</td><td>평가 30문항 지어낸 행사 <b>0건</b> · q28 주입 방어</td><td>30회 중 29회 정상 · q28 3/3</td></tr>
+              <tr><td>보안·개인정보</td><td>IP 1분 <b>10회</b> · 전체 <b>30회</b> / 민감정보 전송 <b>0건</b></td><td>✓ 429 차단 · 테스트 통과</td></tr>
             </tbody>
           </table>
         </div>
+        <p style="margin-top:8px"><b>속도 미달 이유</b>: ① AI 답변 생성이 1.0~5.5초로 들쭉날쭉 ② DB는 서울·서버는 미국(Gemini의 지역 제한으로 이전) → 왕복 1번 약 0.13초(추정)가 여러 번 쌓임</p>
       </div>
 
       <div class="card">
-        <span class="tag">가드레일 6종 &amp; 최적화 전후 (테스트 230개 통과)</span>
+        <span class="tag">가드레일 6종 &amp; 최적화 전후 (테스트 230개 이상 통과)</span>
         <ul style="margin-top:6px">
           <li><b>분당 한도 · 하루 예산</b>: IP 10/분·전체 30/분 429 차단, 일반 400건 + 발표 우선 토큰(<code>AI_PRIORITY_TOKEN</code>) 100건 분리(<code>ai_logs</code> 집계).</li>
           <li><b>시간 예산</b>: 단계별 20초(최악 60초+) → 질문 1회 <b>전체 18초</b>(조건 추출 6초), 남은 시간 1초 미만이면 예비 모델 생략.</li>
@@ -800,11 +801,11 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
         </div>
       </div>
     </div>
-    <p class="src-note">12/08 배포 전 기준선(<code>measure_nfr.py</code>): 첫 요청 <code>/health</code> 46.7초(콜드 스타트), 깨어난 뒤 <code>/health</code> p50 175ms / p95 322ms, <code>/activities?limit=2000</code> p50 2.17초 / p95 2.58초(611KB, br 압축 약 88KB). (<code>docs/ai/NFR.md</code>)</p>
+    <p class="src-note">실측: 배포 서버 <code>/ai/metrics</code> 최근 7일 97건·<code>/health/deep</code>(12/13 11:46), 할루시네이션은 대표 10문항×3회(12/07). 12/08 배포 전 기준선(<code>measure_nfr.py</code>): 첫 요청 <code>/health</code> 46.7초(콜드 스타트), 깨어난 뒤 <code>/health</code> p50 175ms / p95 322ms, <code>/activities?limit=2000</code> p50 2.17초 / p95 2.58초(611KB, br 압축 약 88KB). (<code>docs/ai/NFR.md</code>)</p>
   </div>
 
   <div class="slide" data-name="05 비기능 · 실측·로컬LLM · 한계" data-t1="770" style="margin-top:24px">
-    <div class="cont"><span class="num">05</span><b>비기능</b><span>실측·로컬 LLM 비교 자리표시 &amp; 남은 한계·운영 보완안</span></div>
+    <div class="cont"><span class="num">05</span><b>비기능</b><span>실측·로컬 LLM 비교 &amp; 남은 한계·운영 보완안</span></div>
     <div class="grid2">
       <div data-slot="nfr-measured">
         <div class="card" style="margin-top:0">
@@ -839,7 +840,6 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
         </div>
       </div>
     </div>
-    </div>
 
     <div class="tw" style="margin-top:16px">
       <table>
@@ -847,7 +847,7 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
         <tbody>
           <tr><td><b>본인 인증 없음</b></td><td><code>user_id</code>만으로 수정·탈퇴·<code>/ai/feedback</code> 덮어쓰기 가능, <code>GET /users</code> 공개</td><td>합류 시 임의 세션 토큰 발급 및 수정·탈퇴·평가 권한 검증, 개인 목록 비공개</td></tr>
           <tr><td><b>메모리 캐시 휘발</b></td><td>서버 재배포·15분 슬립 시 LRU 캐시(256개) 초기화</td><td>Redis/DB 영속 캐시 도입 + 배포 직후 시연·인기 질의 자동 워밍업</td></tr>
-          <tr><td><b>무료 티어 슬립·첫 화면 2초</b></td><td>keep-warm만으로 슬립 완벽 방지 불가(46.7초 실측), 목록 2.17초</td><td>상시 유료 인스턴스 전환 + <code>/activities</code> 60초 캐시 및 응답 필드 경량화</td></tr>
+          <tr><td><b>무료 티어 슬립·첫 화면 2초</b></td><td>깨우기 작업을 10분마다로 걸었지만 GitHub가 하루 1~3번만 실행 → 첫 접속 40초대(46.7초·42.7초 실측), 목록 2.17초</td><td>상시 유료 인스턴스 전환 + <code>/activities</code> 60초 캐시 및 응답 필드 경량화</td></tr>
           <tr><td><b>IP 기반 한도의 스푸핑 여지</b></td><td><code>X-Forwarded-For</code> 변조 가능(전체 30/분·하루 예산이 방어)</td><td>신뢰 프록시 홉 제한 + 로그인 토큰 기준 레이트 리밋 병행</td></tr>
         </tbody>
       </table>
