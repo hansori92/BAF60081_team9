@@ -5,6 +5,7 @@ import Search from "./screens/Search";
 import Ask from "./screens/Ask";
 import Draft from "./screens/Draft";
 import Ops from "./screens/Ops";
+import Room, { MyRooms } from "./screens/Room";
 import { capturePriorityToken, getDeepHealth, type Freshness } from "./api";
 import { DetailPanel } from "./components";
 import { MeetupContext, loadMeetups, type MeetupIndex } from "./meetups";
@@ -16,6 +17,7 @@ const TABS: [string, string, string][] = [
   ["search", "찾아볼래?", "조건·취향으로 행사 찾기"],
   ["ask", "물어볼래?", "AI가 근거와 함께 답해요"],
   ["draft", "모여볼래?", "AI 초안으로 모임 열기"],
+  ["rooms", "얘기해볼래?", "내 모임에서 모임톡"],
 ];
 // 발표자 보기를 켜면 나오는 탭. 주소(#ops)로는 언제든 열 수 있다.
 const PRESENTER_TABS: [string, string, string][] = [["ops", "운영 지표", "사용량·속도·자료 신선도"]];
@@ -48,6 +50,9 @@ function readHash(): { tab: string; id: number | null; ids?: number[] } {
   const h = location.hash.replace(/^#\/?/, "");
   const m = h.match(/^draft(?:-(\d+)|\?id=(\d+))?$/);
   if (m) return { tab: "draft", id: m[1] || m[2] ? Number(m[1] ?? m[2]) : null };
+  // 모임방 초대 링크는 '#room-12'
+  const r = h.match(/^room-(\d+)$/);
+  if (r) return { tab: "room", id: Number(r[1]) };
   const p = h.match(/^pick-(\d+(?:-\d+){0,4})$/);
   if (p) return { tab: "pick", id: null, ids: p[1].split("-").map(Number) };
   const tab = h.split("?")[0];
@@ -96,6 +101,9 @@ export default function App() {
     location.hash = `#draft-${a.activity_id}`;
   };
   const open = (a: Activity) => setDetail(a);
+  const refreshMeetups = () => {
+    loadMeetups().then(setMeetups);
+  };
 
   return (
     <MeetupContext.Provider value={meetups}>
@@ -117,7 +125,7 @@ export default function App() {
           </a>
           <nav className="tabs" aria-label="AI 주요 기능 화면">
             {[...TABS, ...(presenter || route.tab === "ops" ? PRESENTER_TABS : [])].map(([k, label, sub]) => (
-              <a key={k} href={`#${k}`} className={route.tab === k ? "on" : ""} aria-current={route.tab === k ? "page" : undefined}>
+              <a key={k} href={`#${k}`} className={route.tab === k || (k === "rooms" && route.tab === "room") ? "on" : ""} aria-current={route.tab === k ? "page" : undefined}>
                 <span className="tab-name">{label}</span>
                 <small className="tab-sub">{sub}</small>
               </a>
@@ -155,12 +163,16 @@ export default function App() {
             <div className="spinner" />
             <p>공공 데이터 불러오는 중… 서버가 잠들어 있으면 최대 15초 걸려요.</p>
           </div>
+        ) : route.tab === "room" && route.id ? (
+          <Room key={route.id} meetupId={route.id} items={data.items} onOpen={open} onChanged={refreshMeetups} />
+        ) : route.tab === "rooms" ? (
+          <MyRooms items={data.items} />
         ) : route.tab === "pick" ? (
           <PickScreen items={data.items} ids={route.ids ?? []} onDraft={toDraft} onOpen={open} />
         ) : route.tab === "ask" ? (
           <Ask items={data.items} demo={demo} onDraft={toDraft} onOpen={open} />
         ) : (
-          <Draft key={route.id ?? "pick"} items={data.items} demo={demo} activityId={route.id} onOpen={open} onSaved={() => loadMeetups().then(setMeetups)} />
+          <Draft key={route.id ?? "pick"} items={data.items} demo={demo} activityId={route.id} onOpen={open} onSaved={refreshMeetups} />
         )}
       </main>
 
@@ -199,7 +211,7 @@ export default function App() {
           </div>
         )}
       </div>
-      {data && route.tab !== "ops" && route.tab !== "pick" && <PickTray items={data.items} onDraft={toDraft} onOpen={open} />}
+      {data && route.tab !== "ops" && route.tab !== "pick" && route.tab !== "room" && <PickTray items={data.items} onDraft={toDraft} onOpen={open} />}
       {detail && <DetailPanel a={detail} onClose={() => setDetail(null)} onDraft={toDraft} />}
     </div>
     </MeetupContext.Provider>

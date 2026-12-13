@@ -496,18 +496,22 @@ export function DetailPanel({ a, onClose, onDraft }: { a: Activity; onClose: () 
           )}
           <div className="drawer-meet">
             <h3>이 행사에 열린 모임</h3>
+            {meetups.length > 0 && <p className="muted small drawer-meet-hint">모임을 누르면 모임방에서 대화를 보고 같이 갈 수 있어요.</p>}
             {meetups.length > 0 ? (
               <ul>
                 {meetups.map((m) => (
                   <li key={m.meetup_id}>
-                    <b>{m.name}</b>
-                    <span>
-                      {fmtMeetAt(m.meet_at)}
-                      {m.place_name ? ` · ${m.place_name}` : ""}
-                    </span>
-                    <em>
-                      {m.participant_count}/{m.capacity}명
-                    </em>
+                    <a href={`#room-${m.meetup_id}`} onClick={onClose} aria-label={`${m.name} 모임방 열기`}>
+                      <b>{m.name}</b>
+                      <span>
+                        {fmtMeetAt(m.meet_at)}
+                        {m.place_name ? ` · ${m.place_name}` : ""}
+                      </span>
+                      <em>
+                        {m.participant_count}/{m.capacity}명
+                        <small>{m.participant_count >= m.capacity ? "마감 · 구경하기" : "모임방 →"}</small>
+                      </em>
+                    </a>
                   </li>
                 ))}
               </ul>

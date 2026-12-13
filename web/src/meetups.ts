@@ -128,3 +128,81 @@ async function send<T>(path: string, body: unknown): Promise<T> {
 
 export const createUser = (nickname: string) => send<Me>("/users", { nickname });
 export const createMeetup = (meetup: NewMeetup) => send<CreatedMeetup>("/meetups", meetup);
+
+// ── 모임방 (참여·나가기·참여자·모임톡) ─────────────────────────────────
+// 백엔드에 이미 있는 API를 쓴다: GET·POST /meetups/{id}/participants, DELETE /meetups/{id}/participants/{user_id},
+// GET·POST /meetups/{id}/messages. 메시지는 참여한 사람만 쓸 수 있다 (서버가 403으로 막는다).
+
+export type MeetupFull = CreatedMeetup & { gender_filter: string | null; age_filter: string | null };
+export type Member = { user_id: number; nickname: string | null; age_group: string | null; gender: string | null; joined_at: string };
+export type Talk = { message_id: number; user_id: number; nickname: string | null; body: string; created_at: string };
+
+async function request<T>(method: "GET" | "DELETE", path: string, timeoutMs = 15000): Promise<T> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${API_BASE}${path}`, { method, signal: ctrl.signal });
+    const payload = await res.json().catch(() => null);
+    if (!res.ok) throw new SaveError(res.status, typeof payload?.detail === "string" ? payload.detail : `요청이 실패했어요 (${res.status}). 잠시 뒤 다시 시도해 주세요.`);
+    return payload as T;
+  } catch (error) {
+    if (error instanceof SaveError) throw error;
+    throw new SaveError(0, "서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요. (서버가 잠들어 있으면 30초쯤 걸려요)");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// 모임 하나를 따로 주는 API가 없어서, 최근 모임 50개 안에서 찾는다
+export async function getMeetup(id: number): Promise<MeetupFull | null> {
+  const list = await request<MeetupFull[]>("GET", "/meetups", 30000);
+  return (Array.isArray(list) ? list : []).find((m) => m.meetup_id === id) ?? null;
+}
+export const listMembers = (id: number) => request<Member[]>("GET", `/meetups/${id}/participants`, 30000);
+export const listTalks = (id: number) => request<Talk[]>("GET", `/meetups/${id}/messages`, 30000);
+export const joinMeetup = (id: number, userId: number) => send<Member>(`/meetups/${id}/participants`, { user_id: userId });
+export const leaveMeetup = (id: number, userId: number) => request<{ ok: boolean }>("DELETE", `/meetups/${id}/participants/${userId}`);
+export const sendTalk = (id: number, userId: number, body: string) => send<Talk>(`/meetups/${id}/messages`, { user_id: userId, body });
+
+// 참여자 표시: "닉네임 · 30대(여)" (연령대·성별이 없으면 닉네임만)
+export function memberLabel(m: Pick<Member, "nickname" | "age_group" | "gender">) {
+  const age = m.age_group && m.age_group !== "선택 안 함" ? m.age_group : "";
+  const g = m.gender && m.gender !== "선택 안 함" ? m.gender : "";
+  const tail = age && g ? `${age}(${g})` : age || g;
+  return `${m.nickname ?? "이름 없음"}${tail ? ` · ${tail}` : ""}`;
+}
+
+// 모임방 주소 (초대 링크). 이 주소를 받은 사람은 바로 그 모임방으로 들어온다
+export function roomUrl(id: number) {
+  return `${location.origin}${location.pathname}#room-${id}`;
+}
+
+// ── 내 모임 목록: 내가 만들거나 들어간 모임을 이 브라우저에 기억한다 (서버에 '내 모임' API가 없음) ──
+export type MyRoom = { meetup_id: number; name: string; activity_id: number; meet_at: string | null };
+const ROOMS_KEY = "gachi.rooms";
+
+export function getMyRooms(): MyRoom[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(ROOMS_KEY) || "[]");
+    return Array.isArray(v) ? v.filter((r) => typeof r?.meetup_id === "number") : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeRooms(list: MyRoom[]) {
+  try {
+    localStorage.setItem(ROOMS_KEY, JSON.stringify(list.slice(0, 30)));
+  } catch {
+    // 저장소를 못 쓰면 목록만 기억하지 못한다 (모임 참여 자체는 서버에 남는다)
+  }
+}
+
+export function rememberRoom(m: Pick<MeetupFull, "meetup_id" | "name" | "activity_id" | "meet_at">) {
+  const room: MyRoom = { meetup_id: m.meetup_id, name: m.name, activity_id: m.activity_id, meet_at: m.meet_at };
+  writeRooms([room, ...getMyRooms().filter((r) => r.meetup_id !== m.meetup_id)]);
+}
+
+export function forgetRoom(id: number) {
+  writeRooms(getMyRooms().filter((r) => r.meetup_id !== id));
+}

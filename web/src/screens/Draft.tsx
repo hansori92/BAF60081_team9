@@ -5,7 +5,7 @@ import { useRequestSteps } from "../useRequestSteps";
 import { draftMeetup, toLocalInput, wait, type MeetupDraft, type Tone } from "../ai";
 import { applyConditions, fmtCost, fmtPeriod } from "../filters";
 import { ErrorBox, Proto, StepLoader, type ErrorKind } from "../components";
-import { SaveError, createMeetup, createUser, getMe, saveMe, useMeetups, type CreatedMeetup, type Me } from "../meetups";
+import { SaveError, createMeetup, createUser, getMe, rememberRoom, roomUrl, saveMe, useMeetups, type CreatedMeetup, type Me } from "../meetups";
 import { useShortlist } from "../shortlist";
 
 const STEPS = ["행사 정보 읽기", "모임 초안 쓰기"];
@@ -149,6 +149,7 @@ export default function Draft({
         how: form.intro.trim() || null,
       });
       setSaved(meetup);
+      rememberRoom(meetup);
       onSaved?.();
       setPhase("created");
     } catch (error) {
@@ -167,7 +168,8 @@ export default function Draft({
 
   // 단톡방에 붙여 넣을 초대 문구
   function inviteText() {
-    return [`[같이 갈래?] ${form.name}`, `📅 ${form.meetAt.replace("T", " ")}`, `📍 ${form.place}`, `🎫 ${activity!.title}`, `👥 ${form.capacity}명까지`, form.intro].filter(Boolean).join("\n");
+    const link = saved ? `👉 모임방에서 같이 가기: ${roomUrl(saved.meetup_id)}` : "";
+    return [`[같이 갈래?] ${form.name}`, `📅 ${form.meetAt.replace("T", " ")}`, `📍 ${form.place}`, `🎫 ${activity!.title}`, `👥 ${form.capacity}명까지`, form.intro, link].filter(Boolean).join("\n");
   }
   function copyInvite() {
     navigator.clipboard?.writeText(inviteText());
@@ -302,7 +304,7 @@ export default function Draft({
                   <h3>{saved ? "모임을 만들었어요" : "모임을 만들었어요 (시연)"}</h3>
                   <p>
                     {saved
-                      ? `${me?.nickname ?? "내"}님이 모임장으로 참여했어요 (1/${saved.capacity}명). 이제 같이 갈 사람을 불러 볼까요? 아래 초대장을 단톡방에 보내면 돼요.`
+                      ? `${me?.nickname ?? "내"}님이 모임장으로 참여했어요 (1/${saved.capacity}명). 이제 같이 갈 사람을 불러 볼까요? 아래 초대장을 단톡방에 보내면 돼요. 초대 문구에 모임방 링크가 들어 있어서, 친구가 누르면 바로 모임톡으로 들어와요.`
                       : "이제 같이 갈 사람을 불러 볼까요? 아래 초대장을 단톡방에 보내면 돼요."}
                     <span className="dev-only">
                       {saved
@@ -330,7 +332,12 @@ export default function Draft({
                 </div>
               </div>
               <div className="row">
-                <button className="btn" onClick={copyInvite}>
+                {saved && (
+                  <a className="btn" href={`#room-${saved.meetup_id}`}>
+                    💬 모임방 열기
+                  </a>
+                )}
+                <button className={saved ? "btn-ghost" : "btn"} onClick={copyInvite}>
                   {copied ? "✓ 초대 문구를 복사했어요" : "초대 문구 복사"}
                 </button>
                 {typeof navigator.share === "function" && (
