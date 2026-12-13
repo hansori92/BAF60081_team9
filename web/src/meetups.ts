@@ -145,12 +145,12 @@ export type MeetupFull = CreatedMeetup & { gender_filter: string | null; age_fil
 export type Member = { user_id: number; nickname: string | null; age_group: string | null; gender: string | null; joined_at: string };
 export type Talk = { message_id: number; user_id: number; nickname: string | null; body: string; created_at: string };
 
-async function request<T>(method: "GET" | "DELETE", path: string, timeoutMs = 15000): Promise<T> {
+async function request<T>(method: "GET" | "DELETE", path: string, timeoutMs = 15000, headers?: Record<string, string>): Promise<T> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    // GET에는 열쇠를 붙이지 않는다 (필요 없고, 붙이면 브라우저가 사전 확인 요청을 한 번 더 보낸다)
-    const res = await fetch(`${API_BASE}${path}`, { method, signal: ctrl.signal, headers: method === "GET" ? undefined : authHeaders() });
+    // GET에는 보통 열쇠를 붙이지 않는다 (필요 없는 곳에 붙이면 사전 확인 요청이 한 번 더 간다). 필요한 GET은 headers로 넘긴다
+    const res = await fetch(`${API_BASE}${path}`, { method, signal: ctrl.signal, headers: headers ?? (method === "GET" ? undefined : authHeaders()) });
     const payload = await res.json().catch(() => null);
     if (!res.ok) throw new SaveError(res.status, typeof payload?.detail === "string" ? payload.detail : `요청이 실패했어요 (${res.status}). 잠시 뒤 다시 시도해 주세요.`);
     return payload as T;
@@ -173,6 +173,10 @@ export const joinMeetup = (id: number, userId: number) => send<Member>(`/meetups
 // 본인이면 '나가기', 모임장이 다른 사람을 지정하면 '내보내기' (내보낸 사람은 다시 못 들어온다)
 export const leaveMeetup = (id: number, userId: number) => request<{ ok: boolean; kicked?: boolean }>("DELETE", `/meetups/${id}/participants/${userId}`);
 export const sendTalk = (id: number, userId: number, body: string) => send<Talk>(`/meetups/${id}/messages`, { user_id: userId, body });
+
+// 열쇠의 주인 (다른 기기로 옮길 때 코드 확인), 내가 들어간 모임 (모임장 포함)
+export const whoAmI = (token: string) => request<Me>("GET", "/users/me", 30000, { "X-User-Token": token });
+export const myMeetups = () => request<MeetupFull[]>("GET", "/users/me/meetups", 30000, authHeaders());
 
 // 참여자 표시: "닉네임 · 30대(여)" (연령대·성별이 없으면 닉네임만)
 export function memberLabel(m: Pick<Member, "nickname" | "age_group" | "gender">) {
@@ -220,4 +224,56 @@ export function rememberRoom(m: Pick<MeetupFull, "meetup_id" | "name" | "activit
 
 export function forgetRoom(id: number) {
   writeRooms(getMyRooms().filter((r) => r.meetup_id !== id));
+}
+
+// ── 안 읽은 메시지: 모임마다 마지막으로 본 메시지 번호를 이 브라우저에 기억한다 ──
+const SEEN_KEY = "gachi.seen";
+
+function readSeen(): Record<string, number> {
+  try {
+    const v = JSON.parse(localStorage.getItem(SEEN_KEY) || "{}");
+    return v && typeof v === "object" ? v : {};
+  } catch {
+    return {};
+  }
+}
+
+export function getSeen(id: number): number {
+  return readSeen()[id] ?? 0;
+}
+
+export function markSeen(id: number, messageId: number) {
+  const seen = readSeen();
+  if ((seen[id] ?? 0) >= messageId) return;
+  seen[id] = messageId;
+  try {
+    localStorage.setItem(SEEN_KEY, JSON.stringify(seen));
+  } catch {
+    // 저장소를 못 쓰면 안 읽은 수만 정확하지 않다
+  }
+}
+
+// ── 다른 기기로 옮기기 코드: 번호·닉네임·열쇠를 한 줄 글자로 ──
+// 이 코드를 가진 사람은 내 이름으로 글을 쓸 수 있으므로, 내 기기끼리만 옮긴다 (화면에서 안내한다)
+const CODE_PREFIX = "GACHI-";
+
+export function makeMoveCode(me: Me): string | null {
+  if (!me.token) return null;
+  const json = JSON.stringify({ u: me.user_id, n: me.nickname, t: me.token });
+  const b64 = btoa(String.fromCharCode(...new TextEncoder().encode(json)));
+  return CODE_PREFIX + b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+export function readMoveCode(code: string): Me | null {
+  const raw = code.trim().replace(/\s+/g, "");
+  if (!raw.startsWith(CODE_PREFIX)) return null;
+  try {
+    let b64 = raw.slice(CODE_PREFIX.length).replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const v = JSON.parse(new TextDecoder().decode(bytes));
+    return typeof v?.u === "number" && typeof v?.n === "string" && typeof v?.t === "string" ? { user_id: v.u, nickname: v.n, token: v.t } : null;
+  } catch {
+    return null;
+  }
 }

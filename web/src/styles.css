@@ -821,3 +821,25 @@ body.has-tray .foot { padding-bottom: 120px; }
   .room-info:not(.open) .room-detail { display: none; }
   .room-info.open .room-summary { border-bottom-width: 0; }
 }
+/* 모임톡: 날짜 구분선, 같은 사람이 이어 쓴 메시지 묶기 */
+.talk-day { align-self: stretch; display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.talk-day::before, .talk-day::after { content: ""; flex: 1; height: 1px; background: var(--hair); }
+.talk.cont { margin-top: -6px; }
+
+/* 내 모임: 안 읽은 수, 마지막 메시지 */
+.my-rooms .unread { display: inline-block; min-width: 20px; margin-left: 8px; padding: 0 6px; background: var(--red); color: #fff; font-size: 12px; font-weight: 900; line-height: 20px; text-align: center; vertical-align: 2px; letter-spacing: 0; }
+.my-rooms .last-talk { display: block; margin-top: 4px; color: var(--ink); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.my-rooms .last-talk b { font-size: 12.5px; font-weight: 800; color: var(--muted); letter-spacing: 0; }
+
+/* 행사 카드의 "모임 N · N명 참여 중" → 누르면 모임방 */
+.meet-btn { cursor: pointer; font-family: inherit; }
+.meet-btn:hover { background: var(--blue); color: #fff; }
+
+/* 다른 기기에서 쓰기 */
+.move-device { margin-top: 36px; padding-top: 18px; border-top: 2px solid var(--line); max-width: 640px; }
+.move-device h3 { font-size: 16px; font-weight: 900; margin: 0 0 4px; }
+.move-device .talk-form { padding: 10px 0 0; border-top: 0; }
+.move-code input { font-family: var(--mono); font-size: 12.5px; }
+.move-warn { margin: 8px 0 0; padding: 8px 12px; background: var(--warn-soft); color: var(--warn); }
+.move-ok { margin: 8px 0 0; color: var(--ok); font-weight: 700; }
+.move-device .talk-error { padding: 8px 0 0; }

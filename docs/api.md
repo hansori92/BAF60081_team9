@@ -31,6 +31,13 @@ QR 이용자 등록. `gender`는 `남`·`여`, `age_group`은 `20대`·`30대`·
 
 **응답** `201` — `user_id`, `nickname`, …, `token`(본인 확인 열쇠, 이때 한 번만)
 
+## GET /users/me · GET /users/me/meetups
+
+`X-User-Token` 열쇠로 "나"를 찾는다. 열쇠가 없거나 틀리면 `401`.
+
+- `/users/me` — 열쇠 주인의 이용자 정보(열쇠는 다시 주지 않는다). React 앱의 **다른 기기에서 쓰기**가 코드를 확인할 때 쓴다.
+- `/users/me/meetups` — 내가 들어간 모임(모임장 포함, 내보내진 모임은 빠짐), 최근 50개. 다른 기기에서도 '내 모임' 목록을 채운다.
+
 ## GET /users/{user_id} · PATCH /users/{user_id}
 
 내 정보 조회·수정. 합류 화면(`register.html`)에서 이미 합류한 사람이 연령대·성별을 나중에 채울 때 쓴다.

@@ -1,7 +1,7 @@
 // 모임방: 모임 정보 + 참여자 + 모임톡.
 // 참여하기 전에는 대화를 읽기만 하고, "같이 갈래!"로 들어오면 글을 쓸 수 있다.
 // 새 메시지는 방이 열려 있는 동안 5초마다 다시 불러온다 (무료 서버에서도 안정적인 방식. 실시간 연결은 쓰지 않는다).
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { Activity } from "../types";
 import { fmtPeriod } from "../filters";
 import {
@@ -12,30 +12,59 @@ import {
   getMe,
   getMeetup,
   getMyRooms,
+  getSeen,
   isEnded,
   joinMeetup,
   leaveMeetup,
   listMembers,
   listTalks,
+  makeMoveCode,
+  markSeen,
   memberLabel,
+  myMeetups,
+  readMoveCode,
   rememberRoom,
   roomUrl,
   saveMe,
   sendTalk,
+  whoAmI,
   type Me,
   type MeetupFull,
   type Member,
+  type MyRoom,
   type Talk,
 } from "../meetups";
 
 const POLL_MS = 5000;
+const HIDDEN_POLL_MS = 20000; // 다른 탭을 보고 있을 때는 천천히 (탭 제목에 새 메시지 수를 띄우려고 멈추지는 않는다)
+const GROUP_GAP_MS = 5 * 60 * 1000; // 같은 사람이 5분 안에 이어 쓰면 이름을 한 번만
+
+function dayKey(s: string) {
+  const d = new Date(s);
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+
+// 날짜 구분선: "오늘" · "어제" · "10월 22일 (수)"
+function dayLabel(s: string) {
+  const d = new Date(s);
+  const today = new Date();
+  const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+  if (d.toDateString() === today.toDateString()) return "오늘";
+  if (d.toDateString() === yesterday.toDateString()) return "어제";
+  const year = d.getFullYear() !== today.getFullYear() ? `${d.getFullYear()}년 ` : "";
+  return `${year}${d.getMonth() + 1}월 ${d.getDate()}일 (${"일월화수목금토"[d.getDay()]})`;
+}
+
+// 바로 앞 메시지와 한 덩어리인지: 같은 날, 같은 사람, 5분 안
+function sameGroup(a: Talk | undefined, b: Talk | undefined) {
+  return Boolean(
+    a && b && a.user_id === b.user_id && dayKey(a.created_at) === dayKey(b.created_at) && Math.abs(new Date(b.created_at).getTime() - new Date(a.created_at).getTime()) < GROUP_GAP_MS,
+  );
+}
 
 function talkTime(s: string) {
   const d = new Date(s);
-  const today = new Date();
-  const hh = String(d.getHours()).padStart(2, "0");
-  const mm = String(d.getMinutes()).padStart(2, "0");
-  return d.toDateString() === today.toDateString() ? `${hh}:${mm}` : `${d.getMonth() + 1}.${d.getDate()} ${hh}:${mm}`;
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
 export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId: number; items: Activity[]; onOpen: (a: Activity) => void; onChanged?: () => void }) {
@@ -55,6 +84,9 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
   const listRef = useRef<HTMLOListElement>(null);
   const lastId = useRef<number | null>(null); // 마지막으로 본 메시지 번호
   const atBottom = useRef(true); // 메시지 목록 맨 아래를 보고 있는지
+  const lastPoll = useRef(0);
+  const hiddenNew = useRef(0); // 다른 탭을 보는 동안 온 새 메시지 수 (탭 제목에 표시)
+  const baseTitle = useRef(document.title);
 
   const activity = useMemo(() => (meetup ? items.find((a) => a.activity_id === meetup.activity_id) ?? null : null), [items, meetup]);
   const joined = Boolean(me && members?.some((m) => m.user_id === me.user_id));
@@ -105,7 +137,8 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
     if (!meetup) return;
     let alive = true;
     const tick = () => {
-      if (document.hidden) return;
+      if (document.hidden && Date.now() - lastPoll.current < HIDDEN_POLL_MS) return;
+      lastPoll.current = Date.now();
       Promise.all([listTalks(meetupId), listMembers(meetupId)])
         .then(([ts, ps]) => {
           if (!alive) return;
@@ -134,20 +167,44 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
     if (prev === newest) return;
     const el = listRef.current;
     const mineLast = Boolean(me && talks[talks.length - 1].user_id === me.user_id);
+    // 다른 탭을 보는 동안 다른 사람이 쓴 메시지는 탭 제목에 "(2) …"로 알린다
+    if (prev !== null && document.hidden) {
+      hiddenNew.current += talks.filter((t) => t.message_id > prev && t.user_id !== me?.user_id).length;
+      if (hiddenNew.current > 0) document.title = `(${hiddenNew.current}) ${baseTitle.current}`;
+    }
     if (prev === null || atBottom.current || mineLast) {
       if (el) el.scrollTop = el.scrollHeight;
       setUnseen(0);
+      if (!document.hidden) markSeen(meetupId, newest);
     } else {
       const added = talks.filter((t) => t.message_id > prev).length;
       setUnseen((n) => n + added);
     }
-  }, [talks, me]);
+  }, [talks, me, meetupId]);
+
+  // 탭으로 돌아오면 제목을 되돌리고, 맨 아래를 보고 있었으면 읽음으로
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.hidden) return;
+      hiddenNew.current = 0;
+      document.title = baseTitle.current;
+      if (atBottom.current && lastId.current) markSeen(meetupId, lastId.current);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      document.title = baseTitle.current;
+    };
+  }, [meetupId]);
 
   function onTalkScroll() {
     const el = listRef.current;
     if (!el) return;
     atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
-    if (atBottom.current) setUnseen(0);
+    if (atBottom.current) {
+      setUnseen(0);
+      if (lastId.current) markSeen(meetupId, lastId.current);
+    }
   }
 
   function toBottom() {
@@ -155,6 +212,7 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
     atBottom.current = true;
     setUnseen(0);
+    if (lastId.current) markSeen(meetupId, lastId.current);
   }
 
   async function join() {
@@ -388,19 +446,31 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
           <p className="talk-safe">처음 만나는 사람과는 사람이 많은 곳에서 만나고, 연락처·계좌번호는 바로 알려 주지 마세요.</p>
           <ol className="talks" ref={listRef} aria-live="polite" onScroll={onTalkScroll}>
             {talks.length === 0 && <li className="talk-empty muted">아직 메시지가 없어요. {joined ? "먼저 인사해 볼까요?" : "참여하면 첫 인사를 남길 수 있어요."}</li>}
-            {talks.map((t) => {
+            {talks.map((t, i) => {
               const mine = me?.user_id === t.user_id;
+              const prev = talks[i - 1];
+              const newDay = !prev || dayKey(prev.created_at) !== dayKey(t.created_at);
+              const grouped = sameGroup(prev, t); // 앞 메시지에 이어 붙음 → 이름 생략
+              const groupEnd = !sameGroup(t, talks[i + 1]); // 덩어리의 마지막 → 시각 표시
+              const cls = ["talk", mine && "mine", grouped && "cont"].filter(Boolean).join(" ");
               return (
-                <li key={t.message_id} className={mine ? "talk mine" : "talk"}>
-                  {!mine && (
-                    <b className="talk-who">
-                      {t.nickname ?? "이름 없음"}
-                      {t.user_id === meetup.host_id && " · 모임장"}
-                    </b>
+                <Fragment key={t.message_id}>
+                  {newDay && (
+                    <li className="talk-day" aria-label={dayLabel(t.created_at)}>
+                      <span>{dayLabel(t.created_at)}</span>
+                    </li>
                   )}
-                  <p>{t.body}</p>
-                  <time>{talkTime(t.created_at)}</time>
-                </li>
+                  <li className={cls}>
+                    {!mine && !grouped && (
+                      <b className="talk-who">
+                        {t.nickname ?? "이름 없음"}
+                        {t.user_id === meetup.host_id && " · 모임장"}
+                      </b>
+                    )}
+                    <p>{t.body}</p>
+                    {groupEnd && <time>{talkTime(t.created_at)}</time>}
+                  </li>
+                </Fragment>
               );
             })}
           </ol>
@@ -458,15 +528,64 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
   );
 }
 
-// 내 모임: 이 브라우저에서 만들거나 들어간 모임
+// 내 모임: 내가 만들거나 들어간 모임. 열쇠가 있으면 서버 목록(GET /users/me/meetups)과 합친다 (다른 기기에서도 보이게).
+// 다가오는 모임 몇 개는 마지막 메시지와 안 읽은 수를 함께 보여 준다.
+const PREVIEW_ROOMS = 8;
+
+type Preview = { last: Talk | null; unread: number };
+
 export function MyRooms({ items }: { items: Activity[] }) {
+  const [me, setMe] = useState<Me | null>(() => getMe());
+  const [all, setAll] = useState<MyRoom[]>(() => getMyRooms());
+  const [previews, setPreviews] = useState<Record<number, Preview>>({});
+
+  // 서버에 있는 내 모임을 이 브라우저 목록에 채워 넣는다 (예전 이용자처럼 열쇠가 없으면 건너뜀)
+  useEffect(() => {
+    if (!me?.token) return;
+    let alive = true;
+    myMeetups()
+      .then((list) => {
+        if (!alive) return;
+        [...list].reverse().forEach((m) => rememberRoom(m));
+        setAll(getMyRooms());
+      })
+      .catch(() => {
+        /* 서버가 잠들어 있으면 이 브라우저 목록만 보여 준다 */
+      });
+    return () => {
+      alive = false;
+    };
+  }, [me]);
+
   // 다가오는 모임은 가까운 순(시간 미정은 그 뒤), 끝난 모임은 맨 아래에 최근 순
   const time = (s: string | null) => (s ? new Date(s).getTime() : Infinity);
-  const all = getMyRooms();
   const upcoming = all.filter((r) => !isEnded(r.meet_at)).sort((x, y) => time(x.meet_at) - time(y.meet_at));
   const past = all.filter((r) => isEnded(r.meet_at)).sort((x, y) => time(y.meet_at) - time(x.meet_at));
   const rooms = [...upcoming, ...past];
-  const me = getMe();
+  const previewIds = upcoming.slice(0, PREVIEW_ROOMS).map((r) => r.meetup_id).join(",");
+
+  // 마지막 메시지·안 읽은 수 (내가 쓴 메시지는 세지 않는다)
+  useEffect(() => {
+    if (!previewIds) return;
+    let alive = true;
+    (async () => {
+      for (const id of previewIds.split(",").map(Number)) {
+        try {
+          const ts = await listTalks(id);
+          if (!alive) return;
+          const seen = getSeen(id);
+          const unread = ts.filter((t) => t.message_id > seen && t.user_id !== me?.user_id).length;
+          setPreviews((p) => ({ ...p, [id]: { last: ts[ts.length - 1] ?? null, unread } }));
+        } catch {
+          /* 하나 실패해도 나머지는 계속 */
+        }
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [previewIds, me]);
+
   return (
     <section className="room-page">
       <div className="hero">
@@ -500,17 +619,24 @@ export function MyRooms({ items }: { items: Activity[] }) {
           {rooms.map((r) => {
             const a = items.find((x) => x.activity_id === r.activity_id);
             const done = isEnded(r.meet_at);
+            const pv = previews[r.meetup_id];
             return (
               <li key={r.meetup_id} className={done ? "ended" : undefined}>
                 <a href={`#room-${r.meetup_id}`}>
-                  <small>
-                    {a ? `${a.activity_type} · ${a.title}` : `행사 #${r.activity_id}`}
-                  </small>
-                  <b>{r.name}</b>
+                  <small>{a ? `${a.activity_type} · ${a.title}` : `행사 #${r.activity_id}`}</small>
+                  <b>
+                    {r.name}
+                    {pv && pv.unread > 0 && <span className="unread" aria-label={`안 읽은 메시지 ${pv.unread}개`}>{pv.unread > 99 ? "99+" : pv.unread}</span>}
+                  </b>
                   <span>
                     {fmtMeetAt(r.meet_at)}
                     {done && " · 끝난 모임"}
                   </span>
+                  {pv?.last && (
+                    <span className="last-talk">
+                      <b>{pv.last.user_id === me?.user_id ? "나" : pv.last.nickname ?? "이름 없음"}</b> {pv.last.body}
+                    </span>
+                  )}
                   <em>{done ? "지난 대화 보기 →" : "모임톡 →"}</em>
                 </a>
               </li>
@@ -518,6 +644,90 @@ export function MyRooms({ items }: { items: Activity[] }) {
           })}
         </ul>
       )}
+      <MoveDevice me={me} onMoved={(m) => setMe(m)} />
     </section>
+  );
+}
+
+// 다른 기기로 옮기기: 이 기기의 닉네임(열쇠 포함)을 코드로 보여 주고, 다른 기기에서 그 코드를 붙여 넣으면 같은 닉네임으로 쓴다
+function MoveDevice({ me, onMoved }: { me: Me | null; onMoved: (m: Me) => void }) {
+  const [show, setShow] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const myCode = me ? makeMoveCode(me) : null;
+
+  function copy() {
+    if (!myCode) return;
+    navigator.clipboard?.writeText(myCode);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  }
+
+  async function load(e: React.FormEvent) {
+    e.preventDefault();
+    const parsed = readMoveCode(code);
+    if (!parsed) {
+      setMsg({ ok: false, text: "코드 모양이 아니에요. GACHI- 로 시작하는 글자를 통째로 붙여 넣어 주세요." });
+      return;
+    }
+    if (me && me.user_id !== parsed.user_id && !confirm(`지금 이 기기는 ${me.nickname}(으)로 쓰고 있어요. ${parsed.nickname}(으)로 바꿀까요?`)) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const server = await whoAmI(parsed.token!);
+      if (server.user_id !== parsed.user_id) throw new SaveError(401, "코드가 맞지 않아요.");
+      const moved: Me = { user_id: server.user_id, nickname: server.nickname, token: parsed.token };
+      saveMe(moved);
+      onMoved(moved);
+      setCode("");
+      setMsg({ ok: true, text: `이제 이 기기에서도 ${moved.nickname}(으)로 쓸 수 있어요. 내 모임을 불러오는 중이에요.` });
+    } catch (error) {
+      setMsg({ ok: false, text: error instanceof SaveError ? error.message : "확인하지 못했어요. 잠시 뒤 다시 시도해 주세요." });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="move-device">
+      <h3>다른 기기에서 쓰기</h3>
+      {me && myCode ? (
+        <div>
+          <p className="small muted">
+            폰에서 만든 닉네임을 노트북에서도 쓰고 싶다면, 이 코드를 복사해서 다른 기기의 이 화면에 붙여 넣으세요.
+          </p>
+          {show ? (
+            <>
+              <p className="move-warn small">⚠️ 이 코드를 가진 사람은 {me.nickname}님 이름으로 글을 쓸 수 있어요. 내 기기끼리만 옮기고 남에게 보내지 마세요.</p>
+              <div className="talk-form move-code">
+                <input readOnly value={myCode} aria-label="옮기기 코드" onFocus={(e) => e.currentTarget.select()} />
+                <button className="btn" type="button" onClick={copy}>
+                  {copied ? "✓ 복사했어요" : "복사"}
+                </button>
+              </div>
+            </>
+          ) : (
+            <button className="btn-ghost sm" type="button" onClick={() => setShow(true)}>
+              옮기기 코드 보기
+            </button>
+          )}
+        </div>
+      ) : me ? (
+        <p className="small muted">{me.nickname}님은 옮기기 기능이 생기기 전에 만든 닉네임이라 다른 기기로 옮길 수 없어요.</p>
+      ) : null}
+      <form className="talk-form move-load" onSubmit={load}>
+        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="다른 기기에서 받은 코드 (GACHI-…)" aria-label="옮기기 코드 붙여 넣기" />
+        <button className="btn-ghost" disabled={busy || !code.trim()}>
+          {busy ? "확인 중…" : "불러오기"}
+        </button>
+      </form>
+      {msg && (
+        <p className={msg.ok ? "move-ok small" : "talk-error"} role={msg.ok ? "status" : "alert"}>
+          {msg.text}
+        </p>
+      )}
+    </div>
   );
 }

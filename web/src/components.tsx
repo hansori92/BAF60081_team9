@@ -143,15 +143,20 @@ export function Curation({ items, onOpen, loading }: { items: Activity[]; onOpen
   );
 }
 
-// 이 행사에 열린 모임 (지난 모임은 뺌). 없으면 아무것도 안 그린다
-function MeetBadge({ a }: { a: Activity }) {
+// 이 행사에 열린 모임 (지난 모임은 뺌). 없으면 아무것도 안 그린다.
+// 누르면: 모임이 하나면 바로 그 모임방, 여럿이면 자세히 보기(모임 목록이 있는 패널)
+function MeetBadge({ a, onOpen }: { a: Activity; onOpen?: (a: Activity) => void }) {
   const ms = useMeetups(a.activity_id);
   if (!ms.length) return null;
   const people = ms.reduce((n, m) => n + m.participant_count, 0);
+  const go = () => {
+    if (ms.length > 1 && onOpen) onOpen(a);
+    else location.hash = `#room-${ms[0].meetup_id}`;
+  };
   return (
-    <span className="tag meet">
-      모임 {ms.length} · {people}명 참여 중
-    </span>
+    <button type="button" className="tag meet meet-btn" onClick={go} title={ms.length > 1 ? "열린 모임 보기" : "모임방으로 가기"}>
+      모임 {ms.length} · {people}명 참여 중 →
+    </button>
   );
 }
 
@@ -202,7 +207,7 @@ export function ActivityCard({ a, onDraft, onOpen, refNo, prefs, meaning }: { a:
           )}
         </h3>
         <div className="card-tags">
-          <MeetBadge a={a} />
+          <MeetBadge a={a} onOpen={onOpen} />
           {age && <span className="tag">{age}</span>}
           {runtime && <span className="tag">{runtime}</span>}
         </div>
@@ -260,7 +265,7 @@ export function SourceRow({ a, refNo, score, chunks, onOpen, onDraft, prefs }: {
         <p className="meta">
           {fmtPeriod(a)} · {a.place ?? "장소 정보 없음"} · {fmtCost(a)}
         </p>
-        <MeetBadge a={a} />
+        <MeetBadge a={a} onOpen={onOpen} />
         {prefs && prefs.length > 0 && <EvidenceList a={a} prefs={prefs} />}
         {chunks && chunks.length > 0 && (
           <details className="source-evidence">
