@@ -182,6 +182,11 @@ export function memberLabel(m: Pick<Member, "nickname" | "age_group" | "gender">
   return `${m.nickname ?? "이름 없음"}${tail ? ` · ${tail}` : ""}`;
 }
 
+// 끝난 모임: 만나는 시각에서 3시간이 지났으면 끝난 것으로 본다 (시간 미정이면 끝나지 않음)
+export function isEnded(meetAt: string | null, now = Date.now()) {
+  return Boolean(meetAt && now > new Date(meetAt).getTime() + 3 * 3600 * 1000);
+}
+
 // 모임방 주소 (초대 링크). 이 주소를 받은 사람은 바로 그 모임방으로 들어온다
 export function roomUrl(id: number) {
   return `${location.origin}${location.pathname}#room-${id}`;

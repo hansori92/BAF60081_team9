@@ -12,6 +12,7 @@ import {
   getMe,
   getMeetup,
   getMyRooms,
+  isEnded,
   joinMeetup,
   leaveMeetup,
   listMembers,
@@ -49,13 +50,17 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
   const [actionError, setActionError] = useState("");
   const [draft, setDraft] = useState("");
   const [copied, setCopied] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false); // 휴대폰에서 모임 정보 펼침
+  const [unseen, setUnseen] = useState(0); // 위를 읽는 동안 아래에 쌓인 새 메시지 수
   const listRef = useRef<HTMLOListElement>(null);
-  const lastCount = useRef(0);
+  const lastId = useRef<number | null>(null); // 마지막으로 본 메시지 번호
+  const atBottom = useRef(true); // 메시지 목록 맨 아래를 보고 있는지
 
   const activity = useMemo(() => (meetup ? items.find((a) => a.activity_id === meetup.activity_id) ?? null : null), [items, meetup]);
   const joined = Boolean(me && members?.some((m) => m.user_id === me.user_id));
   const isHost = Boolean(me && meetup && meetup.host_id === me.user_id);
   const full = Boolean(meetup && members && members.length >= meetup.capacity);
+  const ended = Boolean(meetup && isEnded(meetup.meet_at));
 
   // 처음 열 때: 모임 정보·참여자·메시지를 한 번에
   useEffect(() => {
@@ -65,7 +70,9 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
     setTalks([]);
     setLoadError("");
     setNotFound(false);
-    lastCount.current = 0;
+    setUnseen(0);
+    lastId.current = null;
+    atBottom.current = true;
     // 보통은 세 개를 한꺼번에 부르고, 서버가 한 번 삐끗하면(잠에서 깨는 중 등) 하나씩 다시 부른다
     const together = () => Promise.all([getMeetup(meetupId), listMembers(meetupId), listTalks(meetupId)]);
     const oneByOne = async () => [await getMeetup(meetupId), await listMembers(meetupId), await listTalks(meetupId)] as const;
@@ -116,14 +123,39 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
     };
   }, [meetup, meetupId]);
 
-  // 새 메시지가 오면 맨 아래로
+  // 새 메시지가 오면: 맨 아래를 보고 있었거나 내가 보낸 것이면 따라 내려가고,
+  // 위에서 예전 메시지를 읽는 중이면 자리를 지키고 '새 메시지 N개 ↓' 버튼만 보여 준다.
+  // (목록은 최근 100개라 개수 대신 마지막 메시지 번호로 새 메시지를 센다)
   useEffect(() => {
-    if (talks.length !== lastCount.current) {
-      lastCount.current = talks.length;
-      const el = listRef.current;
+    if (!talks.length) return;
+    const newest = talks[talks.length - 1].message_id;
+    const prev = lastId.current;
+    lastId.current = newest;
+    if (prev === newest) return;
+    const el = listRef.current;
+    const mineLast = Boolean(me && talks[talks.length - 1].user_id === me.user_id);
+    if (prev === null || atBottom.current || mineLast) {
       if (el) el.scrollTop = el.scrollHeight;
+      setUnseen(0);
+    } else {
+      const added = talks.filter((t) => t.message_id > prev).length;
+      setUnseen((n) => n + added);
     }
-  }, [talks]);
+  }, [talks, me]);
+
+  function onTalkScroll() {
+    const el = listRef.current;
+    if (!el) return;
+    atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+    if (atBottom.current) setUnseen(0);
+  }
+
+  function toBottom() {
+    const el = listRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    atBottom.current = true;
+    setUnseen(0);
+  }
 
   async function join() {
     if (!meetup) return;
@@ -277,9 +309,19 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
         <a href="#rooms">← 내 모임</a>
       </p>
       <div className="room">
-        <aside className="room-info">
-          <p className="kicker">모임방 · {activity?.activity_type ?? "행사"}</p>
+        <aside className={infoOpen ? "room-info open" : "room-info"}>
+          <p className="kicker">
+            모임방 · {activity?.activity_type ?? "행사"}
+            {ended && <span className="badge ended">끝난 모임</span>}
+          </p>
           <h1>{meetup.name}</h1>
+          <button type="button" className="room-summary" onClick={() => setInfoOpen((v) => !v)} aria-expanded={infoOpen}>
+            <span>
+              {fmtMeetAt(meetup.meet_at)} · {meetup.place_name ?? "장소 정하는 중"} · {members.length}/{meetup.capacity}명
+            </span>
+            <b>{infoOpen ? "접기 ▴" : "자세히 ▾"}</b>
+          </button>
+          <div className="room-detail">
           <dl className="facts">
             <dt>언제</dt>
             <dd>{fmtMeetAt(meetup.meet_at)}</dd>
@@ -335,6 +377,7 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
               </button>
             )}
           </div>
+          </div>
         </aside>
 
         <div className="room-talk">
@@ -343,7 +386,7 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
             <span className="muted small">5초마다 새 메시지를 불러와요</span>
           </div>
           <p className="talk-safe">처음 만나는 사람과는 사람이 많은 곳에서 만나고, 연락처·계좌번호는 바로 알려 주지 마세요.</p>
-          <ol className="talks" ref={listRef} aria-live="polite">
+          <ol className="talks" ref={listRef} aria-live="polite" onScroll={onTalkScroll}>
             {talks.length === 0 && <li className="talk-empty muted">아직 메시지가 없어요. {joined ? "먼저 인사해 볼까요?" : "참여하면 첫 인사를 남길 수 있어요."}</li>}
             {talks.map((t) => {
               const mine = me?.user_id === t.user_id;
@@ -361,6 +404,11 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
               );
             })}
           </ol>
+          {unseen > 0 && (
+            <button type="button" className="new-below" onClick={toBottom}>
+              새 메시지 {unseen}개 ↓
+            </button>
+          )}
 
           {joined ? (
             <form className="talk-form" onSubmit={send}>
@@ -371,7 +419,16 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
             </form>
           ) : (
             <div className="talk-join">
-              {full ? (
+              {ended ? (
+                <div className="talk-ended">
+                  <p>
+                    <b>이미 끝난 모임이에요.</b> 대화는 읽을 수 있어요.
+                  </p>
+                  <a className="btn" href={`#draft-${meetup.activity_id}`}>
+                    이 행사로 새 모임 열기
+                  </a>
+                </div>
+              ) : full ? (
                 <p>
                   <b>정원이 다 찼어요.</b> 대화는 읽을 수 있지만 참여는 어려워요.
                 </p>
@@ -403,7 +460,12 @@ export default function Room({ meetupId, items, onOpen, onChanged }: { meetupId:
 
 // 내 모임: 이 브라우저에서 만들거나 들어간 모임
 export function MyRooms({ items }: { items: Activity[] }) {
-  const rooms = getMyRooms();
+  // 다가오는 모임은 가까운 순(시간 미정은 그 뒤), 끝난 모임은 맨 아래에 최근 순
+  const time = (s: string | null) => (s ? new Date(s).getTime() : Infinity);
+  const all = getMyRooms();
+  const upcoming = all.filter((r) => !isEnded(r.meet_at)).sort((x, y) => time(x.meet_at) - time(y.meet_at));
+  const past = all.filter((r) => isEnded(r.meet_at)).sort((x, y) => time(y.meet_at) - time(x.meet_at));
+  const rooms = [...upcoming, ...past];
   const me = getMe();
   return (
     <section className="room-page">
@@ -437,15 +499,19 @@ export function MyRooms({ items }: { items: Activity[] }) {
         <ul className="my-rooms">
           {rooms.map((r) => {
             const a = items.find((x) => x.activity_id === r.activity_id);
+            const done = isEnded(r.meet_at);
             return (
-              <li key={r.meetup_id}>
+              <li key={r.meetup_id} className={done ? "ended" : undefined}>
                 <a href={`#room-${r.meetup_id}`}>
                   <small>
                     {a ? `${a.activity_type} · ${a.title}` : `행사 #${r.activity_id}`}
                   </small>
                   <b>{r.name}</b>
-                  <span>{fmtMeetAt(r.meet_at)}</span>
-                  <em>모임톡 →</em>
+                  <span>
+                    {fmtMeetAt(r.meet_at)}
+                    {done && " · 끝난 모임"}
+                  </span>
+                  <em>{done ? "지난 대화 보기 →" : "모임톡 →"}</em>
                 </a>
               </li>
             );
