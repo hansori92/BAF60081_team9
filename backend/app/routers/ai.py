@@ -10,7 +10,7 @@ from app.ai.logs import record_log
 from app.ai.parse import parse_text
 from app.ai.privacy import mask_pii
 from app.ai.prompts import get_prompt_version
-from app.ai.schemas import AskRequest, DraftRequest, DraftResponse, FeedbackRequest, ParseRequest, ParseResponse
+from app.ai.schemas import AskRequest, DraftRequest, DraftResponse, FeedbackRequest, ParseRequest, ParseResponse, RankRequest
 from app.config import get_settings, setting_warnings
 from app.database import get_db
 from app.models import Activity, AiLog
@@ -140,6 +140,29 @@ def run_reindex(
         return dict(result, remaining=max(0, db.query(Activity).count()-offset-result["activities"]))
     except llm.LLMError as error:
         _failed(db, "/ai/reindex", f"config={config}", get_prompt_version("ask"), error)
+
+
+def _check_rank_rate(request: Request) -> None:
+    """의미 순위는 검색마다 따라붙으므로 AI 질문과 다른 칸에서 따로 센다 (검색 횟수를 깎지 않게)."""
+    settings = get_settings()
+    wait = guard.limiter.hit(f"rank:{guard.client_key(request)}", settings.ai_rate_per_minute)
+    if wait is not None:
+        raise HTTPException(status_code=429, detail={"code": "rate_limit", "message": "의미 순위 요청이 많아요. 잠시 뒤 다시 시도해 주세요."},
+                            headers={"Retry-After": str(max(1, math.ceil(wait)))})
+
+
+@router.post("/rank", dependencies=[Depends(_check_rank_rate)])
+def rank_by_meaning(request: RankRequest):
+    """취향어와 의미가 가까운 순서. 실패해도 화면은 기존 순서를 그대로 쓰므로 원인만 알려 준다."""
+    from app.ai.rank import rank
+    try:
+        with guard.deadline(10):
+            return rank(request.terms, request.ids)
+    except llm.LLMError as error:
+        raise HTTPException(status_code=429 if error.code == "rate_limit" else 503,
+                            detail={"code": error.code, "message": error.message})
+    except Exception:
+        raise HTTPException(status_code=503, detail={"code": "upstream", "message": "의미 순위를 계산하지 못했어요. 기존 순서로 보여 줘요."})
 
 
 @router.post("/ask", dependencies=_LIMITED)

@@ -169,6 +169,11 @@ export async function getActivityDetail(id: number, signal: AbortSignal): Promis
 export const aiParse = (text: string) => post<AiParseResponse>("parse", { text });
 export const aiAsk = (question: string, includeEnded = false) => post<AiAskResponse>("ask", { question, include_ended: includeEnded });
 export const aiDraft = (activityId: number, tone: Tone) => post<AiDraftResponse>("draft", { activity_id: activityId, tone });
+
+// 취향어 의미 순위: 화면이 이미 조건으로 거른 후보(ids) 안에서 취향어와 의미가 가까운 순서
+export type RankScore = { activity_id: number; score: number; kind: string; snippet: string };
+export type AiRankResponse = { terms: string[]; scores: RankScore[]; cache_hit: boolean };
+export const aiRank = (terms: string[], ids: number[]) => post<AiRankResponse>("rank", { terms, ids: ids.slice(0, 2000) });
 export const aiFeedback = (logId: number, vote: "up" | "down", reason?: string) =>
   post<{ ok: boolean }>("feedback", { log_id: logId, score: vote === "up" ? 1 : -1, ...(reason !== undefined ? { reason } : {}) });
 

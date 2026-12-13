@@ -155,7 +155,7 @@ function MeetBadge({ a }: { a: Activity }) {
   );
 }
 
-export function ActivityCard({ a, onDraft, onOpen, refNo, prefs }: { a: Activity; onDraft?: (a: Activity) => void; onOpen?: (a: Activity) => void; refNo?: number; prefs?: Pref[] }) {
+export function ActivityCard({ a, onDraft, onOpen, refNo, prefs, meaning }: { a: Activity; onDraft?: (a: Activity) => void; onOpen?: (a: Activity) => void; refNo?: number; prefs?: Pref[]; meaning?: string }) {
   const [imgOk, setImgOk] = useState(Boolean(a.image_url));
   const age = fmtAge(a);
   const runtime = fmtRuntime(a);
@@ -212,6 +212,11 @@ export function ActivityCard({ a, onDraft, onOpen, refNo, prefs }: { a: Activity
           {fmtPeriod(a)} · {fmtCost(a)}
         </p>
         {prefs && prefs.length > 0 && <EvidenceList a={a} prefs={prefs} />}
+        {meaning && (
+          <p className="meaning-line small">
+            🔎 의미가 가까운 부분: <q>{meaning}…</q>
+          </p>
+        )}
         <div className="card-foot">
           <span className="src" title="데이터 출처">
             출처 {SOURCE_LABEL[a.source] ?? a.source}

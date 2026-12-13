@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Activity, City, Conditions, DatePreset, DemoMode, Parsed, Pref } from "../types";
-import { fromApiParsed, parseQuery, toSchemaJson, wait } from "../ai";
-import { aiParse, fallbackNote } from "../api";
+import { fromApiParsed, meaningTerms, parseQuery, toSchemaJson, wait } from "../ai";
+import { aiParse, aiRank, fallbackNote } from "../api";
 import { useRequestSteps } from "../useRequestSteps";
 import { DATE_LABEL, applyConditions, fmtAgeCond, relaxOptions } from "../filters";
 import { ActivityCard, Curation, ErrorBox, Proto, StepLoader, type ErrorKind } from "../components";
-import { PREFS, PREF_LABEL, rankByPrefs, summarize } from "../prefs";
+import { PREFS, PREF_LABEL, rankWithMeaning, summarize } from "../prefs";
 import Browse, { BrowseSkeleton, CATS, todayLine } from "./Browse";
 const EXAMPLES = ["이번 주말 서울 공연", "이번 주말 아이랑 갈 만한 곳", "아이랑 볼 90분 이하 공연", "주차 편한 실내 데이트"];
 const STEPS = ["문장 이해하기", "조건에 맞는 행사 찾기", "결과 정리하기"];
@@ -40,6 +40,10 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
   const [forceEmpty, setForceEmpty] = useState(false);
   const [showJson, setShowJson] = useState(false);
   const [shown, setShown] = useState(PAGE);
+  // 취향어 의미 순위: 걸러내지 않고, 조건으로 거른 후보 안에서 취향어와 의미가 가까운 행사를 위로 올린다
+  const [terms, setTerms] = useState<string[]>([]);
+  const [meaning, setMeaning] = useState<{ key: string; scores: Map<number, number>; snippets: Map<number, string> } | null>(null);
+  const [meaningState, setMeaningState] = useState<"loading" | "done" | "failed">("done");
   const run = useRef(0);
   useEffect(() => () => { run.current++; }, []);
 
@@ -87,12 +91,15 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
     }
     setParsed(p);
     setCond(p.conditions);
+    const meaningWords = searchTerms(p, query);
+    setTerms(demo === "normal" ? meaningWords : []);
     setEdited(false);
     setForceEmpty(forced);
     setStep(1);
     if (demo === "slow") await wait(delay);
     if (id !== run.current) return;
-    if (p.confidence < 0.6) {
+    // 조건이 없어도 취향어("크리스마스 데이트")가 있으면 의미 순서로 바로 보여 준다. 시연용 '확신 낮음'은 그대로 확인 화면
+    if (p.confidence < 0.6 && (demo === "unsure" || meaningWords.length === 0)) {
       setPhase("confirm");
       return;
     }
@@ -108,6 +115,7 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
     setFallback("");
     setParsed({ conditions: {}, ignored: [], confidence: 1 });
     setCond({});
+    setTerms([]);
     setEdited(true);
     setForceEmpty(false);
     setPhase("done");
@@ -119,6 +127,7 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
     setFallback("");
     setParsed({ conditions: { type }, ignored: [], confidence: 1 });
     setCond({ type });
+    setTerms([]);
     setEdited(true);
     setForceEmpty(false);
     setShown(PAGE);
@@ -133,6 +142,7 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
     setPhase("idle");
     setParsed(null);
     setCond({});
+    setTerms([]);
     setFallback("");
     setQ("");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -146,7 +156,43 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
   }
 
   // 조건으로 걸러낸 뒤, 선호(아이랑·실내…)는 근거 있는 행사를 위로 올린다
-  const results = phase === "done" && !forceEmpty ? rankByPrefs(applyConditions(items, cond), cond.prefs) : [];
+  const base = useMemo(() => (phase === "done" && !forceEmpty ? applyConditions(items, cond) : []), [phase, forceEmpty, items, cond]);
+  const meaningKey = terms.length && base.length ? `${terms.join("|")}#${base.map((a) => a.activity_id).join(",")}` : "";
+  const scores = meaning && meaning.key === meaningKey ? meaning : null;
+  // 행사 이름을 그대로 친 경우("달빛 옥상 리와인드", "산타")는 AI 없이 제목이 맞는 행사를 맨 위에 둔다
+  const titleHits = useMemo(() => {
+    const key = norm(q);
+    return phase === "done" && key.length >= 2 ? new Set(base.filter((a) => norm(a.title).includes(key)).map((a) => a.activity_id)) : new Set<number>();
+  }, [phase, q, base]);
+  const results = rankWithMeaning(base, cond.prefs, scores?.scores, titleHits);
+  // 의미가 특히 가까운 상위 3분의 1에만 '의미가 가까운 부분'을 보여 준다 (모든 카드에 붙으면 소음)
+  const meaningLine = (a: Activity) => {
+    if (!scores) return undefined;
+    const vals = [...scores.scores.values()];
+    const lo = Math.min(...vals), hi = Math.max(...vals), v = scores.scores.get(a.activity_id);
+    return v !== undefined && hi > lo && (v - lo) / (hi - lo) >= 2 / 3 ? scores.snippets.get(a.activity_id) : undefined;
+  };
+  useEffect(() => {
+    if (!meaningKey || demo !== "normal" || (meaning && meaning.key === meaningKey)) return;
+    let alive = true;
+    setMeaningState("loading");
+    aiRank(terms, base.map((a) => a.activity_id))
+      .then((r) => {
+        if (!alive) return;
+        setMeaning({
+          key: meaningKey,
+          scores: new Map(r.scores.map((s) => [s.activity_id, s.score])),
+          snippets: new Map(r.scores.map((s) => [s.activity_id, s.snippet])),
+        });
+        setMeaningState("done");
+      })
+      .catch(() => alive && setMeaningState("failed")); // 실패하면 기존 순서 그대로 (화면은 막지 않는다)
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [meaningKey, demo]);
+  const ignoredWords = parsed ? parsed.ignored.filter((w) => !terms.includes(w)) : [];
   // 나이를 숫자로 걸러내면 관람연령 칸이 없는 행사(전시·축제 등)는 빠진다. 몇 건이 빠졌는지 알려 준다
   const ageUnknown =
     phase === "done" && cond.ageMonths !== undefined
@@ -232,7 +278,7 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
               문장을 제대로 이해했는지 확실하지 않아서 바로 찾지 않고 먼저 물어볼게요. (알아들은 조건 {countRecognized(parsed.conditions)}개)
             </p>
             <ConditionBar cond={cond} onChange={update} />
-            <Ignored words={parsed.ignored} />
+            <Ignored words={ignoredWords} />
             <div className="row">
               <button className="btn" onClick={() => setPhase("done")}>
                 맞아요, 이대로 찾기
@@ -253,7 +299,7 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
               <span className={`conf ${recCount >= 2 ? "hi" : "mid"}`} title="모델의 자체 확신도 숫자 대신 실제로 검증 가능한 조건 수와 검색 건수를 표시합니다 (AI-UX 원칙)">
                 ✓ 인식 조건 {recCount}개 · 근거 행사 {results.length}건
               </span>
-              {parsed.ignored.length > 0 && !edited && <span className="conf mid">⚠️ 미반영 {parsed.ignored.length}개</span>}
+              {ignoredWords.length > 0 && !edited && <span className="conf mid">⚠️ 미반영 {ignoredWords.length}개</span>}
               <button className="link dev-only" onClick={() => setShowJson((v) => !v)}>
                 {showJson ? "스키마 JSON 닫기" : "AI 응답 JSON · 검증 보기"}
               </button>
@@ -262,7 +308,8 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
             <p className="legend small muted">
               <span className="chip mini">조건</span> 맞지 않으면 걸러내요 · <span className="chip pref mini">✨ 선호</span> 걸러내지 않고 근거 있는 행사를 위로 올려요
             </p>
-            <Ignored words={parsed.ignored} />
+            <MeaningBar terms={terms} state={meaningState} onRemove={(w) => setTerms(terms.filter((x) => x !== w))} />
+            <Ignored words={ignoredWords} />
             {showJson && (
               <div className="json-wrap dev-only">
                 <p className="json-note">
@@ -303,7 +350,7 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
               })}
               <div className="grid">
                 {results.slice(0, shown).map((a) => (
-                  <ActivityCard key={a.activity_id} a={a} onDraft={onDraft} onOpen={onOpen} prefs={cond.prefs} />
+                  <ActivityCard key={a.activity_id} a={a} onDraft={onDraft} onOpen={onOpen} prefs={cond.prefs} meaning={meaningLine(a)} />
                 ))}
               </div>
               {shown < results.length && (
@@ -339,6 +386,42 @@ export default function Search({ items, loading = false, demo, onDraft, onOpen }
 
       <Proto>Gemini 3.5 Flash-Lite가 문장에서 조건을 찾아요. 연결에 실패하면 예비 AI인 Groq를 쓰고, 둘 다 실패하면 규칙 검색으로 찾아요. 행사 목록은 공공 API에서 모은 자료예요.</Proto>
     </section>
+  );
+}
+
+const norm = (s: string) => s.replace(/\s+/g, "").toLowerCase();
+
+// 의미 순서에 쓸 말. AI가 아무것도 못 알아들었으면(행사 이름·처음 보는 말) 입력 전체를 의미 검색어로 쓴다.
+// "주차 편한 곳"처럼 알아들었지만 근거가 없어 뺀 말이 있으면 그대로 '미반영'으로 둔다
+function searchTerms(p: Parsed, query: string): string[] {
+  const words = meaningTerms(p);
+  if (words.length || p.ignored.length || countRecognized(p.conditions) > 0) return words;
+  const whole = query.trim().slice(0, 30);
+  return whole ? [whole] : [];
+}
+
+// 🔎 의미 순서: 조건으로 바꾸지 못한 취향어를 걸러내지 않고 순서에만 쓴다. ✕로 빼면 기본 순서로 돌아간다
+function MeaningBar({ terms, state, onRemove }: { terms: string[]; state: "loading" | "done" | "failed"; onRemove: (w: string) => void }) {
+  if (!terms.length) return null;
+  return (
+    <p className="meaning-bar small">
+      <span className="chip meaning mini">🔎 의미</span>
+      {terms.map((w) => (
+        <span key={w} className="chip meaning">
+          {w}
+          <button aria-label={`${w} 의미 순서에서 빼기`} onClick={() => onRemove(w)}>
+            ✕
+          </button>
+        </span>
+      ))}
+      <span className="muted">
+        {state === "loading"
+          ? "행사 설명과 비교하는 중…"
+          : state === "failed"
+            ? "의미 순서를 계산하지 못해 기본 순서로 보여 줘요."
+            : "걸러내지 않고, 행사 설명과 의미가 가까운 순서로 올렸어요."}
+      </span>
+    </p>
   );
 }
 

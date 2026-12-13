@@ -394,11 +394,12 @@ class AiCoreTests(unittest.TestCase):
         self.assertEqual(self.client.post("/ai/feedback", json={"log_id": 1, "score": 1, "reason": "가" * 201}).status_code, 422)
 
     def test_prompt_versions_fallback_and_markers(self):
-        self.assertEqual(set(PROMPTS["parse"]), {"v0", "v1", "v2", "v3"})
+        self.assertEqual(set(PROMPTS["parse"]), {"v0", "v1", "v2", "v3", "v4"})
         self.settings.prompt_version = "v1"
         self.assertEqual(get_prompt_version("parse"), "v1")
         self.assertEqual(get_prompt_version("draft"), "v3")
-        self.assertEqual(get_prompt("parse", "unknown"), PROMPTS["parse"]["v3"])
+        self.assertEqual(get_prompt("parse", "unknown"), PROMPTS["parse"]["v4"])
+        self.assertIn("크리스마스 데이트", get_prompt("parse", "v4")["system"])
         self.assertIn("[예시]", get_prompt("parse", "v2")["system"])
         self.assertIn("[문장]", get_prompt("parse", "v3")["user_template"])
         self.assertIn("[행사]", get_prompt("draft", "v3")["user_template"])

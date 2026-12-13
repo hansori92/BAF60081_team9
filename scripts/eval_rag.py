@@ -519,6 +519,7 @@ def main(argv=None):
             from app.ai import parse as parse_module
             from app.ai.prompts import get_prompt_version as _version
             parse_version = args.parse_prompt
+            settings.ask_parse_version = parse_version
             stack.enter_context(patch.object(parse_module, "get_prompt_version",
                                              side_effect=lambda task, version=None: _version(task, version or parse_version)))
             settings.rag_min_sim = args.min_sim

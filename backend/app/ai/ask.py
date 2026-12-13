@@ -70,7 +70,7 @@ def ask(db, question, include_ended=False, today: date | None = None, *, strict_
     try:
         # 조건 추출은 실패해도 빈 조건으로 이어 가므로, 답변 생성 몫을 남기도록 짧은 마감을 준다.
         with guard.deadline(settings.ai_parse_budget):
-            parsed = timed("parse", lambda: parse_text(question, today=today))
+            parsed = timed("parse", lambda: parse_text(question, settings.ask_parse_version, today=today))
     except llm.LLMError as exc:
         # 하루 예산이 바닥났으면 답변 생성도 못 하므로 임베딩을 낭비하지 않고 바로 멈춘다.
         if exc.code == "daily_budget" or (strict_rate_limit and exc.code == "rate_limit"):

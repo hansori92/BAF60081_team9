@@ -66,6 +66,12 @@ class AskRequest(BaseModel):
     include_ended: bool = False
 
 
+class RankRequest(BaseModel):
+    """취향어 의미 순위. terms는 조건으로 처리하지 못한 취향어, ids는 화면이 이미 조건으로 거른 후보."""
+    terms: list[str] = Field(min_length=1, max_length=10)
+    ids: list[int] = Field(min_length=1, max_length=2000)
+
+
 class AskSentence(BaseModel):
     text: str
     refs: list[int]

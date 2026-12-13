@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     rag_top_k: int = 3
     rag_min_sim: float = 0.65
     prompt_version: str = "v5"
+    # 동행 플래너(/ai/ask)가 쓰는 조건 추출 버전. 검색 화면(/ai/parse)은 최신 버전(v4: 기념일 단독 키워드는
+    # 취향어로)을 쓰고, 질문 답변은 골든셋으로 다시 재기 전까지 실험으로 검증된 v3를 그대로 쓴다.
+    ask_parse_version: str = "v3"
 
     # 비기능 보호 장치 (docs/ai/NFR.md)
     # 한 사람(IP)이 1분에 부를 수 있는 AI 요청 수, 서버 전체가 1분에 받는 AI 요청 수

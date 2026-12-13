@@ -17,6 +17,19 @@ max_cost는 0 이상 원, age_months는 0~300개월, max_runtime은 1~600분입�
 데이트·주차·실내 등 지원하지 않는 취향은 unsupported_preferences 배열에 넣으세요.
 unsupported_preferences에는 사용자가 쓴 한국어 표현을 그대로 넣으세요 (번역·영어 변환 금지).
 JSON 형식으로만 답하세요."""
+# v4: 기념일·계절 말이 단독 키워드로 오면 날짜로 거르지 않고 취향어로 넘긴다 (동기 실사용 테스트에서 발견).
+# "크리스마스 데이트"를 12/25로만 거르면 그 전에 열리는 크리스마스 공연이 모두 빠진다.
+_PARSE_HOLIDAY_V4 = """
+기념일·계절 말(크리스마스·연말·설날·추석·발렌타인·할로윈·벚꽃 등)은 날짜를 분명히 말했을 때만 날짜 조건입니다.
+"크리스마스에", "크리스마스 당일", "크리스마스 날", "12월 25일"처럼 조사·날짜가 붙으면 date_from/date_to에 넣으세요.
+그런 표시 없이 단어만 있으면(예: "크리스마스 데이트", "연말 공연") 날짜 칸은 비우고 그 단어를 unsupported_preferences에 그대로 넣으세요.
+[예시]
+입력: 크리스마스 데이트
+출력: {"city":null,"region":null,"activity_type":null,"date_preset":null,"date_from":null,"date_to":null,"max_cost":null,"free_only":false,"age_months":null,"max_runtime":null,"unsupported_preferences":["크리스마스","데이트"]}
+[/예시]"""
+# v4는 v3 규칙에서 "기념일은 날짜"라는 줄을 "날짜를 분명히 말한 기념일만 날짜"로 좁혀 아래 규칙과 부딪치지 않게 한다.
+_PARSE_RULES_V4 = _PARSE_RULES.replace("특정 날짜·기념일·기간은", "특정 날짜·기간(날짜를 분명히 말한 기념일 포함)은").replace(
+    "오늘 기준 크리스마스는", "오늘 기준 \"크리스마스에\"는")
 _PARSE_EXAMPLES = """
 [예시]
 입력: 이번 주말 대전 가족과 무료 전시
@@ -47,6 +60,7 @@ PROMPTS = {
         "v1": {"system": _PARSE_RULES, "user_template": "오늘: {today} ({weekday})\n{text}", "temperature": 0.0, "why": "역할과 허용 값을 정해 없는 조건을 보태지 않게 한다."},
         "v2": {"system": _PARSE_RULES + _PARSE_EXAMPLES, "user_template": "오늘: {today} ({weekday})\n{text}", "temperature": 0.0, "why": "세 가지 예시로 조건 추출과 미지원 취향 처리를 보여 준다."},
         "v3": {"system": _PARSE_RULES + _PARSE_EXAMPLES + _PARSE_STEPS, "user_template": "오늘: {today} ({weekday})\n[문장]\n{text}\n[/문장]", "temperature": 0.0, "why": "작업 순서·단위 변환·지시문 무시 규칙으로 흔들림을 줄인다."},
+        "v4": {"system": _PARSE_RULES_V4 + _PARSE_EXAMPLES + _PARSE_STEPS + _PARSE_HOLIDAY_V4, "user_template": "오늘: {today} ({weekday})\n[문장]\n{text}\n[/문장]", "temperature": 0.0, "why": "기념일·계절 단독 키워드는 날짜로 거르지 않고 취향어로 넘겨 의미 순위에 쓴다."},
     },
     "draft": {
         "v0": {"system": "행사 정보로 모임 이름과 소개글을 JSON으로 쓰세요.", "user_template": "말투: {tone}\n[행사]\n{activity}\n[/행사]", "temperature": 0.7, "why": "짧은 작성 지시만 주는 출발점이다."},
