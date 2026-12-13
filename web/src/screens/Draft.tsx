@@ -192,7 +192,7 @@ export default function Draft({
     <section>
       <div className="hero">
         <div className="hero-card">
-          <p className="eyebrow">모임 초안 · 03</p>
+          <p className="eyebrow">모여볼래? · 03</p>
           <div className="band" />
           <h1>
             AI가 쓰고, <em>내가 정하는</em> 모임
@@ -444,7 +444,7 @@ function Picker({ items }: { items: Activity[] }) {
     <section>
       <div className="hero">
         <div className="hero-card">
-          <p className="eyebrow">모임 초안 · 03</p>
+          <p className="eyebrow">모여볼래? · 03</p>
           <div className="band" />
           <h1>
             어떤 행사로 <em>모일까요?</em>

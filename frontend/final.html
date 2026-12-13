@@ -265,9 +265,9 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
       <h1>이번 주말, 어디 갈래?</h1>
       <p class="lead">말로 물으면 <b>공공 데이터 근거와 함께</b> 찾아 주고, 같이 갈 <b>모임 초안·저장</b>까지 이어 주는 서비스</p>
       <ul class="pills">
-        <li class="p1">① 한 문장 조건 검색</li>
-        <li class="p2">② 출처·검증 동행 플래너 (RAG)</li>
-        <li class="p3">③ 사람 승인 모임 초안·개설</li>
+        <li class="p1">① 찾아볼래? 한 문장 조건 검색</li>
+        <li class="p2">② 물어볼래? 출처·검증 AI 답변 (RAG)</li>
+        <li class="p3">③ 모여볼래? 사람 승인 모임 초안·개설</li>
         <li class="p4">④ 운영 지표·가드레일</li>
       </ul>
       <p class="key">핵심 메시지: 화려한 말솜씨가 아니라, 틀리지 않는 4겹 오답 대응 구조와 반복 실험·운영 가드레일로 끝까지 쓸 수 있는 AI 서비스를 만들었습니다.</p>
@@ -436,19 +436,19 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
 
     <div class="grid3" style="margin-top:14px">
       <div class="card">
-        <span class="tag">① 조건 검색 · <code>POST /ai/parse</code></span><div class="band thin"></div>
+        <span class="tag">① 찾아볼래? 조건 검색 · <code>POST /ai/parse</code></span><div class="band thin"></div>
         <h3>한 문장 → 구조화 조건</h3>
         <p>Pydantic 스키마로 지역·유형·날짜(<code>nextweekend</code>·특정 날짜)·가격·나이·러닝타임·미지원 선호 추출.</p>
         <div class="guard"><b>안전장치:</b> 확신도는 코드가 계산(0개 0.35 / 1개 0.7 / 2개+ 0.92). 칩 ✕로 AI 재호출 없이 수정.</div>
       </div>
       <div class="card">
-        <span class="tag">② 동행 플래너 RAG · <code>POST /ai/ask</code></span><div class="band thin"></div>
+        <span class="tag">② 물어볼래? RAG · <code>POST /ai/ask</code></span><div class="band thin"></div>
         <h3>근거 찾아 인용하고 검증</h3>
         <p>진행 중 행사 SQL 필터 + pgvector 상위 3건(<code>RAG_TOP_K=3</code>)만 주입해 문장마다 출처 번호와 원문 인용 작성.</p>
         <div class="guard"><b>안전장치:</b> 유사도 0.65 미만 조기 거절, <code>verify.py</code>가 금액·날짜·행사명·돌려 말한 거절 대조.</div>
       </div>
       <div class="card">
-        <span class="tag">③ 모임 초안 · <code>POST /ai/draft</code></span><div class="band thin"></div>
+        <span class="tag">③ 모여볼래? 모임 초안 · <code>POST /ai/draft</code></span><div class="band thin"></div>
         <h3>3가지 말투 초안 + 사람 승인</h3>
         <p>선택한 행사로 친근·짧게·정중 3가지 말투의 모임 이름·소개글 초안 생성. 시간·장소·정원은 DB 값 기반.</p>
         <div class="guard"><b>안전장치:</b> AI 초안 배지 표시, 정원(4~20)·종료일 검사 후 사람이 확인해야 <code>POST /meetups</code> 저장.</div>
@@ -583,13 +583,13 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
     <div class="flow" style="margin-top:0">
       <h3>주요 화면 이용 흐름 (탐색에서 실제 모임 개설까지 끊김 없이 연결)</h3>
       <ul class="steps">
-        <li>① 한 문장 검색<br><small style="font-weight:400;color:var(--muted)">#search · 조건 칩 수정</small></li>
+        <li>① 찾아볼래? 한 문장 검색<br><small style="font-weight:400;color:var(--muted)">#search · 조건 칩 수정</small></li>
         <li class="arrow">→</li>
-        <li>② 동행 플래너 질문<br><small style="font-weight:400;color:var(--muted)">#ask · RAG 답변</small></li>
+        <li>② 물어볼래? AI 질문<br><small style="font-weight:400;color:var(--muted)">#ask · RAG 답변</small></li>
         <li class="arrow">→</li>
         <li>③ 근거 [1][2] 확인<br><small style="font-weight:400;color:var(--muted)">출처 하이라이트·상세 패널</small></li>
         <li class="arrow">→</li>
-        <li>④ 말투별 모임 초안<br><small style="font-weight:400;color:var(--muted)">#draft · 친근/짧게/정중</small></li>
+        <li>④ 모여볼래? 말투별 모임 초안<br><small style="font-weight:400;color:var(--muted)">#draft · 친근/짧게/정중</small></li>
         <li class="arrow">→</li>
         <li class="ok">⑤ 사람 확인 후 DB 저장<br><small style="font-weight:400;color:#F7EAC2">POST /meetups · 초대장 복사</small></li>
       </ul>
@@ -867,9 +867,9 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
     <p class="msg">발표 30분 전 서버 점검과 사전 검증을 마친 실제 배포 환경에서 검색·RAG 질의·모임 저장·운영 지표를 바로 보여 드립니다.</p>
 
     <div class="launcher">
-      <a href="https://baf-60086-team1.vercel.app/#search" target="_blank" rel="noopener"><small>STEP 1 · React AI</small><b>행사 찾기 (#search)</b><span>한 문장 조건 검색·칩 수정</span></a>
-      <a href="https://baf-60086-team1.vercel.app/#ask" target="_blank" rel="noopener"><small>STEP 2 · React AI</small><b>동행 플래너 (#ask)</b><span>RAG 질의 3건 실시간 시연</span></a>
-      <a href="https://baf-60086-team1.vercel.app/#draft" target="_blank" rel="noopener"><small>STEP 3 · React AI</small><b>모임 초안 (#draft)</b><span>말투별 초안·승인 후 저장</span></a>
+      <a href="https://baf-60086-team1.vercel.app/#search" target="_blank" rel="noopener"><small>STEP 1 · React AI</small><b>찾아볼래? (#search)</b><span>한 문장 조건 검색·칩 수정</span></a>
+      <a href="https://baf-60086-team1.vercel.app/#ask" target="_blank" rel="noopener"><small>STEP 2 · React AI</small><b>물어볼래? (#ask)</b><span>RAG 질의 3건 실시간 시연</span></a>
+      <a href="https://baf-60086-team1.vercel.app/#draft" target="_blank" rel="noopener"><small>STEP 3 · React AI</small><b>모여볼래? (#draft)</b><span>말투별 초안·승인 후 저장</span></a>
       <a href="https://baf-60086-team1.vercel.app/#ops" target="_blank" rel="noopener"><small>STEP 4 · 운영 지표</small><b>운영 지표 (#ops)</b><span>SLO·지연 분포·일일 사용량</span></a>
       <a href="https://baf60081team9-frontend.vercel.app/stats.html" target="_blank" rel="noopener"><small>데이터 분석</small><b>공급 격차 (stats.html)</b><span>KOPIS 전국 통계·구별 지수</span></a>
       <a href="https://baf60081-team9-1.onrender.com/docs" target="_blank" rel="noopener"><small>백엔드 명세</small><b>Swagger UI (/docs)</b><span>FastAPI 실시간 엔드포인트</span></a>
@@ -999,7 +999,7 @@ body.present .pline{display:block;position:fixed;left:0;right:0;bottom:64px;heig
         <h3>향후 확장 계획</h3>
         <ul>
           <li><b>하이브리드 검색 (향후)</b>: BM25 키워드 + pgvector 결합으로 희귀 키워드(q09)·비교 질의 누락(q20) 개선.</li>
-          <li><b>에이전트 (향후)</b>: 기상청 날씨 연동 동행 플래너, MCP 기반 수집 이상 점검 에이전트.</li>
+          <li><b>에이전트 (향후)</b>: 기상청 날씨 연동 AI 답변(물어볼래?), MCP 기반 수집 이상 점검 에이전트.</li>
           <li><b>운영 전환 (향후)</b>: 경량 인증 토큰, 영속 캐시(DB/Redis), 전국 시·군·구 및 텍스트 분석 군집 추천 연동.</li>
         </ul>
       </div>

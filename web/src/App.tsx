@@ -10,13 +10,15 @@ import { DetailPanel } from "./components";
 import { MeetupContext, loadMeetups, type MeetupIndex } from "./meetups";
 import { PickScreen, PickTray } from "./picks";
 
-const TABS: [string, string][] = [
-  ["search", "행사 찾기"],
-  ["ask", "동행 플래너"],
-  ["draft", "모임 초안"],
+// [주소, 탭 이름, 탭 아래 회색 설명]. 이름은 서비스 이름 「같이 갈래?」 말투에 맞춘다.
+// 주소(#search·#ask·#draft)는 시연 링크·공유 링크가 깨지지 않게 그대로 둔다.
+const TABS: [string, string, string][] = [
+  ["search", "찾아볼래?", "조건·취향으로 행사 찾기"],
+  ["ask", "물어볼래?", "AI가 근거와 함께 답해요"],
+  ["draft", "모여볼래?", "AI 초안으로 모임 열기"],
 ];
 // 발표자 보기를 켜면 나오는 탭. 주소(#ops)로는 언제든 열 수 있다.
-const PRESENTER_TABS: [string, string][] = [["ops", "운영 지표"]];
+const PRESENTER_TABS: [string, string, string][] = [["ops", "운영 지표", "사용량·속도·자료 신선도"]];
 
 // 이 시각 표시는 '오늘 자료인가?'를 이용자가 스스로 판단하게 돕는다 (자료 신뢰성).
 function freshnessText(f: Freshness) {
@@ -114,9 +116,10 @@ export default function App() {
             <small>근거로 답하는 AI</small>
           </a>
           <nav className="tabs" aria-label="AI 주요 기능 화면">
-            {[...TABS, ...(presenter || route.tab === "ops" ? PRESENTER_TABS : [])].map(([k, label]) => (
-              <a key={k} href={`#${k}`} className={route.tab === k ? "on" : ""}>
-                {label}
+            {[...TABS, ...(presenter || route.tab === "ops" ? PRESENTER_TABS : [])].map(([k, label, sub]) => (
+              <a key={k} href={`#${k}`} className={route.tab === k ? "on" : ""} aria-current={route.tab === k ? "page" : undefined}>
+                <span className="tab-name">{label}</span>
+                <small className="tab-sub">{sub}</small>
               </a>
             ))}
           </nav>

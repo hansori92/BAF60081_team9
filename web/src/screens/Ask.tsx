@@ -168,7 +168,7 @@ export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[
     <section>
       <div className="hero">
         <div className="hero-card">
-          <p className="eyebrow">AI 동행 플래너 · 02</p>
+          <p className="eyebrow">물어볼래? · 02</p>
           <div className="band" />
           <h1>
             물으면, <em>근거부터</em> 찾아요
@@ -178,7 +178,7 @@ export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[
         </div>
       </div>
 
-      <div className="thread" role="log" aria-live="polite" aria-label="AI 동행 플래너 대화">
+      <div className="thread" role="log" aria-live="polite" aria-label="물어볼래? AI 대화">
         {turns.length === 0 && !loading && !err && (
           <div className="state hint">
             <div className="state-ico">🧭</div>
@@ -300,7 +300,7 @@ export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[
         </button>
       </form>
       <p className="disclosure">
-        🔒 <b>AI 고지</b>: 동행 플래너는 수집된 공공 데이터 근거로만 답하며, 실명·연락처 등 개인정보는 입력하지 마세요.
+        🔒 <b>AI 고지</b>: 이 AI는 수집된 공공 데이터 근거로만 답하며, 실명·연락처 등 개인정보는 입력하지 마세요.
       </p>
 
       <Proto>Gemini 3.5 Flash-Lite가 조건을 추출하고 답변해요. Supabase pgvector에서 관련 자료를 찾고, 코드는 답변을 출처와 대조해 확인해요. AI 연결에 실패하면 예비 Groq를 쓰고, 둘 다 실패하면 규칙 검색으로 안내해요.</Proto>
