@@ -94,7 +94,10 @@ function AnswerTrace({ a }: { a: RagAnswer }) {
 
 export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[]; demo: DemoMode; onDraft: (a: Activity) => void; onOpen: (a: Activity) => void }) {
   const [q, setQ] = useState("");
+  // 질문은 매번 독립으로 AI에 보낸다(앞 대화를 넘기지 않는다). 그래서 채팅처럼 쌓지 않고
+  // 검색처럼 지금 질문의 답 하나만 보여 주고, 지난 질문은 위에 회색 칩으로 남겨 다시 볼 수 있게 한다.
   const [turns, setTurns] = useState<Turn[]>([]);
+  const [cur, setCur] = useState(-1);
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useRequestSteps(loading && demo === "normal", STEPS.length);
   const [err, setErr] = useState<{ kind: ErrorKind; q: string } | null>(null);
@@ -109,6 +112,7 @@ export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[
     const id = ++run.current;
     const delay = 2000;
     setErr(null);
+    setQ(question);
     setLoading(true);
     setStep(0);
     for (let i = 0; demo !== "normal" && i < STEPS.length; i++) {
@@ -132,8 +136,10 @@ export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[
       }
     } else a = demo === "empty" ? answerWithRag("", []) : answerWithRag(question, items);
     if (id !== run.current) return;
-    setTurns((t) => [...t, { q: question, a, fallback }]);
-    setQ("");
+    setTurns((t) => {
+      setCur(t.length);
+      return [...t, { q: question, a, fallback }];
+    });
     setLoading(false);
   }
 
@@ -164,6 +170,13 @@ export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[
     setTimeout(() => updateTurn(idx, { copied: false }), 1500);
   }
 
+  // 지난 질문: 같은 질문은 가장 최근 것 하나만, 최신순, 지금 보는 질문은 뺀다
+  const history: [string, number][] = [];
+  for (let i = turns.length - 1; i >= 0; i--) {
+    if (i !== cur && turns[i].q !== turns[cur]?.q && !history.some(([q2]) => q2 === turns[i].q)) history.push([turns[i].q, i]);
+  }
+  const shown = cur >= 0 && !loading && !err ? [[turns[cur], cur] as const] : [];
+
   return (
     <section>
       <div className="hero">
@@ -178,7 +191,39 @@ export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[
         </div>
       </div>
 
-      <div className="thread" role="log" aria-live="polite" aria-label="물어볼래? AI 대화">
+      <form
+        className="searchbar ask-top"
+        onSubmit={(e) => {
+          e.preventDefault();
+          ask(q);
+        }}
+      >
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="행사에 대해 물어보세요 (예: 이번 주말 종로구 공연 추천해줘)" aria-label="질문" maxLength={200} />
+        {q && !loading && (
+          <button type="button" className="clear-btn" onClick={() => setQ("")} aria-label="입력 지우기">
+            ✕
+          </button>
+        )}
+        <button className="btn" disabled={!q.trim() || loading}>
+          {loading ? "답변 생성 중…" : "물어보기"}
+        </button>
+      </form>
+      {history.length > 0 && (
+        <p className="ask-history small">
+          <span>지난 질문</span>
+          {history.slice(0, 8).map(([text, i]) => (
+            <button key={i} className="ask-past" onClick={() => { setCur(i); setQ(text); setErr(null); }} title="다시 보기 (AI를 다시 부르지 않아요)">
+              {text.length > 24 ? `${text.slice(0, 24)}…` : text}
+            </button>
+          ))}
+          <button className="link" onClick={() => { setTurns([]); setCur(-1); setQ(""); }}>
+            기록 지우기
+          </button>
+        </p>
+      )}
+      <p className="small muted ask-note">앞 대화는 기억하지 않아요. 이어서 물을 땐 궁금한 내용을 처음부터 적어 주세요.</p>
+
+      <div className="thread" aria-live="polite" aria-label="물어볼래? AI 답변">
         {turns.length === 0 && !loading && !err && (
           <div className="state hint">
             <div className="state-ico">🧭</div>
@@ -196,7 +241,7 @@ export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[
           </div>
         )}
 
-        {turns.map((t, ti) => (
+        {shown.map(([t, ti]) => (
           <div key={ti} className="turn">
             <div className="bubble me">{t.q}</div>
             <div className={`bubble ai ${t.a.noEvidence ? "noev" : ""}`}>
@@ -282,23 +327,6 @@ export default function Ask({ items, demo, onDraft, onOpen }: { items: Activity[
         {err && <ErrorBox kind={err.kind} onRetry={() => ask(err.q)} onFallback={() => (location.hash = "#search")} fallbackLabel="일반 검색으로 찾기" />}
       </div>
 
-      <form
-        className="searchbar sticky"
-        onSubmit={(e) => {
-          e.preventDefault();
-          ask(q);
-        }}
-      >
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="행사에 대해 물어보세요 (예: 이번 주말 종로구 공연 추천해줘)" aria-label="질문" maxLength={200} />
-        {q && !loading && (
-          <button type="button" className="clear-btn" onClick={() => setQ("")} aria-label="입력 지우기">
-            ✕
-          </button>
-        )}
-        <button className="btn" disabled={!q.trim() || loading}>
-          {loading ? "답변 생성 중…" : "물어보기"}
-        </button>
-      </form>
       <p className="disclosure">
         🔒 <b>AI 고지</b>: 이 AI는 수집된 공공 데이터 근거로만 답하며, 실명·연락처 등 개인정보는 입력하지 마세요.
       </p>
