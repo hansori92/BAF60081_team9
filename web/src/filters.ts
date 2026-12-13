@@ -60,6 +60,22 @@ function lastDay(a: Activity): Date | null {
   return s ? new Date(s) : null;
 }
 
+// 오늘부터 마지막 날까지 남은 날 수 (오늘 끝나면 0). 기간 정보가 없으면 null
+export function daysLeft(a: Activity, now = new Date()): number | null {
+  const l = lastDay(a);
+  if (!l) return null;
+  return Math.round((startOfDay(l).getTime() - startOfDay(now).getTime()) / DAY);
+}
+
+// '곧 끝나요' 배지: 오늘·내일은 빨강(hot), 3일 안은 주황(soon). 그보다 길면 표시하지 않는다
+export function deadline(a: Activity, now = new Date()): { text: string; level: "hot" | "soon" } | null {
+  const d = daysLeft(a, now);
+  if (d === null || d < 0 || d > 3) return null;
+  if (d === 0) return { text: "오늘 마감", level: "hot" };
+  if (d === 1) return { text: "내일 마감", level: "hot" };
+  return { text: `D-${d}`, level: "soon" };
+}
+
 export function isOver(a: Activity, now = new Date()) {
   const l = lastDay(a);
   return l !== null && l < startOfDay(now);
