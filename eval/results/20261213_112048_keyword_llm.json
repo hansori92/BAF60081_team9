@@ -1,0 +1,29 @@
+{
+  "scored": 27,
+  "p_at_10": {
+    "before": 0.039,
+    "after": 0.437
+  },
+  "hit_at_3": {
+    "before": 0.185,
+    "after": 0.815
+  },
+  "lost_by_filter": {
+    "before": 25,
+    "after": 0
+  },
+  "controls": [
+    [
+      "k27",
+      true
+    ],
+    [
+      "k28",
+      true
+    ],
+    [
+      "k29",
+      true
+    ]
+  ]
+}
